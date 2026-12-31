@@ -24,6 +24,18 @@ Scope {
         function active(): string { return Panels.active; }
     }
     IpcHandler {
+        target: "media"
+        function toggle(): void { Media.toggle(); }
+        function next(): void { Media.next(); }
+        function previous(): void { Media.previous(); }
+    }
+    IpcHandler {
+        target: "notifications"
+        function clear(): void { Notifs.clear(); }
+        function count(): int { return Notifs.history.length; }
+        function silent(): bool { return Config.set("notifications.dnd", !Notifs.silent); }
+    }
+    IpcHandler {
         target: "bar"
         function toggle(): bool { return Config.set("bar.visible", !Config.values["bar.visible"]); }
     }

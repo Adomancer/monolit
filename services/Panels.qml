@@ -4,15 +4,23 @@ import Quickshell.Hyprland
 
 // Which panel is open. One at a time, on the monitor where it was asked for.
 Singleton {
-    readonly property list<string> names: ["launcher", "clipboard", "system", "network", "audio", "today", "music", "power", "wallpaper"]
+    readonly property list<string> names: ["launcher", "clipboard", "system", "network", "audio", "today", "music", "power", "wallpaper", "tray"]
     property string active: ""
     property string monitor: ""
+    property var trayItem: null      // whose menu the "tray" panel shows
+    property var bars: []            // clicks on these windows do not close the panel
+    readonly property bool onRight: ["system", "network", "audio", "today", "music", "power", "tray"].includes(active)
 
     function open(name: string): bool {
         if (!names.includes(name)) return false;
         monitor = Hyprland.focusedMonitor?.name ?? "";
         active = name;
         return true;
+    }
+    function openTray(item: var): void {
+        if (active === "tray" && trayItem === item) { close(); return; }
+        trayItem = item;
+        open("tray");
     }
     function close(): void { active = ""; }
     function toggle(name: string): bool {

@@ -1,0 +1,37 @@
+import QtQuick
+import qs.theme
+
+// A white block to type in. Passwords show as squares.
+Rectangle {
+    id: root
+    property alias text: input.text
+    property string placeholder
+    property bool secret: false
+    signal accepted(text: string)
+    signal cancelled
+    function focusInput(): void { input.forceActiveFocus(); }
+    implicitWidth: Metrics.panel
+    implicitHeight: Metrics.row
+    color: Colors.paper
+
+    TextInput {
+        id: input
+        anchors { fill: parent; leftMargin: Metrics.l; rightMargin: Metrics.l }
+        verticalAlignment: TextInput.AlignVCenter
+        clip: true
+        activeFocusOnTab: true
+        color: Colors.ink
+        selectionColor: Colors.accent
+        selectedTextColor: Colors.onAccent
+        renderType: TextInput.NativeRendering
+        echoMode: root.secret ? TextInput.Password : TextInput.Normal
+        passwordCharacter: "■"
+        font { family: Fonts.text; variableAxes: Fonts.medium; pixelSize: Fonts.body }
+        cursorDelegate: Rectangle { width: Metrics.gap; color: Colors.ink; visible: input.activeFocus }
+        Accessible.name: root.placeholder
+        Accessible.passwordEdit: root.secret
+        onAccepted: root.accepted(text)
+        Keys.onEscapePressed: root.cancelled()
+    }
+    Label { anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
+}

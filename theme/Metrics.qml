@@ -6,6 +6,8 @@ Singleton {
     readonly property int module: 40
     readonly property int panel: module * 12
     readonly property int block: module * 4
+    readonly property int tile: module * 3
+    readonly property int row: 56
     readonly property int gap: 2          // between blocks
     readonly property int xs: 4
     readonly property int s: 8

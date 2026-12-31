@@ -3,7 +3,9 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.surfaces.bar
+import qs.surfaces.notifications
 import qs.surfaces.osd
+import qs.surfaces.panels
 import qs.theme
 
 ShellRoot {
@@ -12,5 +14,7 @@ ShellRoot {
 
     Ipc {}
     Variants { model: Quickshell.screens; Bar {} }
+    RightPanel {}
+    Popups {}
     OsdWindow {}
 }

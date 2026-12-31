@@ -12,6 +12,14 @@ Singleton {
     readonly property int percent: Math.round((sink?.audio?.volume ?? 0) * 100)
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
+    readonly property var devices: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
+    readonly property var outputs: devices.filter(n => n.isSink)
+    readonly property var inputs: devices.filter(n => !n.isSink)
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream && n.isSink)
+    function deviceName(n: PwNode): string { return n?.nickname || n?.description || n?.name || ""; }
+    function appName(n: PwNode): string { return n?.properties["application.name"] || deviceName(n); }
+    function useOutput(n: PwNode): void { Pipewire.preferredDefaultAudioSink = n; }
+    function useInput(n: PwNode): void { Pipewire.preferredDefaultAudioSource = n; }
     readonly property string icon: Status.volumeIcon(percent, muted)
 
     // Only for a change on the same device, so switching outputs or starting up stays silent.
@@ -31,8 +39,9 @@ Singleton {
     function toggleMute(): void { if (ready) sink.audio.muted = !sink.audio.muted; }
     function toggleMic(): void { if (source?.ready) source.audio.muted = !source.audio.muted; }
 
-    PwObjectTracker { objects: [root.sink, root.source].filter(n => n) }
+    PwObjectTracker { objects: [root.sink, root.source, ...root.tracked].filter(n => n) }
 
+    property var tracked: []         // extra nodes someone is showing
     property string sinkSeen
     property string sourceSeen
     readonly property string sinkState: ready ? `${sink.id}|${percent}|${muted}` : ""

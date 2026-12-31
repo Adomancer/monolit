@@ -8,6 +8,7 @@ Rectangle {
     property string name
     default property alias content: row.data
     signal clicked
+    signal menuRequested
     signal scrolled(delta: int)
 
     implicitWidth: row.implicitWidth + Metrics.s * 2
@@ -24,6 +25,7 @@ Rectangle {
     }
     HoverHandler { id: hover }
     TapHandler { onTapped: root.clicked() }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: root.menuRequested() }
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         property real rest: 0

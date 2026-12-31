@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import qs.components
+import qs.services
 import qs.theme
 
 Row {
@@ -11,7 +12,8 @@ Row {
             id: item
             required property SystemTrayItem modelData
             name: modelData.tooltipTitle || modelData.title
-            onClicked: modelData.activate()
+            onClicked: if (modelData.onlyMenu) Panels.openTray(modelData); else modelData.activate()
+            onMenuRequested: if (modelData.hasMenu) Panels.openTray(modelData)
             onScrolled: delta => modelData.scroll(delta, false)
             IconImage {
                 anchors.verticalCenter: parent.verticalCenter

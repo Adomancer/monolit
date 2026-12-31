@@ -17,6 +17,7 @@ Singleton {
     readonly property int title: 22
     readonly property int large: 32
     readonly property int heading: 46
+    readonly property int hero: 92
     readonly property int huge: 140
 
     FontLoader { id: sans; source: "../assets/fonts/SofiaSans.ttf" }

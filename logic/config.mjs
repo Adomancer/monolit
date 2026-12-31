@@ -14,6 +14,11 @@ export const SCHEMA = {
     "clock.format": { value: "HH:mm" },
     "osd.enabled": { value: true },
     "osd.timeout": { value: 1500, min: 500, max: 10000 },
+    "notifications.dnd": { value: false },
+    "notifications.timeout": { value: 6000, min: 1000, max: 60000 },
+    "notifications.max": { value: 3, min: 1, max: 6 },
+    "night.temperature": { value: 4000, min: 1500, max: 6000 },
+    "weather.place": { value: "" },
     "audio.step": { value: 5, min: 1, max: 20 },
     "audio.max": { value: 100, min: 100, max: 150 },
 };

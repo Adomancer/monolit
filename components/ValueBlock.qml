@@ -9,6 +9,9 @@ Item {
     property string icon
     property real fill: 0
     property color fillColor: Colors.paper
+    property bool interactive: false
+    signal moved(fraction: real)
+    signal stepped(delta: int)
     property real shown: fill
     Behavior on shown { Move { duration: Motion.value } }
 
@@ -50,5 +53,10 @@ Item {
         color: root.fillColor
         clip: true
         Face { ink: Colors.ink }
+    }
+    Loader {
+        anchors.fill: parent
+        active: root.interactive
+        sourceComponent: LevelInput { onMoved: f => root.moved(f); onStepped: d => root.stepped(d) }
     }
 }

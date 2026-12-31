@@ -13,6 +13,16 @@ hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(cmd .. "volume mic"), { locked = tru
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(cmd .. "brightness up"), held)
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(cmd .. "brightness down"), held)
 hl.bind("Caps_Lock", hl.dsp.exec_cmd(cmd .. "osd caps"), { locked = true, non_consuming = true, release = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(cmd .. "media toggle"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(cmd .. "media toggle"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd(cmd .. "media next"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(cmd .. "media previous"), { locked = true })
+for key, panel in pairs({
+    ["SUPER + B"] = "system", ["SUPER + N"] = "network", ["SUPER + V"] = "audio",
+    ["SUPER + S"] = "today", ["SUPER + M"] = "music", ["CTRL + ALT + P"] = "power",
+}) do
+    hl.bind(key, hl.dsp.exec_cmd(cmd .. "panel toggle " .. panel))
+end
 hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))
 
 -- Monolit moves its own slabs; Hyprland must not animate them again.

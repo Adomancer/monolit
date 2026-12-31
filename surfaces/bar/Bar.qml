@@ -52,5 +52,8 @@ PanelWindow {
             }
         }
     }
+    IdleInhibitor { window: root; enabled: Awake.on }
+    Component.onCompleted: Panels.bars = [...Panels.bars, root]
+    Component.onDestruction: Panels.bars = Panels.bars.filter(b => b !== root)
     SystemClock { id: time; precision: SystemClock.Minutes }
 }
