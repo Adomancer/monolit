@@ -7,6 +7,8 @@ export const SCHEMA = {
     "reduceMotion": { value: false },
     "accent": { value: "auto", check: v => v === "auto" || HEX.test(v) },
     "wallpaper": { value: "" },
+    "wallpapers": { value: "~/Pictures/Wallpapers" },
+    "terminal": { value: "kitty" },
     "bar.visible": { value: true },
     "bar.workspaces": { value: 5, min: 1, max: 10 },
     "bar.showTitle": { value: true },

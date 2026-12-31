@@ -18,6 +18,7 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd(cmd .. "media toggle"), { locked = tru
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd(cmd .. "media next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(cmd .. "media previous"), { locked = true })
 for key, panel in pairs({
+    ["SUPER + D"] = "launcher", ["SUPER + C"] = "clipboard", ["SUPER + W"] = "wallpaper",
     ["SUPER + B"] = "system", ["SUPER + N"] = "network", ["SUPER + V"] = "audio",
     ["SUPER + S"] = "today", ["SUPER + M"] = "music", ["CTRL + ALT + P"] = "power",
 }) do

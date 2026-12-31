@@ -6,18 +6,22 @@ import qs.components
 import qs.services
 import qs.theme
 
-// One slab on the right edge for every "state" panel. Content exists only while it is visible.
+// A slab on one screen edge. Its content exists only while it is visible.
 PanelWindow {
     id: root
-    readonly property bool shown: Panels.onRight
+    required property string edge        // "left", "right" or "bottom"
+    required property var pages          // panel name: Component
+    property int thickness: Metrics.panel
+    readonly property bool shown: Panels.active in pages
+    readonly property bool flat: edge === "bottom"
     property string page
-    readonly property var pages: ({ system: "SystemPanel", network: "NetworkPanel", audio: "AudioPanel", today: "TodayPanel", music: "MusicPanel", power: "PowerPanel", tray: "TrayMenu" })
 
     screen: Quickshell.screens.find(s => s.name === Panels.monitor) ?? Quickshell.screens[0]
-    anchors { top: true; right: true; bottom: true }
-    implicitWidth: Metrics.panel
+    anchors { top: !root.flat; bottom: true; left: root.edge !== "right"; right: root.edge !== "left" }
+    implicitWidth: thickness
+    implicitHeight: thickness
     exclusiveZone: 0
-    visible: shown || slab.x < Metrics.panel
+    visible: shown || slab.away < 1
     color: "transparent"
     WlrLayershell.namespace: "monolit-panel"
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -25,11 +29,11 @@ PanelWindow {
     Connections {
         target: Panels
         function onActiveChanged(): void {
-            if (!Panels.onRight) return;
+            if (!root.shown) return;
             const switching = root.page !== "" && root.page !== Panels.active;
             root.page = Panels.active;
             if (switching) turn.restart();
-            slab.forceActiveFocus();
+            if (content.item?.takeFocus) content.item.takeFocus(); else slab.forceActiveFocus();
         }
     }
     onVisibleChanged: if (!visible) page = ""
@@ -42,11 +46,14 @@ PanelWindow {
 
     FocusScope {
         id: slab
-        width: Metrics.panel
+        // 0 is fully open, 1 is outside the screen.
+        property real away: root.shown ? 0 : 1
+        width: parent.width
         height: parent.height
         focus: true
-        x: root.shown ? 0 : Metrics.panel
-        Behavior on x { Move { duration: root.shown ? Motion.enter : Motion.exit; leaving: !root.shown } }
+        x: root.flat ? 0 : Math.round(away * width) * (root.edge === "left" ? -1 : 1)
+        y: root.flat ? Math.round(away * height) : 0
+        Behavior on away { Move { duration: root.shown ? Motion.enter : Motion.exit; leaving: !root.shown } }
 
         function step(forward: bool): void {
             const from = root.activeFocusItem ?? slab;
@@ -61,8 +68,8 @@ PanelWindow {
             id: content
             width: parent.width
             height: parent.height
-            source: root.page ? `${root.pages[root.page]}.qml` : ""
-            Move { id: turn; target: content; property: "x"; from: Metrics.panel; to: 0 }
+            sourceComponent: root.pages[root.page] ?? null
+            Move { id: turn; target: content; property: "x"; from: root.edge === "left" ? -Metrics.panel : Metrics.panel; to: 0 }
         }
     }
     readonly property Item activeFocusItem: slab.Window.activeFocusItem

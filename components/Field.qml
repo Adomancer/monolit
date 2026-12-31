@@ -7,8 +7,10 @@ Rectangle {
     property alias text: input.text
     property string placeholder
     property bool secret: false
+    property string icon
     signal accepted(text: string)
     signal cancelled
+    signal keyPressed(event: var)
     function focusInput(): void { input.forceActiveFocus(); }
     implicitWidth: Metrics.panel
     implicitHeight: Metrics.row
@@ -16,7 +18,7 @@ Rectangle {
 
     TextInput {
         id: input
-        anchors { fill: parent; leftMargin: Metrics.l; rightMargin: Metrics.l }
+        anchors { fill: parent; leftMargin: glyph.visible ? Metrics.xl + Metrics.m * 2 : Metrics.l; rightMargin: Metrics.l }
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         activeFocusOnTab: true
@@ -31,7 +33,8 @@ Rectangle {
         Accessible.name: root.placeholder
         Accessible.passwordEdit: root.secret
         onAccepted: root.accepted(text)
-        Keys.onEscapePressed: root.cancelled()
+        Keys.onPressed: event => { if (event.key === Qt.Key_Escape) { event.accepted = true; root.cancelled(); } else root.keyPressed(event); }
     }
-    Label { anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
+    Icon { id: glyph; visible: root.icon; name: root.icon; color: Colors.ink; anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } }
+    Label { anchors { left: input.left; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
 }

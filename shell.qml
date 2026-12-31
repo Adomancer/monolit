@@ -3,18 +3,46 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.surfaces.bar
+import qs.surfaces.launcher
 import qs.surfaces.notifications
 import qs.surfaces.osd
 import qs.surfaces.panels
+import qs.surfaces.wallpaper
 import qs.theme
 
 ShellRoot {
     Binding { target: Colors; property: "accent"; value: Accent.value }
     Binding { target: Motion; property: "reduced"; value: Config.values["reduceMotion"] }
 
+    // Services that must work before anything shows them.
+    Component.onCompleted: Clipboard.watch()
+
     Ipc {}
+    Variants { model: Quickshell.screens; Backdrop {} }
     Variants { model: Quickshell.screens; Bar {} }
-    RightPanel {}
+    EdgePanel {
+        edge: "right"
+        pages: ({ system: systemPage, network: networkPage, audio: audioPage, today: todayPage, music: musicPage, power: powerPage, tray: trayPage })
+        Component { id: systemPage; SystemPanel {} }
+        Component { id: networkPage; NetworkPanel {} }
+        Component { id: audioPage; AudioPanel {} }
+        Component { id: todayPage; TodayPanel {} }
+        Component { id: musicPage; MusicPanel {} }
+        Component { id: powerPage; PowerPanel {} }
+        Component { id: trayPage; TrayMenu {} }
+    }
+    EdgePanel {
+        edge: "left"
+        pages: ({ launcher: launcherPage, clipboard: clipboardPage })
+        Component { id: launcherPage; Launcher {} }
+        Component { id: clipboardPage; ClipboardList {} }
+    }
+    EdgePanel {
+        edge: "bottom"
+        thickness: Metrics.strip
+        pages: ({ wallpaper: wallpaperPage })
+        Component { id: wallpaperPage; Picker {} }
+    }
     Popups {}
     OsdWindow {}
 }

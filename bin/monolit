@@ -10,6 +10,7 @@ monolit brightness up | down | get
 monolit media toggle | next | previous
 monolit notifications clear | count | silent
 monolit panel toggle NAME | close | active
+monolit wallpaper set PATH | random | get
 monolit bar toggle
 monolit osd caps
 monolit config get KEY | set KEY VALUE | problem
@@ -21,7 +22,7 @@ case "${1:-}" in
     restart) qs -p "$root" kill 2>/dev/null; sleep 0.3; exec qs -p "$root" --no-duplicate --daemonize ;;
     status) if qs -p "$root" list 2>/dev/null | grep -q .; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
-    volume | brightness | media | notifications | panel | bar | osd | config)
+    volume | brightness | media | notifications | wallpaper | panel | bar | osd | config)
         [ $# -ge 2 ] || { usage >&2; exit 2; }
         target=$1 fn=$2; shift 2
         exec qs -p "$root" ipc call "$target" "$fn" "$@" ;;
