@@ -11,6 +11,7 @@ const RULES = [
 ];
 export function check(text) {
     return text.split("\n").flatMap((line, i) => {
+        if (line.includes("// token-ok:")) return [];
         const code = line.replace(/(^|\s)\/\/.*$/, "");
         return RULES.filter(([re]) => re.test(code)).map(([, what]) => `${i + 1}: ${what}: ${line.trim()}`);
     });

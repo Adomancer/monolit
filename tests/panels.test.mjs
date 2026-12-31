@@ -41,7 +41,7 @@ test("the connected network comes first, then known, then strong", () => {
 });
 test("every key used in QML is translated", () => {
     const root = new URL("..", import.meta.url).pathname;
-    for (const dir of ["services", "surfaces", "components"])
+    for (const dir of ["services", "surfaces", "components", "widgets"])
         for (const f of fs.readdirSync(root + dir, { recursive: true })) if (f.endsWith(".qml"))
             for (const m of fs.readFileSync(`${root}${dir}/${f}`, "utf8").matchAll(/I18n\.t\((?:[^)"]*\? )?"([\w.]+)"(?: : "([\w.]+)")?/g))
                 for (const k of [m[1], m[2]].filter(Boolean)) assert.ok(k in en, `${f}: ${k}`);
@@ -55,4 +55,9 @@ test("every icon named in QML exists", () => {
                     for (const m of part[1].matchAll(/(?:^|[?:] )"(\w+)"/g)) assert.match(icons, new RegExp(`string ${m[1]}:`), `${f}: ${m[1]}`);
     const launcher = fs.readFileSync(`${root}surfaces/launcher/Launcher.qml`, "utf8");
     for (const m of launcher.matchAll(/(?:panel|action)\("\w+", "[\w.]+", "(\w+)"/g)) assert.match(icons, new RegExp(`string ${m[1]}:`), m[1]);
+});
+test("every widget, style and preset has a name", async () => {
+    const { TYPES, PRESETS } = await import("../logic/layout.mjs");
+    const keys = [...Object.keys(TYPES).map(t => `widget.${t}`), ...Object.values(TYPES).flatMap(t => t.styles.map(s => `style.${s}`)), ...PRESETS.map(p => `preset.${p}`)];
+    for (const k of keys) assert.ok(k in en, k);
 });

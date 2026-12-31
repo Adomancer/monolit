@@ -15,7 +15,7 @@ for s in pipewire-0 pipewire-0-manager pulse; do [ -e "$live/$s" ] && ln -s "$li
 export XDG_RUNTIME_DIR=$rt WAYLAND_DISPLAY=$live/$WAYLAND_DISPLAY; unset HYPRLAND_INSTANCE_SIGNATURE
 Hyprland --config "$root/tools/nested.lua" & hypr=$!
 export MONOLIT_CONFIG_DIR; MONOLIT_CONFIG_DIR=$(mktemp -d)
-export MONOLIT_STATE_DIR=$MONOLIT_CONFIG_DIR CLIPHIST_DB_PATH=$MONOLIT_CONFIG_DIR/clips.db
+export MONOLIT_STATE_DIR=$MONOLIT_CONFIG_DIR MONOLIT_CACHE_DIR=$MONOLIT_CONFIG_DIR/cache CLIPHIST_DB_PATH=$MONOLIT_CONFIG_DIR/clips.db
 trap 'qs -p "$root" kill; kill $hypr; sleep .4; kill -9 $hypr; rm -rf "$MONOLIT_CONFIG_DIR" "$rt"' EXIT
 for _ in $(seq 50); do
     sleep .1

@@ -2,6 +2,7 @@
 out=$1; m=$PWD/bin/monolit; cfg=$MONOLIT_CONFIG_DIR/config.json
 echo "{\"wallpaper\": \"$WALL\"}" > "$cfg"
 qs -p "$PWD" --no-color > "$out/shell.log" 2>&1 & sleep 1.8
+[ -z "$(grep -m1 "Failed to load" "$out/shell.log")" ] || { grep -m3 "caused by" "$out/shell.log"; exit 1; }
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', wanted '$3'"; fi; }
 hyprctl monitors | grep -E 'Monitor|reserved'
 shot() { grim -o "$SCREEN" "$out/$1.png"; }

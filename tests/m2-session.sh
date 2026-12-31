@@ -4,6 +4,7 @@ echo "{\"wallpaper\": \"$WALL\", \"weather\": {\"place\": \"Jakarta\"}}" > "$cfg
 python3 tests/fake-apps.py "$WALL" > "$out/fake.log" 2>&1 & fake=$!
 MONOLIT_DRY_RUN=1 qs -p "$PWD" --no-color > "$out/shell.log" 2>&1 & shell=$!; sleep 1.8
 trap 'kill $fake' EXIT
+[ -z "$(grep -m1 "Failed to load" "$out/shell.log")" ] || { grep -m3 "caused by" "$out/shell.log"; exit 1; }
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', wanted '$3'"; fi; }
 shot() { grim -o "$SCREEN" "$out/$1.png"; }
 key() { hyprctl dispatch "hl.dsp.send_shortcut({ mods = \"\", key = \"$1\" })" > "$out/key.log"; sleep .08; }
