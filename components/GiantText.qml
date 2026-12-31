@@ -15,7 +15,7 @@ Item {
     readonly property real drawnWidth: own.tightBoundingRect.width * scaling
     readonly property real drawnHeight: box.height * scaling
 
-    TextMetrics { id: metrics; text: root.measure.toUpperCase(); font { family: Fonts.display; variableAxes: Fonts.black; pixelSize: root.base } }
+    TextMetrics { id: metrics; text: root.measure.toUpperCase(); font { family: Fonts.display; variableAxes: Fonts.black; weight: Fonts.displayWeight; pixelSize: root.base } }
     TextMetrics { id: own; text: root.text.toUpperCase(); font: metrics.font }
     Display {
         text: root.text

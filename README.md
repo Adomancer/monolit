@@ -14,7 +14,7 @@ A desktop shell for Hyprland, built with Quickshell. Black slabs slide in from t
 - **Lyrics** that follow the song, word by word when the timing exists
 - **Desktop widgets and lock screen** from the same set, arranged in a built-in editor
 - **Screenshots, reading text from the screen, screen recording**
-- **Settings window**, in English and Indonesian
+- **Settings window** with search: colours, size, roundness, opacity, fonts, what the bar holds and where, window gaps, places for pop-ups. In English and Indonesian
 
 ## Requirements
 
@@ -52,6 +52,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 ## Files and network
 
 - Settings: `~/.config/monolit/config.json`. Widget layouts: `layout.json` next to it. A broken file is reported and never overwritten.
+- Window options in Settings are sent to Hyprland only once you change them; until then your own `hyprland.lua` decides.
 - Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
 - Lyrics send the title and artist to lrclib.net. You can turn this off in Settings.
 - Set `apps.colors` to write colour files to `~/.config/monolit/colors/`. Use them with `include ~/.config/monolit/colors/kitty.conf` in kitty or an `@import` in `gtk.css`.
@@ -62,6 +63,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
+for p in window controls carved slabs stones look; do tools/nested.sh tests/settings-session.sh /tmp/out $p & done; wait   # needs WALL too
 WALL=/path/to/picture.jpg tools/nested.sh tests/m5-session.sh /tmp/out   # a surface, in its own Hyprland
 ```
 

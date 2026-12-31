@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parse, withValue, defaults, serialize, isValid, SCHEMA, VERSION } from "../logic/config.mjs";
+import { parse, withValue, withoutValue, isSet, defaults, serialize, isValid, SCHEMA, VERSION } from "../logic/config.mjs";
 
 test("every default is valid", () => { for (const k in SCHEMA) assert.ok(isValid(k, SCHEMA[k].value), k); });
 test("an empty file gives the defaults", () => assert.deepEqual(parse("").values, defaults()));
@@ -23,4 +23,11 @@ test("writing keeps unknown keys and survives a round trip", () => {
     const raw = withValue({ mine: 1, osd: { note: "x" } }, "osd.timeout", 900);
     assert.deepEqual(raw, { mine: 1, osd: { note: "x", timeout: 900 }, version: VERSION });
     assert.equal(parse(serialize(raw)).values["osd.timeout"], 900);
+});
+test("resetting takes out one key and keeps the rest", () => {
+    const raw = { mine: 1, osd: { note: "x", timeout: 900 }, look: { scale: 90 }, version: VERSION };
+    assert.deepEqual(withoutValue(raw, "osd.timeout"), { mine: 1, osd: { note: "x" }, look: { scale: 90 }, version: VERSION });
+    assert.deepEqual(withoutValue(raw, "look.scale"), { mine: 1, osd: { note: "x", timeout: 900 }, version: VERSION });
+    assert.deepEqual(withoutValue(raw, "bar.size"), raw);
+    assert.ok(isSet(raw, "look.scale") && !isSet(raw, "bar.size"));
 });

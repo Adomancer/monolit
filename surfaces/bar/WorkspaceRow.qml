@@ -12,6 +12,7 @@ Item {
     readonly property var cells: Workspaces.cells(screen)
     readonly property int activeIndex: Math.max(0, cells.findIndex(c => c.state === "active"))
     readonly property int cell: Metrics.cell
+    readonly property bool dots: Config.values["bar.marks"] === "dots"
     readonly property int wide: cell * 2
     function cellX(i: int): int { return i * cell + (i > activeIndex ? wide - cell : 0); }
 
@@ -51,10 +52,12 @@ Item {
 
             Display {
                 anchors.centerIn: parent
+                visible: !root.dots
                 text: cell.info.id
                 font.pixelSize: Metrics.fused && cell.active ? Fonts.clock : Fonts.bar
                 color: cell.active ? Colors.onAccent : cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" || hover.hovered ? Colors.paper : Colors.muted
             }
+            Rectangle { visible: root.dots && !cell.active; anchors.centerIn: parent; width: Metrics.s; height: width; radius: width / 2; color: cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" ? Colors.paper : Colors.muted }
             HoverHandler { id: hover }
             TapHandler { onTapped: Workspaces.go(cell.info.id) }
         }

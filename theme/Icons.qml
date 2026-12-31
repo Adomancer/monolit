@@ -5,6 +5,7 @@ import Quickshell
 Singleton {
     // Shapes that turn into a blob or a box when filled; they are drawn as thick lines.
     readonly property list<string> open: ["search", "close", "check"]
+    readonly property string palette: "\ue6c8"
     readonly property string wifiHigh: "\ue4ea"
     readonly property string wifiMedium: "\ue4ee"
     readonly property string wifiLow: "\ue4ec"

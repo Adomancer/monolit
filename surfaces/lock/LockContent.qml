@@ -7,9 +7,7 @@ import qs.widgets
 Item {
     id: root
     required property var session
-    Binding { target: Colors; property: "accent"; value: Accent.value }
-    Binding { target: Metrics; property: "style"; value: Config.values["style"] }
-    Binding { target: Motion; property: "reduced"; value: Config.values["reduceMotion"] }
+    Look {}
 
     Rectangle { anchors.fill: parent; color: Colors.ink }
     Image { anchors.fill: parent; source: Paths.url(Wallpapers.saved); sourceSize: Qt.size(width, height); fillMode: Image.PreserveAspectCrop; asynchronous: true }

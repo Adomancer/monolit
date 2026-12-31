@@ -5,15 +5,17 @@ import qs.components
 import qs.services
 import qs.theme
 
-// Carved, it rises from the bottom edge; otherwise it slides in from the right, floating in the corner. Clicks go through it.
+// At one of six places. Carved, it pours out of the edge; otherwise it floats and slides in from the nearest side. Clicks go through it.
 PanelWindow {
     id: root
     readonly property bool shown: Osd.showing
-    readonly property int spill: Metrics.fused ? Metrics.radiusSlab : Metrics.margin
+    Spot { id: spot; name: Config.values["osd.position"] }
+    readonly property int clear: Config.values["bar.visible"] && spot.low === (Config.values["bar.position"] === "bottom") ? Metrics.barZone : 0
     screen: Quickshell.screens.find(s => s.name === Osd.monitor) ?? Quickshell.screens[0]
-    anchors { right: true; bottom: true }
-    implicitWidth: Metrics.panel + Metrics.margin + spill
-    implicitHeight: slab.height + Metrics.margin + spill
+    anchors { top: !spot.low; bottom: spot.low; left: spot.atLeft; right: spot.atRight }
+    margins { top: spot.low ? 0 : root.clear; bottom: spot.low ? root.clear : 0 }
+    implicitWidth: Metrics.panel + spot.spill * (spot.centred ? 2 : 1) + (spot.centred ? 0 : Metrics.margin)
+    implicitHeight: slab.height + Metrics.margin + spot.spill
     exclusionMode: ExclusionMode.Ignore
     visible: shown || slab.away < 1
     color: "transparent"
@@ -37,11 +39,11 @@ PanelWindow {
         property real away: root.shown ? 0 : 1
         readonly property int pad: Metrics.fused ? Metrics.pad : 0
         Behavior on away { Move { duration: root.shown ? Motion.enter : Motion.exit; leaving: !root.shown } }
-        x: root.spill + (Metrics.fused ? 0 : Math.round(away * root.width))
-        y: root.spill + (Metrics.fused ? Math.round(away * height) : 0)
+        x: spot.x + (Metrics.fused ? 0 : Math.round(away * root.width) * spot.fromX)
+        y: spot.y + (Metrics.fused || spot.centred ? Math.round(away * root.height) * (spot.low ? 1 : -1) : 0)
         width: Metrics.panel
         height: Metrics.block + pad * 2
-        Loader { anchors.fill: parent; active: Metrics.fused; sourceComponent: Slab { atBottom: true; shown: slab.height * (1 - slab.away) } }
+        Loader { anchors.fill: parent; active: Metrics.fused; sourceComponent: Backing { atLeft: spot.atLeft; atBottom: spot.low; centred: spot.centred; shown: slab.height * (1 - slab.away) } }
         ValueBlock {
             x: slab.pad
             y: slab.pad

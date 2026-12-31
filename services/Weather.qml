@@ -6,12 +6,16 @@ import Quickshell
 Singleton {
     id: root
     readonly property string place: Config.values["weather.place"]
-    property var now: null       // { temperature, code }
-    property var days: []        // [{ date, code, max, min }]
+    property var readNow: null   // in Celsius
+    property var readDays: []
+    readonly property bool fahrenheit: Config.values["weather.unit"] === "fahrenheit"
+    function degrees(c: real): int { return Math.round(fahrenheit ? c * 1.8 + 32 : c); }
+    readonly property var now: readNow && { temperature: degrees(readNow.temperature), code: readNow.code }
+    readonly property var days: readDays.map(d => ({ date: d.date, code: d.code, max: degrees(d.max), min: degrees(d.min) }))
     property string shownPlace
     property string problem      // "", "unknownPlace" or "offline"
     property double fetchedAt: 0
-    onPlaceChanged: { fetchedAt = 0; now = null; days = []; problem = ""; }
+    onPlaceChanged: { fetchedAt = 0; readNow = null; readDays = []; problem = ""; }
 
     function get(url: string, done: var): void {
         const request = new XMLHttpRequest();
@@ -36,8 +40,8 @@ Singleton {
                 if (asked !== root.place) return;
                 root.problem = "";
                 root.shownPlace = spot.name;
-                root.now = { temperature: Math.round(w.current.temperature_2m), code: w.current.weather_code };
-                root.days = w.daily.time.slice(1).map((t, i) => ({ date: new Date(`${t}T12:00`), code: w.daily.weather_code[i + 1], max: Math.round(w.daily.temperature_2m_max[i + 1]), min: Math.round(w.daily.temperature_2m_min[i + 1]) }));
+                root.readNow = { temperature: w.current.temperature_2m, code: w.current.weather_code };
+                root.readDays = w.daily.time.slice(1).map((t, i) => ({ date: new Date(`${t}T12:00`), code: w.daily.weather_code[i + 1], max: w.daily.temperature_2m_max[i + 1], min: w.daily.temperature_2m_min[i + 1] }));
             });
         });
     }

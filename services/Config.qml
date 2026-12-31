@@ -20,6 +20,17 @@ Singleton {
         file.setText(Schema.serialize(raw));
         return true;
     }
+    function changed(key: string): bool { return Schema.isSet(raw, key); }
+    function reset(keys: var): bool {
+        if (!usable) return false;
+        const next = Object.assign({}, values);
+        let left = raw;
+        for (const key of keys) { left = Schema.withoutValue(left, key); next[key] = Schema.SCHEMA[key].value; }
+        raw = left;
+        values = next;
+        file.setText(Schema.serialize(raw));
+        return true;
+    }
     function apply(text: string): void {
         const result = Schema.parse(text);
         usable = result.ok;

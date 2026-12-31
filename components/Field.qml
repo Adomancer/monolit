@@ -32,7 +32,7 @@ Stone {
         renderType: TextInput.NativeRendering
         echoMode: root.secret ? TextInput.Password : TextInput.Normal
         passwordCharacter: "■"
-        font { family: Fonts.text; variableAxes: Fonts.medium; pixelSize: Fonts.body }
+        font { family: Fonts.text; variableAxes: Fonts.medium; weight: Fonts.textWeight(false); pixelSize: Fonts.body }
         cursorDelegate: Rectangle { width: Metrics.hair; color: Colors.ink; visible: input.activeFocus }
         Accessible.name: root.placeholder
         Accessible.passwordEdit: root.secret

@@ -16,7 +16,7 @@ Item {
     Rectangle {
         id: body
         anchors.fill: parent
-        color: Colors.ink
+        color: Colors.ground
         topLeftRadius: root.atBottom && !root.atLeft ? root.side : 0
         topRightRadius: root.atBottom && root.atLeft ? root.side : 0
         bottomLeftRadius: !root.atBottom && !root.atLeft ? root.side : 0

@@ -15,7 +15,7 @@ Shape {
     transform: Scale { origin { x: root.size / 2; y: root.size / 2 } xScale: root.atLeft ? 1 : -1; yScale: root.atTop ? 1 : -1 }
     ShapePath {
         strokeWidth: -1
-        fillColor: Colors.ink
+        fillColor: Colors.ground
         PathLine { x: root.size; y: 0 }
         PathArc { x: 0; y: root.size; radiusX: root.size; radiusY: root.size; direction: PathArc.Counterclockwise }
         PathLine { x: 0; y: 0 }

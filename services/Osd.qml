@@ -13,7 +13,7 @@ Singleton {
     property bool capsLock: false
 
     function show(what: string): void {
-        if (!Config.values["osd.enabled"]) return;
+        if (!Config.values["osd.enabled"] || what === "capsLock" && !Config.values["osd.capsLock"]) return;
         if (!showing) monitor = Hyprland.focusedMonitor?.name ?? "";
         kind = what;
         showing = true;

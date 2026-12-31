@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.services
 import qs.theme
@@ -27,11 +28,14 @@ Item {
         action("bar", "action.bar", "eyeSlash", () => Config.set("bar.visible", !Config.values["bar.visible"]))
     ].map(a => Object.assign(a, { detail: I18n.t("launcher.action") }))
 
+    readonly property var uses: Config.values["launcher.learn"] ? Apps.uses : ({})
+    readonly property var engine: Search.ENGINES[Config.values["launcher.web"]] ?? null
     readonly property var results: {
-        const q = query;
-        if (q.startsWith(">")) return Search.rank(q.slice(1), actions, Apps.uses, 40);
+        const q = query, uses = root.uses;
+        if (q.startsWith(">")) return Search.rank(q.slice(1), actions, uses, 40);
         const sum = Calc.calculate(q);
-        const found = Search.rank(q, q.trim() ? [...Apps.list, ...actions] : Apps.list, Apps.uses, 40);
+        const found = Search.rank(q, q.trim() ? [...Apps.list, ...actions] : Apps.list, uses, 40);
+        if (engine && q.trim()) found.push({ kind: "web", id: "web", name: q.trim(), detail: engine.name, icon: "search" });
         return sum === null ? found : [{ kind: "sum", id: "sum", name: `${sum}`, detail: I18n.t("launcher.copy"), icon: "calculator" }, ...found];
     }
     onResultsChanged: { current = 0; list.positionViewAtBeginning(); }
@@ -39,6 +43,7 @@ Item {
     function pick(item: var): void {
         if (!item) return;
         if (item.kind === "app") { Panels.close(); Apps.launch(item.entry); }
+        else if (item.kind === "web") { Panels.close(); Quickshell.execDetached(["xdg-open", engine.url + encodeURIComponent(item.name)]); }
         else if (item.kind === "sum") { Panels.close(); Clipboard.copyText(item.name); }
         else { Apps.count(item.id); item.run(); }
     }
@@ -52,7 +57,7 @@ Item {
     Keys.onBacktabPressed: step(-1)
 
     readonly property int above: Metrics.loose ? Metrics.gap : 0
-    readonly property int most: Metrics.fused ? 10 : 40                 // rows below the best match
+    readonly property int most: Config.values["launcher.rows"]                 // rows below the best match
     readonly property int others: Math.min(most, results.length - 1)
     implicitHeight: above + field.height + Metrics.gap + (others < 0 ? none.height : best.height + (others ? Metrics.gap + rest.tall(others) : 0))
 

@@ -19,7 +19,7 @@ Singleton {
         const open = Hyprland.workspaces.values
             .filter(w => !w.monitor || w.monitor === here)
             .map(w => ({ id: w.id, windows: w.toplevels.values.length, urgent: w.urgent }));
-        return Logic.cells(open, activeId(screen), Config.values["bar.workspaces"]);
+        return Logic.cells(open, activeId(screen), Config.values["bar.hideEmpty"] ? 0 : Config.values["bar.workspaces"]);
     }
     function go(id: int): void {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = "${id}" })` : `workspace ${id}`);

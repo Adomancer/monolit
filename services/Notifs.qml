@@ -12,6 +12,7 @@ Singleton {
     property var times: ({})
     readonly property int keep: 50
 
+    function chime(): void { Quickshell.execDetached(["pw-play", Paths.expand(Config.values["notifications.soundFile"])]); }
     function receivedAt(n: Notification): double { return times[n.id] ?? Date.now(); }
     function hide(n: Notification): void {
         popups = popups.filter(p => p !== n);
@@ -36,6 +37,7 @@ Singleton {
             const all = trackedNotifications.values;
             if (all.length > root.keep) all[0].expire();
             if (n.lastGeneration || (root.silent && n.urgency !== NotificationUrgency.Critical)) return;
+            if (Config.values["notifications.sound"]) root.chime();
             root.popups = [n, ...root.popups.filter(p => p !== n)].slice(0, Config.values["notifications.max"]);
         }
     }

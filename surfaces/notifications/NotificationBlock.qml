@@ -78,7 +78,7 @@ Press {
                     required property NotificationAction modelData
                     name: modelData.text
                     radius: Math.min(Metrics.radiusInner, height / 2)
-                    base: hovered ? Colors.accent : Qt.colorEqual(root.base, Colors.ink) ? Colors.inkRaised : Colors.ink
+                    base: hovered ? Colors.accent : Qt.colorEqual(root.base, Colors.ground) ? Colors.inkRaised : Colors.ink
                     width: Math.min(caption.implicitWidth + Metrics.m * 2, (body.width - Metrics.s * 2) / root.buttons.length)
                     height: Metrics.module
                     onClicked: modelData.invoke()

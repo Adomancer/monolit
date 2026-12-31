@@ -1,20 +1,83 @@
 // How the settings window groups and shows the config. Pure JS, tested in tests/settings.test.mjs.
-// kind: toggle, choice, number or text. A number may carry a unit, which is an i18n key.
+// kind: toggle, choice, number, text, or a control of its own: place, palette, accent, bar, clock.
+// A number may carry a unit, which is an i18n key, and `late`: it applies when the pointer lets go.
+import { match } from "./search.mjs";
+import { SCHEMA } from "./config.mjs";
+
 const toggle = key => ({ key, kind: "toggle" });
-const number = (key, step, unit) => ({ key, kind: "number", step, unit });
+const number = (key, step, unit, more) => Object.assign({ key, kind: "number", step, unit, min: SCHEMA[key].min, max: SCHEMA[key].max }, more);
 const text = key => ({ key, kind: "text" });
-const choice = (key, of) => ({ key, kind: "choice", of });
+const choice = key => ({ key, kind: "choice", of: SCHEMA[key].of });
+const own = (key, kind) => ({ key, kind });
+const section = (id, ...items) => ({ id, items });
+const hour = { max: 3600 };
+
 export const GROUPS = [
-    { id: "look", icon: "image", items: [choice("style", ["carved", "slabs", "stones"]), choice("language", ["en", "id"]), text("accent"), text("wallpapers"), toggle("reduceMotion"), toggle("apps.colors")] },
-    { id: "bar", icon: "layout", items: [toggle("bar.visible"), number("bar.workspaces", 1), toggle("bar.showTitle"), number("bar.lowBattery", 5, "percent"), text("clock.format")] },
-    { id: "notifications", icon: "bell", items: [toggle("notifications.dnd"), number("notifications.timeout", 1000, "ms"), number("notifications.max", 1), toggle("osd.enabled"), number("osd.timeout", 250, "ms")] },
-    { id: "sound", icon: "speakerHigh", items: [number("audio.step", 1, "percent"), number("audio.max", 10, "percent"), toggle("lyrics.online"), text("lyrics.folder")] },
-    { id: "idle", icon: "lock", items: [number("idle.lock", 60, "seconds"), number("idle.screenOff", 60, "seconds"), number("idle.sleep", 300, "seconds")] },
-    { id: "other", icon: "gear", items: [text("weather.place"), number("night.temperature", 250, "kelvin"), text("terminal"), text("capture.folder"), text("capture.videos"), text("capture.languages")] },
+    { id: "look", icon: "palette", sections: [
+        section("style", choice("style"), own("look.palette", "palette"), own("accent", "accent")),
+        section("shape", number("look.scale", 5, "percent", { late: true }), number("look.roundness", 10, "percent"), number("look.opacity", 5, "percent"), toggle("look.blur")),
+        section("motion", number("look.speed", 10, "percent"), toggle("reduceMotion")),
+        section("type", text("look.displayFont"), text("look.textFont")),
+    ] },
+    { id: "bar", icon: "layout", sections: [
+        section("parts", own("bar.layout", "bar")),
+        section("place", toggle("bar.visible"), choice("bar.position"), toggle("bar.autohide"), number("bar.size", 5, "percent", { late: true })),
+        section("workspaces", choice("bar.marks"), number("bar.workspaces", 1), toggle("bar.hideEmpty")),
+        section("clock", own("clock.format", "clock"), toggle("bar.date")),
+        section("details", toggle("bar.showTitle"), toggle("bar.bluetooth"), toggle("bar.batteryPercent"), number("bar.lowBattery", 5, "percent")),
+    ] },
+    { id: "desktop", icon: "image", sections: [
+        section("wallpaper", text("wallpapers")),
+        section("colours", toggle("apps.colors")),
+    ] },
+    { id: "windows", icon: "appWindow", sections: [
+        section("space", number("windows.gapsIn", 1, "pixels"), number("windows.gapsOut", 1, "pixels")),
+        section("frame", number("windows.rounding", 1, "pixels"), number("windows.border", 1, "pixels"), number("windows.inactive", 5, "percent")),
+    ] },
+    { id: "launcher", icon: "search", sections: [
+        section("results", number("launcher.rows", 1), toggle("launcher.learn"), choice("launcher.web")),
+        section("apps", text("terminal")),
+    ] },
+    { id: "notifications", icon: "bell", sections: [
+        section("popups", toggle("notifications.dnd"), own("notifications.position", "place"), number("notifications.timeout", 1000, "ms"), number("notifications.max", 1), toggle("notifications.sound"), text("notifications.soundFile")),
+        section("osd", toggle("osd.enabled"), own("osd.position", "place"), number("osd.timeout", 250, "ms"), toggle("osd.capsLock")),
+    ] },
+    { id: "sound", icon: "speakerHigh", sections: [
+        section("volume", number("audio.step", 1, "percent"), number("audio.max", 10, "percent")),
+        section("lyrics", toggle("lyrics.online"), text("lyrics.folder")),
+    ] },
+    { id: "idle", icon: "lock", sections: [
+        section("idle", number("idle.lock", 60, "seconds", hour), number("idle.screenOff", 60, "seconds", hour), number("idle.sleep", 300, "seconds", hour), toggle("idle.media")),
+    ] },
+    { id: "capture", icon: "camera", sections: [
+        section("folders", text("capture.folder"), text("capture.videos")),
+        section("reading", text("capture.languages")),
+    ] },
+    { id: "other", icon: "gear", sections: [
+        section("region", choice("language"), text("weather.place"), choice("weather.unit")),
+        section("night", number("night.temperature", 250, "kelvin")),
+    ] },
 ];
 // Set elsewhere: the wallpaper through its own picker.
 export const HIDDEN = ["wallpaper"];
+export const CLOCKS = ["HH:mm", "HH:mm:ss", "h:mm AP"];
 
+export const items = group => [].concat(...group.sections.map(s => s.items));
+
+// The options that fit a search, as groups with one section each. `name` turns an i18n key into text.
+export function find(query, name) {
+    return GROUPS.map(g => ({ id: g.id, items: items(g).filter(i => match(query, name(`set.${i.key}`)) >= 50 || match(query, name(`settings.${g.id}`)) >= 75) })).filter(g => g.items.length);
+}
+// What a number says: [i18n key, value].
+export function shown(item, value) {
+    if (value === 0 && item.key.startsWith("idle.")) return ["osd.off"];
+    return [`unit.${item.unit ?? "none"}`, item.unit === "ms" ? value / 1000 : item.unit === "seconds" ? value / 60 : value];
+}
+// The value at a place on the slider.
+export function at(item, fraction) {
+    const v = Math.round((item.min + fraction * (item.max - item.min)) / item.step) * item.step;
+    return Math.max(item.min, Math.min(item.max, v));
+}
 // The next value of a number, kept inside its range and on the step grid.
 export function stepped(value, delta, step, min, max) {
     const next = delta > 0 ? Math.floor(value / step) * step + step : Math.ceil(value / step) * step - step;

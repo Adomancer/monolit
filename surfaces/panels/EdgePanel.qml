@@ -20,12 +20,14 @@ PanelWindow {
     readonly property bool pours: Metrics.fused && !flat
     readonly property int spill: Metrics.fused ? Metrics.radiusSlab : Metrics.margin
     property string page
+    readonly property bool low: Config.values["bar.position"] === "bottom"      // the bar, and what pours out of it
 
     screen: Quickshell.screens.find(s => s.name === Panels.monitor) ?? Quickshell.screens[0]
     anchors { top: !root.flat; bottom: true; left: root.edge !== "right"; right: root.edge !== "left" }
     implicitWidth: thickness + Metrics.margin + spill
     implicitHeight: thickness + Metrics.margin + spill
     exclusiveZone: 0
+    margins { top: root.low || root.flat ? 0 : Panels.step; bottom: root.low ? Panels.step : 0 }
     visible: shown || slab.away < 1
     color: "transparent"
     mask: bare ? null : body
@@ -64,7 +66,7 @@ PanelWindow {
         // As tall as its content, unless only a sliver would be left.
         height: root.flat ? root.thickness : root.bare || wanted + Metrics.radiusSlab > room ? room : wanted
         x: (root.edge === "right" ? root.width - width - Metrics.margin : Metrics.margin) + (root.flat || root.pours ? 0 : Math.round(away * root.width) * (root.edge === "left" ? -1 : 1))
-        y: root.flat ? root.height - height - Metrics.margin + Math.round(away * root.height) : root.pours ? -Math.round(away * height) : root.bare ? 0 : Metrics.margin
+        y: root.flat ? root.height - height - Metrics.margin + Math.round(away * root.height) : root.pours ? (root.low ? root.height - height + Math.round(away * height) : -Math.round(away * height)) : root.bare ? 0 : root.low ? root.height - height - Metrics.margin : Metrics.margin
         Behavior on height { enabled: slab.away === 0 && !root.bare; Move {} }
         Behavior on away { Move { duration: root.shown ? Motion.enter : Motion.exit; leaving: !root.shown } }
 
@@ -87,16 +89,19 @@ PanelWindow {
             onPressedChanged: if (pressed) outside = !slab.onStone(point.pressPosition)
             onTapped: if (outside) Panels.close()
         }
-        Backing { atLeft: root.edge === "left"; atBottom: root.flat; wide: root.flat; shown: slab.height * (1 - slab.away) }
+        Backing { atLeft: root.edge === "left"; atBottom: root.flat || root.low; wide: root.flat; shown: slab.height * (1 - slab.away) }
         // Rounded, so content that scrolls or slides is never cut square.
         ClippingRectangle {
-            anchors { fill: parent; margins: slab.pad; topMargin: slab.above }
+            anchors { fill: parent; margins: slab.pad; topMargin: root.low ? slab.pad : slab.above; bottomMargin: root.low ? slab.above : slab.pad }
             radius: root.bare ? 0 : Metrics.radiusSlab - slab.pad
             color: "transparent"
             Loader {
                 id: content
                 width: parent.width
-                height: parent.height
+                // Loose stones stay next to the bar.
+                readonly property bool sinks: root.bare && root.low
+                height: sinks ? Math.min(parent.height, item?.implicitHeight ?? 0) : parent.height
+                y: parent.height - height
                 sourceComponent: root.pages[root.page] ?? null
                 Move { id: turn; target: content; property: "x"; from: root.edge === "left" ? -slab.width : slab.width; to: 0 }
             }

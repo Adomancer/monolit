@@ -1,25 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GROUPS, HIDDEN, stepped } from "../logic/settings.mjs";
-import { SCHEMA } from "../logic/config.mjs";
+import { GROUPS, HIDDEN, CLOCKS, items, find, shown, at, stepped } from "../logic/settings.mjs";
+import { SCHEMA, PLACES } from "../logic/config.mjs";
 import { area, windowAt, fileName } from "../logic/capture.mjs";
 import { files, mix } from "../logic/appcolors.mjs";
 import { contrast } from "../logic/accent.mjs";
+import { PARTS, SECTIONS } from "../logic/barlayout.mjs";
 import en from "../i18n/en.mjs";
 import id from "../i18n/id.mjs";
 
+const own = { "look.palette": "palette", accent: "accent", "bar.layout": "bar", "clock.format": "clock", "notifications.position": "place", "osd.position": "place" };
 test("every option can be changed in the settings window", () => {
-    const shown = GROUPS.flatMap(g => g.items.map(i => i.key));
-    assert.deepEqual([...shown, ...HIDDEN].sort(), Object.keys(SCHEMA).sort());
+    const listed = GROUPS.flatMap(g => items(g).map(i => i.key));
+    assert.deepEqual([...listed, ...HIDDEN].sort(), Object.keys(SCHEMA).sort());
     for (const g of GROUPS) {
         assert.ok(`settings.${g.id}` in en, g.id);
-        for (const i of g.items) {
+        for (const s of g.sections) assert.ok(`head.${s.id}` in en, s.id);
+        for (const i of items(g)) {
             assert.ok(`set.${i.key}` in en, i.key);
-            const kind = { boolean: "toggle", number: "number", string: SCHEMA[i.key].of ? "choice" : "text" }[typeof SCHEMA[i.key].value];
+            const kind = own[i.key] ?? { boolean: "toggle", number: "number", string: SCHEMA[i.key].of ? "choice" : "text" }[typeof SCHEMA[i.key].value];
             assert.equal(i.kind, kind, i.key);
+            if (kind === "choice") for (const c of i.of) assert.ok(`choice.${c}` in en, c);
             if (i.unit) assert.ok(`unit.${i.unit}` in en, i.unit);
         }
     }
+    for (const k of [...PLACES.map(p => `place.${p}`), ...PARTS.map(p => `part.${p}`), ...SECTIONS.map(p => `section.${p}`), ...SCHEMA["look.palette"].of.map(p => `palette.${p}`)]) assert.ok(k in en, k);
+    assert.ok(CLOCKS.includes(SCHEMA["clock.format"].value));
+});
+test("finding an option", () => {
+    const keys = q => find(q, k => en[k]).flatMap(g => g.items.map(i => i.key));
+    assert.deepEqual(keys("round corners"), ["windows.rounding"]);
+    assert.ok(keys("battery").includes("bar.lowBattery"));
+    assert.ok(keys("launcher").includes("terminal"));
+    assert.deepEqual(keys("zzzz"), []);
+});
+test("sliders", () => {
+    const idle = items(GROUPS.find(g => g.id === "idle"))[0];
+    assert.deepEqual(shown(idle, 0), ["osd.off"]);
+    assert.deepEqual(shown(idle, 600), ["unit.seconds", 10]);
+    assert.equal(at(idle, 1), 3600);
+    assert.equal(at({ min: 75, max: 150, step: 5 }, 0), 75);
+    assert.equal(at({ min: 75, max: 150, step: 5 }, .5), 115);
 });
 test("both languages have the same texts", () => assert.deepEqual(Object.keys(en).sort(), Object.keys(id).sort()));
 test("stepping numbers", () => {

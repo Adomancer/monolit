@@ -20,7 +20,7 @@ Item {
     readonly property real leading: .84
     readonly property real space: 17   // between words, at size 100
 
-    FontMetrics { id: metrics; font { family: Fonts.display; variableAxes: Fonts.black; pixelSize: 100 } } // token-ok: measuring size
+    FontMetrics { id: metrics; font { family: Fonts.display; variableAxes: Fonts.black; weight: Fonts.displayWeight; pixelSize: 100 } } // token-ok: measuring size
     Flow {
         id: flow
         // Every word carries its space, so the last one in a row may stick out by that much.

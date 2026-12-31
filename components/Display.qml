@@ -5,5 +5,5 @@ import qs.theme
 Text {
     color: Colors.paper
     renderType: Text.NativeRendering
-    font { family: Fonts.display; variableAxes: Fonts.black; pixelSize: Fonts.title; capitalization: Font.AllUppercase }
+    font { family: Fonts.display; variableAxes: Fonts.black; weight: Fonts.displayWeight; pixelSize: Fonts.title; capitalization: Font.AllUppercase }
 }

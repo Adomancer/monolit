@@ -15,12 +15,10 @@ import qs.surfaces.wallpaper
 import qs.theme
 
 ShellRoot {
-    Binding { target: Colors; property: "accent"; value: Accent.value }
-    Binding { target: Metrics; property: "style"; value: Config.values["style"] }
-    Binding { target: Motion; property: "reduced"; value: Config.values["reduceMotion"] }
+    Look {}
 
     // Services that must work before anything shows them.
-    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); }
+    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); Windows.start(); }
 
     Ipc {}
     Variants { model: Quickshell.screens; Backdrop {} }

@@ -35,3 +35,10 @@ export function rank(query, items, uses, limit) {
     }
     return scored.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, limit).map(s => s[1]);
 }
+
+// Where the launcher sends what it cannot find here.
+export const ENGINES = {
+    google: { name: "Google", url: "https://www.google.com/search?q=" },
+    duckduckgo: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=" },
+    brave: { name: "Brave", url: "https://search.brave.com/search?q=" },
+};
