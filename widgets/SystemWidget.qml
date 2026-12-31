@@ -14,7 +14,7 @@ Widget {
         spacing: Metrics.gap
         Repeater {
             model: root.parts.length
-            LevelRow { required property int index; enabled: false; width: root.width; height: (root.height - Metrics.gap) / 2; ground: Colors.ink; name: root.parts[index].name; value: `${Math.round(root.parts[index].value * 100)}`; fill: root.parts[index].value }
+            LevelRow { required property int index; enabled: false; width: root.width; height: (root.height - Metrics.gap) / 2; color: Colors.ink; name: root.parts[index].name; value: `${Math.round(root.parts[index].value * 100)}`; fill: root.parts[index].value }
         }
     }
     Row {

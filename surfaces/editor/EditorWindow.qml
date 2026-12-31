@@ -66,8 +66,8 @@ PanelWindow {
         // The grid shows only while something moves.
         Repeater { model: root.dragging ? Math.floor(root.width / Logic.CELL) : 0; Rectangle { required property int index; x: index * Logic.CELL; width: 1; height: root.height; color: Qt.alpha(Colors.paper, .15) } }
         Repeater { model: root.dragging ? Math.floor(root.height / Logic.CELL) : 0; Rectangle { required property int index; y: index * Logic.CELL; height: 1; width: root.width; color: Qt.alpha(Colors.paper, .15) } }
-        Repeater { model: root.guides.x; Rectangle { required property real modelData; x: modelData; width: Metrics.gap; height: root.height; color: Colors.accent } }
-        Repeater { model: root.guides.y; Rectangle { required property real modelData; y: modelData; height: Metrics.gap; width: root.width; color: Colors.accent } }
+        Repeater { model: root.guides.x; Rectangle { required property real modelData; x: modelData; width: Metrics.hair; height: root.height; color: Colors.accent } }
+        Repeater { model: root.guides.y; Rectangle { required property real modelData; y: modelData; height: Metrics.hair; width: root.width; color: Colors.accent } }
 
         Repeater {
             model: ScriptModel { values: Editor.widgets.map(w => w.id) }
@@ -81,10 +81,10 @@ PanelWindow {
                 z: chosen ? 1 : 0
 
                 component Edge: Rectangle { color: frame.chosen ? Colors.accent : Colors.paper; visible: frame.chosen || body.containsMouse }
-                Edge { width: parent.width; height: Metrics.gap }
-                Edge { width: parent.width; height: Metrics.gap; anchors.bottom: parent.bottom }
-                Edge { width: Metrics.gap; height: parent.height }
-                Edge { width: Metrics.gap; height: parent.height; anchors.right: parent.right }
+                Edge { width: parent.width; height: Metrics.hair }
+                Edge { width: parent.width; height: Metrics.hair; anchors.bottom: parent.bottom }
+                Edge { width: Metrics.hair; height: parent.height }
+                Edge { width: Metrics.hair; height: parent.height; anchors.right: parent.right }
                 MouseArea {
                     id: body
                     anchors.fill: parent
@@ -139,12 +139,18 @@ PanelWindow {
             readonly property bool away: root.dragging
             z: 2
             width: Metrics.panel
-            height: parent.height
-            color: Colors.ink
-            x: atLeft ? (away ? -width : 0) : (away ? root.width : root.width - width)
+            y: Metrics.loose ? 0 : Metrics.margin
+            height: parent.height - y * 2
+            color: Metrics.loose ? "transparent" : Colors.ink
+            radius: Metrics.radiusSlab
+            topLeftRadius: Metrics.fused && atLeft ? 0 : radius
+            bottomLeftRadius: topLeftRadius
+            topRightRadius: Metrics.fused && !atLeft ? 0 : radius
+            bottomRightRadius: topRightRadius
+            x: atLeft ? (away ? -width : Metrics.margin) : (away ? root.width : root.width - width - Metrics.margin)
             Behavior on x { Move { duration: Motion.page } }
             MouseArea { anchors.fill: parent }
-            EditorTools { anchors.fill: parent; onDone: desk.forceActiveFocus() }
+            EditorTools { anchors { fill: parent; margins: Metrics.pad } onDone: desk.forceActiveFocus() }
         }
     }
 }

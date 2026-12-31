@@ -1,26 +1,36 @@
 import QtQuick
 import qs.theme
 
+// The title of a group, with an optional button or a quiet word at its end.
 Item {
     id: root
     property string text
     property string action
+    property string aside
     signal clicked
-    implicitWidth: Metrics.panel
-    implicitHeight: Metrics.module * 2
+    implicitWidth: Metrics.inner
+    implicitHeight: Metrics.heading
     Accessible.role: Accessible.Heading
     Accessible.name: text
 
-    Display { anchors { left: parent.left; leftMargin: Metrics.l; right: button.left; bottom: parent.bottom; bottomMargin: Metrics.s } text: root.text; font.pixelSize: Fonts.heading; elide: Text.ElideRight }
-    Press {
-        id: button
-        visible: root.action
-        name: root.action
-        base: "transparent"
-        anchors { right: parent.right; bottom: parent.bottom; bottomMargin: Metrics.s }
-        width: visible ? caption.implicitWidth + Metrics.l * 2 : 0
-        height: Metrics.module
-        onClicked: root.clicked()
-        Label { id: caption; anchors.centerIn: parent; text: root.action; color: button.hovered ? Colors.paper : Colors.muted }
+    // On a slab the title sits low, closer to its own rows than to the block above.
+    Item {
+        id: line
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: Metrics.row
+        Display { anchors { left: parent.left; leftMargin: Metrics.rowInset; right: button.visible ? button.left : quiet.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: root.text; textFormat: Text.PlainText; font.pixelSize: Fonts.heading; elide: Text.ElideRight }
+        Label { id: quiet; anchors { right: parent.right; rightMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter } text: root.aside; color: Colors.muted }
+        Press {
+            id: button
+            visible: root.action
+            name: root.action
+            base: Colors.inkRaised
+            radius: Metrics.loose ? height / 2 : Metrics.radiusInner
+            anchors { right: parent.right; rightMargin: Metrics.s; verticalCenter: parent.verticalCenter }
+            width: caption.implicitWidth + Metrics.m * 2
+            height: Metrics.module
+            onClicked: root.clicked()
+            Label { id: caption; anchors.centerIn: parent; text: root.action; strong: true }
+        }
     }
 }

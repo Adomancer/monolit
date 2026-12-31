@@ -95,14 +95,19 @@ PanelWindow {
         }
     }
     Rectangle {
-        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
+        anchors { bottom: parent.bottom; bottomMargin: Metrics.margin; horizontalCenter: parent.horizontalCenter }
         visible: !drag.pressed
-        width: tools.width
-        height: tools.height
+        width: tools.width + Metrics.s * 2
+        height: tools.height + Metrics.s * 2
+        radius: Metrics.radiusSlab
+        bottomLeftRadius: Metrics.fused ? 0 : radius
+        bottomRightRadius: bottomLeftRadius
         color: Colors.ink
         Row {
             id: tools
-            spacing: Metrics.gap
+            x: Metrics.s
+            y: Metrics.s
+            spacing: Metrics.xs
             Item { width: Metrics.panel; height: Metrics.row; Label { anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } text: I18n.t("capture.hint"); color: Colors.muted } }
             ListRow { implicitWidth: Metrics.module * 5; icon: "camera"; name: I18n.t("capture.picture"); on: Capture.action === "picture"; onClicked: { Capture.action = "picture"; keys.forceActiveFocus(); } }
             ListRow { implicitWidth: Metrics.module * 5; icon: "textScan"; name: I18n.t("capture.text"); on: Capture.action === "text"; onClicked: { Capture.action = "text"; keys.forceActiveFocus(); } }

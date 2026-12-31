@@ -25,36 +25,52 @@ Item {
         if (clip) Clipboard.remove(clip);
     }
 
-    Field { id: field; icon: "clipboard"; placeholder: I18n.t("clipboard.search"); onAccepted: root.pick(root.shown[list.currentIndex]); onCancelled: Panels.close(); onKeyPressed: event => root.handleKey(event) }
+    readonly property int above: Metrics.loose ? Metrics.gap : 0
+    readonly property int below: field.y + field.height + Metrics.gap + heading.height + Metrics.groupPad * 2    // everything but the list
+    implicitHeight: above + below - field.y + (list.visible ? Metrics.xs + list.contentHeight : empty.height)
+
+    Field { id: field; y: root.above; height: Metrics.search; icon: "clipboard"; placeholder: I18n.t("clipboard.search"); onAccepted: root.pick(root.shown[list.currentIndex]); onCancelled: Panels.close(); onKeyPressed: event => root.handleKey(event) }
+    Stone {
+        visible: Metrics.loose
+        anchors { top: field.bottom; topMargin: Metrics.gap }
+        height: heading.height + (list.visible ? list.height + Metrics.xs : empty.height) + Metrics.groupPad * 2
+    }
     Heading {
         id: heading
-        anchors.top: field.bottom
+        x: Metrics.groupPad
+        anchors { top: field.bottom; topMargin: Metrics.gap + Metrics.groupPad }
         text: I18n.t("clipboard.title")
         action: Clipboard.clips.length ? I18n.t(root.sure ? "clipboard.sure" : "clipboard.wipe") : ""
         onClicked: if (root.sure) { root.sure = false; Clipboard.wipe(); } else root.sure = true
     }
-    Note { anchors.top: heading.bottom; visible: root.shown.length === 0; text: I18n.t(Clipboard.clips.length ? "launcher.none" : "clipboard.none") }
+    Note { id: empty; x: Metrics.groupPad; anchors.top: heading.bottom; visible: root.shown.length === 0; text: I18n.t(Clipboard.clips.length ? "launcher.none" : "clipboard.none") }
     ListView {
         id: list
-        anchors { top: heading.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
-        spacing: Metrics.gap
+        visible: count > 0
+        x: Metrics.groupPad
+        width: Metrics.inner
+        anchors { top: heading.bottom; topMargin: Metrics.xs }
+        height: Math.min(contentHeight, root.height - y - root.above - Metrics.groupPad)
+        spacing: Metrics.loose ? Metrics.xs : Metrics.gap
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 0
         model: root.shown
-        delegate: Rectangle {
+        delegate: Stone {
             id: row
             required property var modelData
             required property int index
             readonly property bool current: ListView.isCurrentItem
-            width: Metrics.panel
+            width: Metrics.inner
+            radius: Math.min(Metrics.radiusRow, height / 2)
             height: modelData.image ? Metrics.block : Math.max(Metrics.row, text.implicitHeight + Metrics.m * 2)
-            color: current ? Colors.accent : Colors.inkRaised
+            readonly property color ground: Metrics.loose ? "transparent" : Colors.block
+            color: current ? Colors.accent : hover.hovered ? Colors.lift(ground) : ground
 
             Label {
                 id: text
                 visible: !row.modelData.image
-                anchors { left: parent.left; right: parent.right; leftMargin: Metrics.l; rightMargin: Metrics.l; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; right: parent.right; leftMargin: Metrics.rowInset; rightMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter }
                 text: row.modelData.text
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
@@ -64,7 +80,7 @@ Item {
             }
             Image {
                 id: picture
-                anchors { fill: parent; margins: Metrics.xs }
+                anchors { fill: parent; margins: Metrics.s }
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 cache: false
@@ -77,7 +93,6 @@ Item {
             }
             TapHandler { onTapped: root.pick(row.modelData) }
             HoverHandler { id: hover }
-            Rectangle { visible: hover.hovered && !row.current; width: Metrics.xs; height: parent.height; color: Colors.paper }
         }
     }
 }

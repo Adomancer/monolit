@@ -11,6 +11,8 @@ BarButton {
     visible: Capture.recording
     name: I18n.t("capture.stop")
     base: Colors.danger
+    tall: Metrics.loose
+    inset: Metrics.loose ? Metrics.m : Metrics.cellPad
     onClicked: Capture.stop()
     Timer { interval: 1000; repeat: true; running: root.visible; triggeredOnStart: true; onTriggered: root.seconds = (Date.now() - Capture.since) / 1000 }
     Icon { anchors.verticalCenter: parent.verticalCenter; name: "record"; color: Colors.ink }

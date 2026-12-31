@@ -11,6 +11,8 @@ Singleton {
     property var bars: []            // clicks on these windows do not close the panel
     readonly property bool onRight: ["system", "network", "audio", "today", "music", "power", "tray"].includes(active)
 
+    readonly property bool onLeft: ["launcher", "clipboard"].includes(active)
+
     function open(name: string): bool {
         if (!names.includes(name)) return false;
         monitor = Hyprland.focusedMonitor?.name ?? "";

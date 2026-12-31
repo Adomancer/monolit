@@ -13,46 +13,49 @@ Page {
     Component.onCompleted: Weather.refresh()
     Connections { target: Weather; function onPlaceChanged(): void { Weather.refresh(); } }
 
-    Item {
-        width: Metrics.panel
-        height: Metrics.module * 5
-        Display { id: weekday; x: Metrics.l; y: Metrics.m; text: I18n.locale.dayName(clock.date.getDay()); font.pixelSize: Fonts.heading }
-        Display { x: Metrics.l; anchors.bottom: parent.bottom; text: clock.date.getDate(); font.pixelSize: Fonts.huge; color: Colors.accent }
-        Display { anchors { right: parent.right; rightMargin: Metrics.l; bottom: parent.bottom; bottomMargin: Metrics.l } text: I18n.locale.monthName(clock.date.getMonth()); font.pixelSize: Fonts.heading }
+    DateHead { date: clock.date }
+    Group {
+        id: calendar
+        solid: true
+        readonly property int inside: width - pad * 2
+        Row {
+            component Arrow: Press { property string icon; radius: Metrics.radiusInner; base: "transparent"; width: calendar.inside / 7; height: Metrics.row; Icon { anchors.centerIn: parent; name: parent.icon } }
+            Arrow { name: "previous month"; icon: "caretLeft"; onClicked: root.shift-- }
+            Press { name: "this month"; radius: Metrics.radiusInner; base: "transparent"; width: calendar.inside / 7 * 5; height: Metrics.row; onClicked: root.shift = 0; Display { anchors.centerIn: parent; font.pixelSize: Fonts.large; text: `${I18n.locale.standaloneMonthName(root.first.getMonth())} ${root.first.getFullYear()}` } }
+            Arrow { name: "next month"; icon: "caretRight"; onClicked: root.shift++ }
+        }
+        MonthGrid { width: calendar.inside; height: Metrics.module * 7; month: root.first; today: clock.date }
+    }
+    Group {
+        Heading { text: Weather.shownPlace || I18n.t("weather.title"); action: Weather.place ? I18n.t("weather.change") : ""; onClicked: Config.set("weather.place", "") }
+        Field { inside: true; visible: !Weather.place; placeholder: I18n.t("today.place"); onAccepted: t => { if (t.trim()) Config.set("weather.place", t.trim()); } onCancelled: Panels.close() }
+        Note { visible: !!Weather.place && !!Weather.problem; text: I18n.t(Weather.problem === "offline" ? "today.offline" : "today.unknownPlace") }
+        Stone {
+            id: now
+            color: Metrics.loose ? "transparent" : Colors.block
+            visible: !!Weather.now
+            readonly property var sky: Sky.describe(Weather.now?.code ?? 0)
+            width: Metrics.inner
+            height: Metrics.loose ? Metrics.module * 2 : Metrics.tile
+            Display { anchors { left: parent.left; leftMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter } text: `${Weather.now?.temperature ?? ""}°`; font.pixelSize: Fonts.hero }
+            Label { anchors { right: glyph.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: I18n.t(now.sky.text); strong: true }
+            Icon { id: glyph; anchors { right: parent.right; rightMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter } name: now.sky.icon; font.pixelSize: Fonts.heading }
+        }
     }
     Row {
-        Press { name: "previous month"; base: "transparent"; width: Metrics.module * 2; height: Metrics.row; onClicked: root.shift--; Icon { anchors.centerIn: parent; name: "caretLeft" } }
-        Press { name: "this month"; base: "transparent"; width: Metrics.module * 8; height: Metrics.row; onClicked: root.shift = 0; Label { anchors.centerIn: parent; strong: true; text: `${I18n.locale.standaloneMonthName(root.first.getMonth())} ${root.first.getFullYear()}` } }
-        Press { name: "next month"; base: "transparent"; width: Metrics.module * 2; height: Metrics.row; onClicked: root.shift++; Icon { anchors.centerIn: parent; name: "caretRight" } }
-    }
-    MonthGrid { width: Metrics.panel; height: Metrics.module * 7; month: root.first; today: clock.date }
-    Heading { text: Weather.shownPlace || I18n.t("weather.title"); action: Weather.place ? I18n.t("weather.change") : ""; onClicked: Config.set("weather.place", "") }
-    Field { visible: !Weather.place; placeholder: I18n.t("today.place"); onAccepted: t => { if (t.trim()) Config.set("weather.place", t.trim()); } onCancelled: Panels.close() }
-    Note { visible: !!Weather.place && !!Weather.problem; text: I18n.t(Weather.problem === "offline" ? "today.offline" : "today.unknownPlace") }
-    Rectangle {
-        id: now
-        visible: !!Weather.now
-        readonly property var sky: Sky.describe(Weather.now?.code ?? 0)
-        width: Metrics.panel
-        height: Metrics.tile
-        color: Colors.inkRaised
-        Display { anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } text: `${Weather.now?.temperature ?? ""}°`; font.pixelSize: Fonts.hero }
-        Label { anchors { right: glyph.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: I18n.t(now.sky.text) }
-        Icon { id: glyph; anchors { right: parent.right; rightMargin: Metrics.l; verticalCenter: parent.verticalCenter } name: now.sky.icon; font.pixelSize: Fonts.heading }
-    }
-    Row {
+        visible: Weather.days.length > 0
         spacing: Metrics.gap
         Repeater {
             model: Weather.days
-            Rectangle {
+            Stone {
                 id: day
                 required property var modelData
-                width: (Metrics.panel - Metrics.gap * 2) / 3
+                width: Metrics.third
                 height: Metrics.tile
-                color: Colors.inkRaised
-                Label { x: Metrics.m; y: Metrics.m; text: I18n.locale.dayName(day.modelData.date.getDay()); color: Colors.muted }
+                Label { x: Metrics.m; y: Metrics.m; text: I18n.locale.dayName(day.modelData.date.getDay(), Locale.ShortFormat); color: Colors.muted }
                 Icon { anchors { right: parent.right; top: parent.top; margins: Metrics.m } name: Sky.describe(day.modelData.code).icon }
-                Label { anchors { left: parent.left; bottom: parent.bottom; margins: Metrics.m } text: `${day.modelData.max}° / ${day.modelData.min}°`; strong: true }
+                Display { anchors { left: parent.left; bottom: parent.bottom; leftMargin: Metrics.m; bottomMargin: Metrics.s } text: `${day.modelData.max}°`; font.pixelSize: Fonts.large }
+                Display { anchors { right: parent.right; bottom: parent.bottom; rightMargin: Metrics.m; bottomMargin: Metrics.s } text: `${day.modelData.min}°`; font.pixelSize: Fonts.large; color: Colors.muted }
             }
         }
     }

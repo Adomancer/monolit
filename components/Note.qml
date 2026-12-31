@@ -3,11 +3,11 @@ import qs.theme
 
 // A quiet line for empty states and errors.
 Label {
-    leftPadding: Metrics.l
-    rightPadding: Metrics.l
-    topPadding: Metrics.m
+    leftPadding: Metrics.rowInset
+    rightPadding: Metrics.rowInset
+    topPadding: Metrics.loose ? Metrics.m : Metrics.xs
     bottomPadding: Metrics.m
-    width: Metrics.panel
+    width: Metrics.inner
     wrapMode: Text.Wrap
     color: Colors.muted
 }

@@ -5,7 +5,9 @@ import qs.components
 import qs.services
 import qs.theme
 
-Row {
+BarGroup {
+    visible: SystemTray.items.values.length > 0
+    ground: Metrics.loose ? Colors.ink : "transparent"
     Repeater {
         model: SystemTray.items
         BarButton {

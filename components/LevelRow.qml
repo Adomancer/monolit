@@ -1,35 +1,32 @@
 import QtQuick
 import qs.theme
 
-// A row that is its own slider: the fill runs behind the text and flips its colour.
-Item {
+// A row with its own slider: name, level, value.
+Stone {
     id: root
     property string name
     property string value
     property real fill: 0
     property bool muted: false
-    property color ground: Colors.inkRaised
+    property real nameWidth: name ? width / 3 : 0
+    readonly property color ink: muted ? Colors.muted : Colors.paper
     signal moved(fraction: real)
     signal stepped(delta: int)
-    implicitWidth: Metrics.panel
+    implicitWidth: Metrics.inner
     implicitHeight: Metrics.row
+    radius: Math.min(Metrics.radiusRow, height / 2)
+    color: Metrics.loose ? "transparent" : Colors.block
 
-    component Face: Item {
-        id: face
-        property color ink
-        width: root.width
-        height: root.height
-        Label { anchors { left: parent.left; leftMargin: Metrics.l; right: number.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: root.name; textFormat: Text.PlainText; elide: Text.ElideRight; color: face.ink }
-        Label { id: number; anchors { right: parent.right; rightMargin: Metrics.l; verticalCenter: parent.verticalCenter } text: root.value; strong: true; color: face.ink }
+    Label { id: title; anchors { left: parent.left; leftMargin: root.name ? Metrics.rowInset : 0; verticalCenter: parent.verticalCenter } width: root.nameWidth; text: root.name; textFormat: Text.PlainText; elide: Text.ElideRight; strong: true; color: root.ink }
+    Track {
+        id: track
+        anchors { left: title.right; leftMargin: root.name ? Metrics.m : Metrics.s; right: number.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter }
+        height: Math.min(Metrics.rowTrack, root.height - Metrics.s * 2)
+        color: root.color.a > 0 && Qt.colorEqual(root.color, Colors.sunk) ? Colors.inkRaised : Colors.sunk
+        fill: root.fill
+        fillColor: root.ink
     }
-    Rectangle { anchors.fill: parent; color: root.ground }
-    Face { ink: root.muted ? Colors.muted : Colors.paper }
-    Rectangle {
-        width: Math.round(root.width * Math.max(0, Math.min(1, root.fill)))
-        height: root.height
-        clip: true
-        color: root.muted ? Colors.muted : Colors.paper
-        Face { ink: Colors.ink }
-    }
-    LevelInput { visible: root.enabled; anchors.fill: parent; onMoved: f => root.moved(f); onStepped: d => root.stepped(d) }
+    Label { id: number; anchors { right: parent.right; rightMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter } width: Math.max(root.name ? Metrics.xl : Metrics.xxl, implicitWidth); horizontalAlignment: Text.AlignRight; text: root.value; strong: true; color: root.ink }
+    LevelInput { id: input; visible: root.enabled; x: track.x; width: track.width; height: root.height; inset: track.least / 2; onMoved: f => root.moved(f); onStepped: d => root.stepped(d) }
+    FocusRing { visible: input.ringed }
 }

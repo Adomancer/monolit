@@ -6,29 +6,30 @@ import "../../logic/settings.mjs" as Logic
 import "../../logic/config.mjs" as Schema
 
 // One option: its name on the left, its control on the right.
-Rectangle {
+Stone {
     id: root
     required property var item
     readonly property var value: Config.values[item.key]
     readonly property var rule: Schema.SCHEMA[item.key]
     readonly property int control: Metrics.module * 8
-    height: Metrics.row
+    height: Metrics.row + Metrics.xs * 2
     color: Colors.inkRaised
 
-    Label { anchors { left: parent.left; leftMargin: Metrics.l; right: box.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: I18n.t(`set.${root.item.key}`); elide: Text.ElideRight }
-    Loader { id: box; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: root.control; sourceComponent: ({ toggle: toggle, choice: choice, number: number, text: text })[root.item.kind] }
+    Label { anchors { left: parent.left; leftMargin: Metrics.inset; right: box.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: I18n.t(`set.${root.item.key}`); elide: Text.ElideRight }
+    Loader { id: box; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: Metrics.xs } width: root.control; sourceComponent: ({ toggle: toggle, choice: choice, number: number, text: text })[root.item.kind] }
 
+    component Choice: ListRow { ground: Metrics.fused ? Colors.ink : "transparent"; radius: Math.min(root.radius - Metrics.xs, height / 2) }
     Component {
         id: toggle
-        ListRow { implicitWidth: root.control; name: I18n.t(root.value ? "osd.on" : "osd.off"); on: root.value; Accessible.name: I18n.t(`set.${root.item.key}`); onClicked: Config.set(root.item.key, !root.value) }
+        Choice { implicitWidth: root.control; name: I18n.t(root.value ? "osd.on" : "osd.off"); on: root.value; Accessible.name: I18n.t(`set.${root.item.key}`); onClicked: Config.set(root.item.key, !root.value) }
     }
     Component {
         id: choice
         Row {
-            spacing: Metrics.gap
+            spacing: Metrics.xs
             Repeater {
                 model: root.item.of
-                ListRow { required property string modelData; implicitWidth: (root.control - Metrics.gap * (root.item.of.length - 1)) / root.item.of.length; name: I18n.t(`choice.${modelData}`); on: root.value === modelData; onClicked: Config.set(root.item.key, modelData) }
+                Choice { required property string modelData; implicitWidth: (root.control - Metrics.xs * (root.item.of.length - 1)) / root.item.of.length; name: I18n.t(`choice.${modelData}`); on: root.value === modelData; onClicked: Config.set(root.item.key, modelData) }
             }
         }
     }
@@ -53,6 +54,7 @@ Rectangle {
         id: text
         Field {
             id: field
+            radius: Math.min(root.radius - Metrics.xs, height / 2)
             implicitWidth: root.control
             property bool refused: false
             color: refused ? Colors.danger : Colors.paper

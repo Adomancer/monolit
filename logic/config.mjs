@@ -4,6 +4,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 export const SCHEMA = {
     "language": { value: "en", of: ["en", "id"] },
+    "style": { value: "stones", of: ["carved", "slabs", "stones"] },
     "reduceMotion": { value: false },
     "accent": { value: "auto", check: v => v === "auto" || HEX.test(v) },
     "wallpaper": { value: "" },

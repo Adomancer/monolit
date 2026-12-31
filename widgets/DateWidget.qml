@@ -8,7 +8,7 @@ Widget {
     id: root
     SystemClock { id: clock; precision: SystemClock.Hours }
     readonly property bool block: style === "block"
-    Rectangle { anchors.fill: parent; visible: root.block; color: Colors.ink }
+    Stone { anchors.fill: parent; visible: root.block; color: Colors.ink }
     Column {
         anchors { fill: parent; margins: root.block ? Metrics.l : 0 }
         spacing: Metrics.m

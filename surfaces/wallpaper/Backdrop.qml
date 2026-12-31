@@ -54,5 +54,12 @@ PanelWindow {
             onFinished: { under.source = over.source; window.width = 0; over.source = ""; }
         }
     }
-    WidgetCanvas { anchors.fill: parent; widgets: Layouts.layout.desktop }
+    WidgetCanvas {
+        anchors.fill: parent
+        widgets: Layouts.layout.desktop
+        // Loose stones have nothing behind them, so what would show between them goes away.
+        readonly property bool under: Metrics.loose && Panels.monitor === root.modelData?.name && (Panels.onRight || Panels.onLeft)
+        readonly property int reach: Metrics.panel + Metrics.margin * 2
+        covered: under ? Qt.rect(Panels.onRight ? width - reach : 0, 0, reach, height) : Qt.rect(0, 0, 0, 0)
+    }
 }

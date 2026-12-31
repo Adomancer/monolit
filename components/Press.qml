@@ -1,16 +1,19 @@
 import QtQuick
 import qs.theme
 
-// Base for everything clickable: hover, keyboard focus, Enter and Space.
-Rectangle {
+// Base for everything clickable: hover lifts it, keyboard focus rings it, Enter and Space press it.
+Stone {
     id: root
     property string name
-    property color base: Colors.inkRaised
+    property color base: Colors.block
+    property bool pointed: false        // focused by a click, which needs no ring
     readonly property bool hovered: hover.hovered
     signal clicked
 
-    color: base
+    implicitWidth: 0
+    color: enabled && hovered ? Colors.lift(base) : base
     activeFocusOnTab: enabled
+    onActiveFocusChanged: if (!activeFocus) pointed = false
     Accessible.role: Accessible.Button
     Accessible.name: name
     Accessible.onPressAction: clicked()
@@ -19,13 +22,6 @@ Rectangle {
     Keys.onSpacePressed: clicked()
 
     HoverHandler { id: hover; enabled: root.enabled }
-    TapHandler { onTapped: { root.forceActiveFocus(Qt.MouseFocusReason); root.clicked(); } }
-    Rectangle {
-        // The edge marker shows both hover and keyboard focus.
-        z: 1
-        visible: root.enabled && (root.hovered || root.activeFocus)
-        width: Metrics.xs
-        height: parent.height
-        color: Colors.paper
-    }
+    TapHandler { onTapped: { root.pointed = true; root.forceActiveFocus(Qt.MouseFocusReason); root.clicked(); } }
+    FocusRing { visible: root.enabled && root.activeFocus && !root.pointed }
 }

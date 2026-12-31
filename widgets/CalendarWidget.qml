@@ -7,7 +7,7 @@ Widget {
     id: root
     readonly property bool block: style === "block"
     SystemClock { id: clock; precision: SystemClock.Hours }
-    Rectangle { anchors.fill: parent; visible: root.block; color: Colors.ink }
+    Stone { anchors.fill: parent; visible: root.block; color: Colors.ink }
     MonthGrid {
         anchors { fill: parent; margins: root.block ? Metrics.s : 0 }
         month: clock.date

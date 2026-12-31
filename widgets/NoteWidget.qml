@@ -8,7 +8,7 @@ Widget {
     id: root
     visible: !locked && (sample || !!info.options.text)
     readonly property bool paper: style === "paper"
-    Rectangle { anchors.fill: parent; color: root.paper ? Colors.paper : Colors.ink }
+    Stone { anchors.fill: parent; color: root.paper ? Colors.paper : Colors.ink }
     Label {
         anchors { fill: parent; margins: Metrics.l }
         text: root.info.options.text || I18n.t("widget.noteHint")

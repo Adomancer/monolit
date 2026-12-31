@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.theme
 import "../logic/layout.mjs" as Logic
 import "../logic/ground.mjs" as Ground
 
@@ -11,6 +12,7 @@ Item {
     property bool locked: false
     property bool sample: false
     property var session: null
+    property rect covered            // widgets that reach into it hide
     property var live: ({})          // id: rectangle in pixels while it is being dragged
     readonly property var types: ({
         clock: clockType, date: dateType, lyrics: lyricsType, music: musicType, visualizer: visualizerType, weather: weatherType,
@@ -39,10 +41,16 @@ Item {
             readonly property var info: root.widgets.find(w => w.id === modelData) ?? null
             readonly property var place: info ? root.live[modelData] ?? Logic.rect(info, root.width, root.height) : { x: 0, y: 0, w: 1, h: 1 }
             readonly property string type: info?.type ?? ""
-            x: place.x
-            y: place.y
-            width: place.w
-            height: place.h
+            // Blocks keep the gap between each other and the margin to the screen edge.
+            readonly property bool stone: Ground.ON_BLOCK.includes(info?.style ?? "")
+            function trim(edge: bool): real { return !stone ? 0 : edge ? Math.max(Metrics.gap, Metrics.margin) : Metrics.gap / 2; }
+            readonly property real before: trim(place.x <= 0)
+            readonly property real above: trim(place.y <= 0)
+            x: place.x + before
+            y: place.y + above
+            width: place.w - before - trim(place.x + place.w >= root.width)
+            height: place.h - above - trim(place.y + place.h >= root.height)
+            visible: !(place.x < root.covered.right && place.x + place.w > root.covered.left && place.y < root.covered.bottom && place.y + place.h > root.covered.top)
             sourceComponent: root.types[type] ?? null
             // Text without a block behind it takes black or white from the wallpaper.
             Loader {

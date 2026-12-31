@@ -9,7 +9,7 @@ Widget {
     readonly property string time: Qt.formatDateTime(clock.date, Config.values["clock.format"])
     SystemClock { id: clock; precision: Config.values["clock.format"].includes("s") ? SystemClock.Seconds : SystemClock.Minutes }
 
-    Rectangle { anchors.fill: parent; visible: root.style === "block"; color: Colors.paper }
+    Stone { anchors.fill: parent; visible: root.style === "block"; color: Colors.paper }
     GiantText {
         visible: root.style !== "stack"
         anchors { fill: parent; margins: root.style === "block" ? Metrics.l : 0 }

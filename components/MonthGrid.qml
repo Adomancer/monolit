@@ -25,6 +25,7 @@ Grid {
             readonly property bool now: modelData.key === root.todayKey
             width: root.width / 7
             height: root.height / 7
+            radius: Math.min(Metrics.radiusInner, height / 2)
             color: now ? root.mark : "transparent"
             Label { anchors.centerIn: parent; text: parent.modelData.day; strong: parent.now; color: parent.now ? root.onMark : parent.modelData.inMonth ? root.ink : root.soft; opacity: parent.modelData.inMonth ? 1 : .5 }
         }

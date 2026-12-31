@@ -28,11 +28,11 @@ $m panel toggle power > /dev/null; sleep .4; for _ in 1 2 3 4 5; do key Tab; don
 hyprctl dismissnotify > /dev/null
 click() { python3 tests/pointer.py click "$@"; }
 click 1870 20; sleep .5; check "clicking the clock opens Today" "$($m panel active)" today; shot today-loaded
-$m panel toggle system > /dev/null; sleep .5; click 1500 550; check "clicking a tile" "$($m config get notifications.dnd)" true; click 1500 550
-b=$($m brightness get); python3 tests/pointer.py drag 1500 280 1680 280; sleep .3; check "dragging the brightness block" "$($m brightness get)" 50; $m config get audio.max > /dev/null; brightnessctl -q set "$BRIGHT"; sleep .2; check "brightness restored" "$($m brightness get)" "$b"
+$m panel toggle system > /dev/null; sleep .5; click 1600 650; check "clicking a tile" "$($m config get notifications.dnd)" true; click 1600 650
+b=$($m brightness get); python3 tests/pointer.py drag 1500 432 1668 432; sleep .3; check "dragging the brightness block" "$($m brightness get)" 50; $m config get audio.max > /dev/null; brightnessctl -q set "$BRIGHT"; sleep .2; check "brightness restored" "$($m brightness get)" "$b"
 click 600 600; sleep .4; check "a click outside closes the panel" "$($m panel active)" ""
 $m panel toggle power > /dev/null; sleep .5; click 1700 1000 272 1.4; sleep .2; check "holding shuts down" "$(grep -c 'session: shutdown' "$out/shell.log")" 1
-click 1685 20 273; sleep .4
+click 1392 34 273; sleep .4
 check "right click opens the tray menu" "$($m panel active)" tray; sleep .3; shot tray; key Tab; key Return; sleep .3; check "menu entry reaches the app" "$(grep -c 'Event 1' "$out/fake.log")" 1
 $m config set language id > /dev/null; $m panel toggle today > /dev/null; sleep .6; shot today-id; $m panel close
 sleep .5; echo "idle after panels: $(tools/measure.sh $shell 4)"

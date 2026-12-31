@@ -64,6 +64,12 @@ Scope {
         function stop(): void { Capture.stop(); }
     }
     IpcHandler {
+        target: "style"
+        function next(): bool { return Styles.next(); }
+        function set(name: string): bool { return Config.set("style", name); }
+        function get(): string { return Config.values["style"]; }
+    }
+    IpcHandler {
         target: "bar"
         function toggle(): bool { return Config.set("bar.visible", !Config.values["bar.visible"]); }
     }

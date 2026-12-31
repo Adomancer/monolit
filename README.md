@@ -6,7 +6,8 @@ A desktop shell for Hyprland, built with Quickshell. Black slabs slide in from t
 
 ## What is in it
 
-- **Bar:** workspaces, window title, tray, status, clock
+- **Three styles,** switched live: carved (one mass, panels pour out of the bar), slabs (everything floats), stones (panels are loose blocks)
+- **Bar:** workspaces, current song or window title, tray, status, clock
 - **Left slab:** launcher with calculator and actions, clipboard history
 - **Right slabs:** volume, brightness and quick toggles, network, audio, calendar and weather, music, power
 - **Wallpaper picker** with live preview
@@ -43,6 +44,7 @@ It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one l
 | `CTRL+ALT+P` / `SUPER+L` | Power / lock |
 | `Print` / `SHIFT+Print` / `SUPER+Print` | Screenshot / copy text / record |
 | `SUPER+SHIFT+E` / `SUPER+H` | Widget editor / settings |
+| `SUPER+SHIFT+S` | Next style |
 | `SUPER+A` / `SUPER+R` | Hide the bar / restart the shell |
 
 Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them. `monolit help` lists every command.

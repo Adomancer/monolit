@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.theme
@@ -19,24 +20,25 @@ Press {
         return note?.appIcon ? Quickshell.iconPath(note.appIcon, true) : "";
     }
     name: note?.summary ?? ""
-    base: popup ? Colors.ink : Colors.inkRaised
-    implicitWidth: Metrics.panel
+    base: popup ? Colors.popup : Colors.block
+    radius: popup && !Metrics.fused ? Metrics.radiusSlab : Metrics.radius
+    implicitWidth: popup && !Metrics.fused ? Metrics.panel : Metrics.column
     implicitHeight: body.implicitHeight + Metrics.m * 2
     onClicked: if (note) Notifs.activate(note)
     Keys.onDeletePressed: note?.dismiss()
 
     TapHandler { acceptedButtons: Qt.RightButton | Qt.MiddleButton; onTapped: root.note?.dismiss() }
-    Rectangle { visible: root.critical; width: Metrics.xs; height: parent.height; color: Colors.danger }
-    Image {
+    Rectangle { visible: root.critical; x: Metrics.s; anchors.verticalCenter: parent.verticalCenter; width: Metrics.xs; height: Math.max(Metrics.l, parent.height - Metrics.radius * 2); radius: width / 2; color: Colors.danger }
+    ClippingRectangle {
         id: picture
-        visible: root.picture && status === Image.Ready
-        x: Metrics.l; y: Metrics.m
+        visible: root.picture && shot.status === Image.Ready
+        x: visible && Metrics.loose ? Metrics.m : Metrics.l
+        y: Metrics.m
         width: visible ? Metrics.xxl : 0
         height: Metrics.xxl
-        source: root.picture
-        sourceSize: Qt.size(Metrics.xxl * 2, Metrics.xxl * 2)
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
+        radius: Metrics.radiusSmall
+        color: "transparent"
+        Image { id: shot; anchors.fill: parent; source: root.picture; sourceSize: Qt.size(Metrics.xxl * 2, Metrics.xxl * 2); fillMode: Image.PreserveAspectCrop; asynchronous: true }
     }
     Column {
         id: body
@@ -68,15 +70,16 @@ Press {
         Row {
             visible: root.buttons.length > 0
             topPadding: Metrics.s
-            spacing: Metrics.gap
+            spacing: Metrics.s
             Repeater {
                 model: root.buttons.slice(0, 3)
                 Press {
                     id: action
                     required property NotificationAction modelData
                     name: modelData.text
-                    base: hovered ? Colors.accent : root.popup ? Colors.inkRaised : Colors.ink
-                    width: Math.min(caption.implicitWidth + Metrics.m * 2, body.width / root.buttons.length)
+                    radius: Math.min(Metrics.radiusInner, height / 2)
+                    base: hovered ? Colors.accent : Qt.colorEqual(root.base, Colors.ink) ? Colors.inkRaised : Colors.ink
+                    width: Math.min(caption.implicitWidth + Metrics.m * 2, (body.width - Metrics.s * 2) / root.buttons.length)
                     height: Metrics.module
                     onClicked: modelData.invoke()
                     Label { id: caption; anchors.centerIn: parent; width: Math.min(implicitWidth, action.width - Metrics.s); text: action.name; textFormat: Text.PlainText; elide: Text.ElideRight; color: action.hovered ? Colors.onAccent : Colors.paper }

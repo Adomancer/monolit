@@ -2,11 +2,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.theme
 
-// A slab on one screen edge. Its content exists only while it is visible.
+// A panel on one screen edge. Carved, it pours out of the bar; as a slab or as stones it slides in from the side.
+// Its content exists only while it is visible.
 PanelWindow {
     id: root
     required property string edge        // "left", "right" or "bottom"
@@ -14,15 +16,20 @@ PanelWindow {
     property int thickness: Metrics.panel
     readonly property bool shown: Panels.active in pages
     readonly property bool flat: edge === "bottom"
+    readonly property bool bare: Metrics.loose && !flat           // blocks straight on the desktop
+    readonly property bool pours: Metrics.fused && !flat
+    readonly property int spill: Metrics.fused ? Metrics.radiusSlab : Metrics.margin
     property string page
 
     screen: Quickshell.screens.find(s => s.name === Panels.monitor) ?? Quickshell.screens[0]
     anchors { top: !root.flat; bottom: true; left: root.edge !== "right"; right: root.edge !== "left" }
-    implicitWidth: thickness
-    implicitHeight: thickness
+    implicitWidth: thickness + Metrics.margin + spill
+    implicitHeight: thickness + Metrics.margin + spill
     exclusiveZone: 0
     visible: shown || slab.away < 1
     color: "transparent"
+    mask: bare ? null : body
+    Region { id: body; item: slab }
     WlrLayershell.namespace: "monolit-panel"
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
@@ -46,13 +53,19 @@ PanelWindow {
 
     FocusScope {
         id: slab
-        // 0 is fully open, 1 is outside the screen.
+        // 0 is fully open, 1 is outside the screen or back in the bar.
         property real away: root.shown ? 0 : 1
-        width: parent.width
-        height: parent.height
+        readonly property int pad: root.bare ? 0 : root.flat && Metrics.loose ? Metrics.s : Metrics.pad
+        readonly property int above: root.pours ? Metrics.xs : pad
+        readonly property int room: root.height - (root.bare ? 0 : root.pours ? 0 : Metrics.margin * 2)
+        readonly property int wanted: (content.item?.implicitHeight ?? 0) + above + pad
         focus: true
-        x: root.flat ? 0 : Math.round(away * width) * (root.edge === "left" ? -1 : 1)
-        y: root.flat ? Math.round(away * height) : 0
+        width: root.flat ? root.width - Metrics.margin * 2 : root.thickness
+        // As tall as its content, unless only a sliver would be left.
+        height: root.flat ? root.thickness : root.bare || wanted + Metrics.radiusSlab > room ? room : wanted
+        x: (root.edge === "right" ? root.width - width - Metrics.margin : Metrics.margin) + (root.flat || root.pours ? 0 : Math.round(away * root.width) * (root.edge === "left" ? -1 : 1))
+        y: root.flat ? root.height - height - Metrics.margin + Math.round(away * root.height) : root.pours ? -Math.round(away * height) : root.bare ? 0 : Metrics.margin
+        Behavior on height { enabled: slab.away === 0 && !root.bare; Move {} }
         Behavior on away { Move { duration: root.shown ? Motion.enter : Motion.exit; leaving: !root.shown } }
 
         function step(forward: bool): void {
@@ -63,13 +76,30 @@ PanelWindow {
         Keys.onDownPressed: step(true)
         Keys.onUpPressed: step(false)
 
-        Rectangle { anchors.fill: parent; color: Colors.ink }
-        Loader {
-            id: content
-            width: parent.width
-            height: parent.height
-            sourceComponent: root.pages[root.page] ?? null
-            Move { id: turn; target: content; property: "x"; from: root.edge === "left" ? -Metrics.panel : Metrics.panel; to: 0 }
+        // A click between loose stones belongs to the desktop, so it closes the panel.
+        function onStone(at: point): bool {
+            const field = content.item?.stones ?? content.item, spot = field ? mapToItem(field, at) : at;
+            return !!field?.childAt(spot.x, spot.y);
+        }
+        TapHandler {
+            enabled: root.bare
+            property bool outside: false
+            onPressedChanged: if (pressed) outside = !slab.onStone(point.pressPosition)
+            onTapped: if (outside) Panels.close()
+        }
+        Backing { atLeft: root.edge === "left"; atBottom: root.flat; wide: root.flat; shown: slab.height * (1 - slab.away) }
+        // Rounded, so content that scrolls or slides is never cut square.
+        ClippingRectangle {
+            anchors { fill: parent; margins: slab.pad; topMargin: slab.above }
+            radius: root.bare ? 0 : Metrics.radiusSlab - slab.pad
+            color: "transparent"
+            Loader {
+                id: content
+                width: parent.width
+                height: parent.height
+                sourceComponent: root.pages[root.page] ?? null
+                Move { id: turn; target: content; property: "x"; from: root.edge === "left" ? -slab.width : slab.width; to: 0 }
+            }
         }
     }
     readonly property Item activeFocusItem: slab.Window.activeFocusItem

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.theme
 
 // A giant word. With `hold`, it only fires after being held until it is full.
@@ -7,6 +8,7 @@ Item {
     property string text
     property string hint
     property bool hold: false
+    property bool dominant: false
     property real filled: 0
     signal fired
     activeFocusOnTab: true
@@ -33,12 +35,16 @@ Item {
         property color ink
         width: root.width
         height: root.height
-        Display { anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } text: root.text; color: face.ink; font.pixelSize: Fonts.hero }
-        Label { anchors { right: parent.right; top: parent.top; topMargin: Metrics.m; rightMargin: Metrics.l } text: root.hint; color: face.ink; visible: root.hold }
+        Display { anchors { left: parent.left; leftMargin: Metrics.inset; verticalCenter: parent.verticalCenter } text: root.text; color: face.ink; font.pixelSize: root.dominant ? Fonts.poster / 2 : Fonts.hero }
+        Label { anchors { right: parent.right; top: parent.top; topMargin: Metrics.inset; rightMargin: Metrics.inset } text: root.hint; strong: true; color: face.ink; visible: root.hold }
     }
     readonly property bool lit: mouse.containsMouse || activeFocus
-    Rectangle { anchors.fill: parent; color: root.lit ? Colors.paper : Colors.inkRaised }
-    Face { ink: root.lit ? Colors.ink : Colors.paper }
-    Rectangle { width: Math.round(root.width * root.filled); height: root.height; color: Colors.danger; clip: true; Face { ink: Colors.ink } }
+    ClippingRectangle {
+        anchors.fill: parent
+        radius: Math.min(Metrics.radius, height / 2)
+        color: root.lit ? Colors.paper : Colors.block
+        Face { ink: root.lit ? Colors.ink : Colors.paper }
+        Rectangle { width: Math.round(root.width * root.filled); height: root.height; color: Colors.danger; clip: true; Face { ink: Colors.ink } }
+    }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; onPressed: root.press(); onReleased: root.release(); onExited: root.release() }
 }

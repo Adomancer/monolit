@@ -10,23 +10,23 @@ Item {
     signal done
     readonly property var current: Editor.current
     readonly property var icons: ({ clock: "clock", date: "calendar", lyrics: "microphone", music: "music", visualizer: "waveform", weather: "cloudSun", calendar: "calendar", battery: "batteryFull", system: "cpu", note: "note", picture: "image" })
-    readonly property real half: (Metrics.panel - Metrics.gap) / 2
+    readonly property real half: Metrics.half
 
-    component Choice: ListRow { implicitWidth: root.half }
+    component Choice: ListRow { ground: Colors.block; implicitWidth: root.half }
 
     Page {
         anchors.fill: undefined
         width: parent.width
-        height: parent.height - actions.height
+        height: parent.height - actions.height - Metrics.gap
         Row {
             spacing: Metrics.gap
             Choice { name: I18n.t("editor.desktop"); on: Editor.place === "desktop"; onClicked: { Editor.show("desktop"); root.done(); } }
             Choice { name: I18n.t("editor.lock"); on: Editor.place === "lock"; onClicked: { Editor.show("lock"); root.done(); } }
         }
-        Heading { visible: !!root.current; text: root.current ? I18n.t(`widget.${root.current.type}`) : "" }
+        Group { visible: !!root.current; Heading { text: root.current ? I18n.t(`widget.${root.current.type}`) : "" } }
         Flow {
             visible: !!root.current && Logic.TYPES[root.current.type].styles.length > 1
-            width: Metrics.panel
+            width: Metrics.column
             spacing: Metrics.gap
             Repeater {
                 model: root.current ? Logic.TYPES[root.current.type].styles : []
@@ -50,31 +50,31 @@ Item {
             Choice { name: I18n.t("editor.duplicate"); icon: "copy"; onClicked: { Editor.duplicate(); root.done(); } }
             Choice { name: I18n.t("editor.remove"); icon: "trash"; onClicked: { Editor.remove(); root.done(); } }
         }
-        Heading { text: I18n.t("editor.add") }
+        Group { Heading { text: I18n.t("editor.add") } }
         Grid {
             columns: 3
             spacing: Metrics.gap
             Repeater {
                 model: Object.keys(root.icons)
-                Tile { required property string modelData; implicitHeight: Metrics.module * 2.2; name: I18n.t(`widget.${modelData}`); icon: root.icons[modelData]; onClicked: { Editor.add(modelData); root.done(); } }
+                Tile { required property string modelData; name: I18n.t(`widget.${modelData}`); icon: root.icons[modelData]; onClicked: { Editor.add(modelData); root.done(); } }
             }
         }
-        Heading { text: I18n.t("editor.layouts") }
+        Group { Heading { text: I18n.t("editor.layouts") } }
         Flow {
-            width: Metrics.panel
+            width: Metrics.column
             spacing: Metrics.gap
             Repeater {
                 model: Logic.PRESETS
                 Choice { required property string modelData; name: I18n.t(`preset.${modelData}`); onClicked: { Editor.preset(modelData); root.done(); } }
             }
-            ListRow { name: I18n.t(Editor.place === "lock" ? "editor.copyDesktop" : "editor.copyLock"); icon: "copy"; onClicked: { Editor.copyOther(); root.done(); } }
+            ListRow { implicitWidth: Metrics.column; ground: Colors.block; name: I18n.t(Editor.place === "lock" ? "editor.copyDesktop" : "editor.copyLock"); icon: "copy"; onClicked: { Editor.copyOther(); root.done(); } }
         }
     }
     Column {
         id: actions
         anchors.bottom: parent.bottom
         spacing: Metrics.gap
-        topPadding: Metrics.gap
+        bottomPadding: Metrics.loose ? Metrics.gap : 0
         Row {
             spacing: Metrics.gap
             Choice { name: I18n.t("editor.undo"); icon: "undo"; enabled: Editor.history.past.length > 0; opacity: enabled ? 1 : .5; onClicked: { Editor.undo(); root.done(); } }

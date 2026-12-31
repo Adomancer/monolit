@@ -35,7 +35,7 @@ Widget {
     }
     Component {
         id: strip
-        Rectangle {
+        Stone {
             color: Colors.ink
             LyricLine { anchors { fill: parent; leftMargin: Metrics.l; rightMargin: Metrics.l } words: root.split(root.line); timed: !!root.line?.words; now: Lyrics.now; sung: Colors.paper; waiting: Colors.muted; active: Colors.accent; alignX: root.alignX; alignY: .5; largest: Fonts.heading }
         }

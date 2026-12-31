@@ -1,62 +1,82 @@
 import QtQuick
 import qs.theme
 
-// A giant value on a block that fills from the left. Text flips colour where the fill covers it.
-Item {
+// A giant value and its level. Carved, the number lies in the level; otherwise it stands above it.
+// The dominant one of a panel is paper and taller where blocks stand on their own.
+Stone {
     id: root
     property string value
     property string label
     property string icon
     property real fill: 0
-    property color fillColor: Colors.paper
+    property bool over: false            // louder than 100 %
+    property bool dominant: false
     property bool interactive: false
+    readonly property bool big: dominant && Metrics.loose
+    readonly property color ink: big ? Colors.ink : Colors.paper
+    readonly property color fillColor: over ? Colors.accent : ink
     signal moved(fraction: real)
     signal stepped(delta: int)
     property real shown: fill
     Behavior on shown { Move { duration: Motion.value } }
 
-    implicitWidth: Metrics.panel
-    implicitHeight: Metrics.block
+    color: big ? Colors.paper : Colors.block
+    implicitHeight: big ? Metrics.stone : Metrics.block
     Accessible.role: Accessible.ProgressBar
     Accessible.name: `${label} ${value}`
 
-    component Face: Item {
-        id: face
-        property color ink
-        width: root.width
-        height: root.height
-        Display {
-            id: number
-            // Capitals sit a little high in the line box; this centres them on the block.
-            anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter; verticalCenterOffset: Metrics.s }
-            text: root.value
-            color: face.ink
-            font.pixelSize: Fonts.huge
-        }
-        Label {
-            anchors { right: parent.right; top: parent.top; rightMargin: Metrics.l; topMargin: Metrics.m }
-            text: root.label
-            color: face.ink
-        }
-        Icon {
-            anchors { right: parent.right; bottom: parent.bottom; rightMargin: Metrics.l; bottomMargin: Metrics.m }
-            name: root.icon
-            color: face.ink
-            font.pixelSize: Fonts.large
+    Loader { id: body; anchors.fill: parent; sourceComponent: Metrics.fused ? recessed : standing }
+    Component {
+        id: recessed
+        Item {
+            readonly property Item level: hollow
+            Recess { id: hollow; x: Metrics.s; y: Metrics.s; width: parent.width - Metrics.third - Metrics.s; height: parent.height - Metrics.s * 2; text: root.value; fill: root.shown; fillColor: root.fillColor }
+            Icon { anchors { left: hollow.right; leftMargin: Metrics.m; top: parent.top; topMargin: Metrics.m } name: root.icon; font.pixelSize: Fonts.large }
+            Display { anchors { left: hollow.right; right: parent.right; bottom: parent.bottom; margins: Metrics.m } text: root.label; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
         }
     }
-    Rectangle { anchors.fill: parent; color: Colors.inkRaised }
-    Face { ink: Colors.paper }
-    Rectangle {
-        width: Math.round(root.width * Math.max(0, Math.min(1, root.shown)))
-        height: root.height
-        color: root.fillColor
-        clip: true
-        Face { ink: Colors.ink }
+    Component {
+        id: standing
+        Item {
+            readonly property Item level: track
+            readonly property bool stacked: root.big || !Metrics.loose    // the label has room under the icon
+            GiantText {
+                id: number
+                anchors { left: parent.left; right: name.left; top: parent.top; bottom: track.top; margins: Metrics.inset }
+                text: root.value
+                color: root.ink
+                alignY: .5
+            }
+            Icon { id: glyph; anchors { right: parent.right; top: parent.top; rightMargin: Metrics.inset; topMargin: Metrics.inset } name: root.icon; color: root.ink; font.pixelSize: Fonts.large }
+            Label {
+                id: name
+                anchors { right: parent.right; rightMargin: parent.stacked ? Metrics.inset : Metrics.inset + glyph.width + Metrics.m; bottom: parent.stacked ? track.top : glyph.bottom; bottomMargin: parent.stacked ? Metrics.inset : Metrics.xs }
+                width: Math.min(implicitWidth, Metrics.third)
+                text: root.label
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                strong: true
+                color: root.ink
+            }
+            Track {
+                id: track
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Metrics.loose ? Metrics.gap : Metrics.pad }
+                color: root.big ? Colors.paperSunk : Qt.colorEqual(root.color, Colors.sunk) ? Colors.inkRaised : Colors.sunk
+                fill: root.shown
+                fillColor: root.fillColor
+            }
+        }
     }
-    Loader {
-        anchors.fill: parent
-        active: root.interactive
-        sourceComponent: LevelInput { onMoved: f => root.moved(f); onStepped: d => root.stepped(d) }
+    LevelInput {
+        id: input
+        readonly property Item level: body.item?.level ?? null
+        visible: root.interactive
+        x: level?.x ?? 0
+        width: level?.width ?? 0
+        height: parent.height
+        inset: (level?.least ?? 0) / 2
+        onMoved: f => root.moved(f)
+        onStepped: d => root.stepped(d)
     }
+    FocusRing { visible: input.ringed }
 }

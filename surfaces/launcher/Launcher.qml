@@ -9,6 +9,7 @@ Item {
     id: root
     anchors.fill: parent
     readonly property string query: field.text
+    property int current: 0
     function takeFocus(): void { field.focusInput(); }
 
     function panel(id: string, name: string, icon: string): var { return { kind: "action", id: `panel.${id}`, name: I18n.t(name), icon, run: () => Panels.open(id) }; }
@@ -22,6 +23,7 @@ Item {
         action("editor", "action.editor", "layout", () => Editor.open("desktop")), action("lockEditor", "action.lockEditor", "layout", () => Editor.open("lock")),
         action("settings", "action.settings", "gear", () => Settings.active = true), action("picture", "action.picture", "camera", () => Capture.choose("picture")),
         action("text", "action.text", "textScan", () => Capture.choose("text")), action("record", "action.record", "record", () => Capture.choose("record")),
+        action("style", "action.style", "layout", () => Styles.next()),
         action("bar", "action.bar", "eyeSlash", () => Config.set("bar.visible", !Config.values["bar.visible"]))
     ].map(a => Object.assign(a, { detail: I18n.t("launcher.action") }))
 
@@ -32,7 +34,7 @@ Item {
         const found = Search.rank(q, q.trim() ? [...Apps.list, ...actions] : Apps.list, Apps.uses, 40);
         return sum === null ? found : [{ kind: "sum", id: "sum", name: `${sum}`, detail: I18n.t("launcher.copy"), icon: "calculator" }, ...found];
     }
-    onResultsChanged: { list.currentIndex = 0; list.positionViewAtBeginning(); }
+    onResultsChanged: { current = 0; list.positionViewAtBeginning(); }
 
     function pick(item: var): void {
         if (!item) return;
@@ -40,21 +42,52 @@ Item {
         else if (item.kind === "sum") { Panels.close(); Clipboard.copyText(item.name); }
         else { Apps.count(item.id); item.run(); }
     }
-    Keys.onDownPressed: list.incrementCurrentIndex()
-    Keys.onUpPressed: list.decrementCurrentIndex()
-    Keys.onTabPressed: list.incrementCurrentIndex()
-    Keys.onBacktabPressed: list.decrementCurrentIndex()
+    function step(by: int): void {
+        current = Math.max(0, Math.min(results.length - 1, current + by));
+        list.positionViewAtIndex(Math.max(0, current - 1), ListView.Contain);
+    }
+    Keys.onDownPressed: step(1)
+    Keys.onUpPressed: step(-1)
+    Keys.onTabPressed: step(1)
+    Keys.onBacktabPressed: step(-1)
 
-    Field { id: field; icon: "search"; placeholder: I18n.t("launcher.search"); onAccepted: root.pick(root.results[list.currentIndex]); onCancelled: Panels.close() }
-    Note { anchors.top: field.bottom; visible: root.results.length === 0; text: I18n.t("launcher.none") }
-    ListView {
-        id: list
-        anchors { top: field.bottom; topMargin: Metrics.gap; bottom: parent.bottom; left: parent.left; right: parent.right }
-        spacing: Metrics.gap
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        highlightMoveDuration: 0
-        model: root.results
-        delegate: ResultRow { onPicked: root.pick(modelData); onPointed: list.currentIndex = index }
+    readonly property int above: Metrics.loose ? Metrics.gap : 0
+    readonly property int most: Metrics.fused ? 10 : 40                 // rows below the best match
+    readonly property int others: Math.min(most, results.length - 1)
+    implicitHeight: above + field.height + Metrics.gap + (others < 0 ? none.height : best.height + (others ? Metrics.gap + rest.tall(others) : 0))
+
+    Field { id: field; y: root.above; height: Metrics.search; icon: "search"; placeholder: I18n.t("launcher.search"); onAccepted: root.pick(root.results[root.current]); onCancelled: Panels.close() }
+    Group { id: none; anchors { top: field.bottom; topMargin: Metrics.gap } visible: root.results.length === 0; Note { text: I18n.t("launcher.none") } }
+    BestMatch {
+        id: best
+        anchors { top: field.bottom; topMargin: Metrics.gap }
+        visible: root.results.length > 0
+        modelData: root.results[0] ?? { name: "" }
+        current: root.current === 0
+        onPicked: root.pick(modelData)
+        onPointed: root.current = 0
+    }
+    // The other results share one block. A loose one is cut to whole rows.
+    Stone {
+        id: rest
+        readonly property int pad: Metrics.groupPad
+        readonly property int pitch: Metrics.row + list.spacing
+        function tall(rows: int): int { return rows * pitch - list.spacing + pad * 2; }
+        readonly property int room: root.height - y - root.above
+        readonly property int rows: Math.floor((room - pad * 2 + list.spacing) / pitch)
+        anchors { top: best.bottom; topMargin: Metrics.gap }
+        visible: root.results.length > 1
+        height: Metrics.loose ? tall(Math.max(1, Math.min(root.others, rows))) : Math.min(room, list.contentHeight)
+        color: Metrics.loose ? Colors.block : "transparent"
+        ListView {
+            id: list
+            anchors { fill: parent; margins: rest.pad }
+            spacing: Metrics.pick(Metrics.gap, Metrics.hair, Metrics.xs)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            snapMode: Metrics.loose ? ListView.SnapToItem : ListView.NoSnap
+            model: root.results.slice(1)
+            delegate: ResultRow { current: index + 1 === root.current; onPicked: root.pick(modelData); onPointed: root.current = index + 1 }
+        }
     }
 }

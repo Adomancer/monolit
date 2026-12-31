@@ -4,23 +4,32 @@ import qs.components
 import qs.services
 import qs.theme
 
-// Numbers on the module grid. The accent block slides under the active one, which is two modules wide.
+// Numbers on a grid; the active one is two cells wide. On a loose stone the accent shape stretches
+// to the new number, then lets go of the old one.
 Item {
     id: root
     required property ShellScreen screen
     readonly property var cells: Workspaces.cells(screen)
     readonly property int activeIndex: Math.max(0, cells.findIndex(c => c.state === "active"))
-    function cellX(i: int): int { return (i + (i > activeIndex ? 1 : 0)) * Metrics.module; }
+    readonly property int cell: Metrics.cell
+    readonly property int wide: cell * 2
+    function cellX(i: int): int { return i * cell + (i > activeIndex ? wide - cell : 0); }
 
-    implicitWidth: (cells.length + 1) * Metrics.module
-    implicitHeight: Metrics.module
+    implicitWidth: cells.length * cell + wide - cell
+    implicitHeight: Metrics.bar
 
     Rectangle {
-        width: Metrics.module * 2
-        height: Metrics.module
-        x: root.activeIndex * Metrics.module
+        id: mark
+        property real fast: root.activeIndex * root.cell
+        property real slow: root.activeIndex * root.cell
+        Behavior on fast { Move { duration: Motion.page } }
+        Behavior on slow { Move { duration: Metrics.loose ? Motion.stretch : Motion.page } }
+        x: Math.min(fast, slow)
+        y: Metrics.barPad
+        width: root.wide + Math.abs(fast - slow)
+        height: root.cell
+        radius: Metrics.radiusCell
         color: Colors.accent
-        Behavior on x { Move {} }
     }
     Repeater {
         // Keyed by position, so a state change does not rebuild the row.
@@ -31,9 +40,11 @@ Item {
             readonly property var info: root.cells[index] ?? { id: 0, state: "empty" }
             readonly property bool active: info.state === "active"
             x: root.cellX(index)
-            width: active ? Metrics.module * 2 : Metrics.module
-            height: Metrics.module
-            color: info.state === "urgent" ? Colors.paper : "transparent"
+            y: Metrics.barPad
+            width: active ? root.wide : root.cell
+            height: root.cell
+            radius: Metrics.radiusCell
+            color: info.state === "urgent" ? Colors.paper : hover.hovered && !active ? Colors.lift("transparent") : "transparent"
             Behavior on x { Move {} }
             Accessible.role: Accessible.Button
             Accessible.name: `${info.id}`
@@ -41,6 +52,7 @@ Item {
             Display {
                 anchors.centerIn: parent
                 text: cell.info.id
+                font.pixelSize: Metrics.fused && cell.active ? Fonts.clock : Fonts.bar
                 color: cell.active ? Colors.onAccent : cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" || hover.hovered ? Colors.paper : Colors.muted
             }
             HoverHandler { id: hover }

@@ -1,25 +1,28 @@
 import QtQuick
 import qs.theme
 
-// A white block to type in. Passwords show as squares.
-Rectangle {
+// A paper stone to type in. Passwords show as squares.
+Stone {
     id: root
     property alias text: input.text
     property string placeholder
     property bool secret: false
     property string icon
+    property bool inside: false         // part of a stone, not one of its own
+    readonly property int pad: inside ? Metrics.rowInset : Metrics.inset
     signal accepted(text: string)
     signal cancelled
     signal blurred                      // focus went elsewhere
     signal keyPressed(event: var)
     function focusInput(): void { input.forceActiveFocus(); }
-    implicitWidth: Metrics.panel
+    implicitWidth: inside ? Metrics.inner : Metrics.column
     implicitHeight: Metrics.row
+    radius: Math.min(inside ? Metrics.radiusRow : Metrics.radius, height / 2)
     color: Colors.paper
 
     TextInput {
         id: input
-        anchors { fill: parent; leftMargin: glyph.visible ? Metrics.xl + Metrics.m * 2 : Metrics.l; rightMargin: Metrics.l }
+        anchors { fill: parent; leftMargin: glyph.visible ? glyph.x + glyph.width + Metrics.m : root.pad; rightMargin: root.pad }
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         activeFocusOnTab: true
@@ -30,13 +33,13 @@ Rectangle {
         echoMode: root.secret ? TextInput.Password : TextInput.Normal
         passwordCharacter: "■"
         font { family: Fonts.text; variableAxes: Fonts.medium; pixelSize: Fonts.body }
-        cursorDelegate: Rectangle { width: Metrics.gap; color: Colors.ink; visible: input.activeFocus }
+        cursorDelegate: Rectangle { width: Metrics.hair; color: Colors.ink; visible: input.activeFocus }
         Accessible.name: root.placeholder
         Accessible.passwordEdit: root.secret
         onAccepted: root.accepted(text)
         onActiveFocusChanged: if (!activeFocus) root.blurred()
         Keys.onPressed: event => { if (event.key === Qt.Key_Escape) { event.accepted = true; root.cancelled(); } else root.keyPressed(event); }
     }
-    Icon { id: glyph; visible: root.icon; name: root.icon; color: Colors.ink; anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } }
-    Label { anchors { left: input.left; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
+    Icon { id: glyph; visible: root.icon; name: root.icon; color: Colors.ink; anchors { left: parent.left; leftMargin: root.pad; verticalCenter: parent.verticalCenter } }
+    Label { anchors { left: input.left; leftMargin: Metrics.xs; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
 }

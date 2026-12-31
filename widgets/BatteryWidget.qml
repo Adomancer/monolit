@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.theme
@@ -15,10 +16,11 @@ Widget {
         GiantText { anchors { fill: parent; margins: Metrics.l } text: root.percent; color: face.ink; alignY: .5 }
         Icon { anchors { right: parent.right; top: parent.top; margins: Metrics.m } name: Power.icon; color: face.ink }
     }
-    Item {
+    ClippingRectangle {
         anchors.fill: parent
         visible: root.style === "block"
-        Rectangle { anchors.fill: parent; color: Colors.ink }
+        radius: Metrics.radius
+        color: Colors.ink
         Face { ink: Colors.paper }
         Rectangle { width: Math.round(root.width * root.percent / 100); height: root.height; clip: true; color: Power.low ? Colors.danger : Colors.paper; Face { ink: Colors.ink } }
     }

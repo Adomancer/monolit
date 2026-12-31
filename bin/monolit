@@ -18,6 +18,7 @@ monolit lyrics earlier | later | state
 monolit capture picture | text | record | stop
 monolit settings toggle
 monolit bar toggle
+monolit style next | get | set carved | set slabs | set stones
 monolit osd caps
 monolit config get KEY | set KEY VALUE | problem
 T
@@ -46,7 +47,7 @@ case "${1:-}" in
     uninstall) shift; exec "$root/tools/uninstall.sh" "$@" ;;
     status) if qs -p "$root" ipc show > /dev/null 2>&1; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
-    volume | brightness | media | notifications | wallpaper | editor | lyrics | capture | settings | panel | bar | osd | config)
+    volume | brightness | media | notifications | wallpaper | editor | lyrics | capture | settings | panel | bar | style | osd | config)
         [ $# -ge 2 ] || { usage >&2; exit 2; }
         target=$1 fn=$2; shift 2
         exec qs -p "$root" ipc call "$target" "$fn" "$@" ;;

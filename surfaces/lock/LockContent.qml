@@ -8,6 +8,7 @@ Item {
     id: root
     required property var session
     Binding { target: Colors; property: "accent"; value: Accent.value }
+    Binding { target: Metrics; property: "style"; value: Config.values["style"] }
     Binding { target: Motion; property: "reduced"; value: Config.values["reduceMotion"] }
 
     Rectangle { anchors.fill: parent; color: Colors.ink }

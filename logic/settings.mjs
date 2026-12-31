@@ -5,7 +5,7 @@ const number = (key, step, unit) => ({ key, kind: "number", step, unit });
 const text = key => ({ key, kind: "text" });
 const choice = (key, of) => ({ key, kind: "choice", of });
 export const GROUPS = [
-    { id: "look", icon: "image", items: [choice("language", ["en", "id"]), text("accent"), text("wallpapers"), toggle("reduceMotion"), toggle("apps.colors")] },
+    { id: "look", icon: "image", items: [choice("style", ["carved", "slabs", "stones"]), choice("language", ["en", "id"]), text("accent"), text("wallpapers"), toggle("reduceMotion"), toggle("apps.colors")] },
     { id: "bar", icon: "layout", items: [toggle("bar.visible"), number("bar.workspaces", 1), toggle("bar.showTitle"), number("bar.lowBattery", 5, "percent"), text("clock.format")] },
     { id: "notifications", icon: "bell", items: [toggle("notifications.dnd"), number("notifications.timeout", 1000, "ms"), number("notifications.max", 1), toggle("osd.enabled"), number("osd.timeout", 250, "ms")] },
     { id: "sound", icon: "speakerHigh", items: [number("audio.step", 1, "percent"), number("audio.max", 10, "percent"), toggle("lyrics.online"), text("lyrics.folder")] },
