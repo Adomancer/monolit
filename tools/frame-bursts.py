@@ -1,5 +1,5 @@
-# Membaca log WAYLAND_DEBUG: kelompokkan commit jadi "ledakan" animasi, cari frame meleset di dalamnya.
-# Animasi terpanjang di prototipe 220 ms, jadi ledakan yang jauh lebih lama atau berlubang berarti macet.
+# Reads a WAYLAND_DEBUG=client log, groups commits into animation bursts and lists late frames in each (144 Hz).
+# A burst much longer than its animation, or one with a hole in it, is a stall.
 import re, sys
 v, att = {}, set()
 for l in open(sys.argv[1], errors="replace"):
@@ -15,4 +15,4 @@ for s, t in v.items():
         if c - a > 45: b.append([])
         b[-1].append(c)
     g = [round(d - c, 1) for k in b for c, d in zip(k, k[1:])]
-    print(f"surface {s}: ledakan={len(b)} frame={len(t)} lama_ms={sorted(round(k[-1]-k[0]) for k in b)} meleset={[x for x in g if x > 10.4]}")
+    print(f"surface {s}: bursts={len(b)} frames={len(t)} length_ms={sorted(round(k[-1]-k[0]) for k in b)} late={[x for x in g if x > 10.4]}")

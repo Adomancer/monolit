@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CPU (% satu core), PSS, dan waktu GPU i915 sebuah proses selama N detik. Pakai: ukur.sh PID N
+# CPU (% of one core), Intel GPU time and PSS of a process over N seconds. Usage: measure.sh PID N
 p=$1; n=$2
 gpu() { cat /proc/$p/fdinfo/* 2>/dev/null | awk '/drm-client-id/{id=$2} /drm-engine-render/{g[id]=$2} END{for(i in g)s+=g[i]; print s+0}'; }
 cpu() { awk '{print $14+$15}' /proc/$p/stat; }
