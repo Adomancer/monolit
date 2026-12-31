@@ -8,6 +8,7 @@ import qs.surfaces.launcher
 import qs.surfaces.notifications
 import qs.surfaces.osd
 import qs.surfaces.panels
+import qs.surfaces.polkit
 import qs.surfaces.wallpaper
 import qs.theme
 
@@ -16,7 +17,7 @@ ShellRoot {
     Binding { target: Motion; property: "reduced"; value: Config.values["reduceMotion"] }
 
     // Services that must work before anything shows them.
-    Component.onCompleted: Clipboard.watch()
+    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); }
 
     Ipc {}
     Variants { model: Quickshell.screens; Backdrop {} }
@@ -45,6 +46,7 @@ ShellRoot {
         Component { id: wallpaperPage; Picker {} }
     }
     LazyLoader { active: Editor.active; EditorWindow {} }
+    LazyLoader { active: Polkit.active; PolkitDialog {} }
     Popups {}
     OsdWindow {}
 }

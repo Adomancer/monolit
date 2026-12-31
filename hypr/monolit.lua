@@ -24,6 +24,7 @@ for key, panel in pairs({
 }) do
     hl.bind(key, hl.dsp.exec_cmd(cmd .. "panel toggle " .. panel))
 end
+hl.bind("SUPER + L", hl.dsp.exec_cmd(cmd .. "lock"))
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd(cmd .. "editor open desktop"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))
 
@@ -31,6 +32,9 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))
 hl.layer_rule({ match = { namespace = "monolit-.*" }, no_anim = true })
 
 hl.curve("monolit", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
+-- Lets a new lock process take over if the first one dies. The screen stays locked in between.
+hl.config({ misc = { allow_session_lock_restore = true } })
+
 hl.config({ general = { gaps_in = 1, gaps_out = 0, border_size = 0 }, decoration = { rounding = 0, shadow = { enabled = false } } })
 for _, leaf in ipairs({ "windows", "windowsOut", "workspaces", "fade" }) do
     hl.animation({ leaf = leaf, enabled = true, speed = 2.2, bezier = "monolit" })

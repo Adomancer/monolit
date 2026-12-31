@@ -133,4 +133,8 @@ export default {
     "style.whole": "Utuh",
     "action.editor": "Atur desktop",
     "action.lockEditor": "Atur layar kunci",
+    "lock.type": "Ketik kata sandimu",
+    "lock.wrong": "Kata sandi salah",
+    "polkit.title": "Izinkan?",
+    "polkit.allow": "Izinkan",
 };

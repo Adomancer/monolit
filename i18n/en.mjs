@@ -133,4 +133,8 @@ export default {
     "style.whole": "Whole",
     "action.editor": "Edit the desktop",
     "action.lockEditor": "Edit the lock screen",
+    "lock.type": "Type your password",
+    "lock.wrong": "Wrong password",
+    "polkit.title": "Allow?",
+    "polkit.allow": "Allow",
 };

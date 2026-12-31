@@ -5,6 +5,7 @@ root=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 usage() {
     cat <<'T'
 monolit start | stop | restart | status | log
+monolit lock [--wait]
 monolit volume up | down | mute | mic | get
 monolit brightness up | down | get
 monolit media toggle | next | previous
@@ -22,6 +23,21 @@ case "${1:-}" in
     start) exec qs -p "$root" --no-duplicate --daemonize ;;
     stop) exec qs -p "$root" kill ;;
     restart) qs -p "$root" kill 2>/dev/null; sleep 0.3; exec qs -p "$root" --no-duplicate --daemonize ;;
+    lock)
+        # The lock runs under a small guardian: if it crashes, the compositor keeps the screen locked and it starts again.
+        if [ "$(hyprctl locked 2>/dev/null)" != true ]; then
+            setsid -f "$0" lock-guardian > /dev/null 2>&1 < /dev/null
+        fi
+        [ "${2:-}" = --wait ] || exit 0
+        for _ in $(seq 40); do [ "$(hyprctl locked 2>/dev/null)" = true ] && exit 0; sleep 0.1; done
+        exit 1 ;;
+    lock-guardian)
+        exec 9> "$XDG_RUNTIME_DIR/monolit-lock.lock"; flock -n 9 || exit 0
+        for _ in $(seq 20); do
+            qs -p "$root/lock.qml" --no-color 9>&-
+            sleep 0.2
+            [ "$(hyprctl locked 2>/dev/null)" = true ] || exit 0
+        done ;;
     status) if qs -p "$root" list 2>/dev/null | grep -q .; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
     volume | brightness | media | notifications | wallpaper | editor | lyrics | panel | bar | osd | config)
