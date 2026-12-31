@@ -24,5 +24,5 @@ sleep .5
 hyprctl output create headless TEST
 window=$(hyprctl monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["name"]!="TEST"))')
 hyprctl eval "hl.monitor({ output = '$window', disabled = true })"
-sleep .5
+sleep .5; hyprctl dismissnotify
 bash "$@" >> "$MONOLIT_NESTED" 2>&1
