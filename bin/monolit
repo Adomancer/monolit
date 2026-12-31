@@ -23,10 +23,12 @@ monolit osd caps
 monolit config get KEY | set KEY VALUE | problem
 T
 }
+# The shell writes the last minute of screen time before it goes.
+save() { timeout 2 qs -p "$root" ipc call usage save > /dev/null 2>&1; }
 case "${1:-}" in
     start) exec qs -p "$root" --no-duplicate --daemonize ;;
-    stop) exec qs -p "$root" kill ;;
-    restart) qs -p "$root" kill 2>/dev/null; sleep 0.3; exec qs -p "$root" --no-duplicate --daemonize ;;
+    stop) save; exec qs -p "$root" kill ;;
+    restart) save; qs -p "$root" kill 2>/dev/null; sleep 0.3; exec qs -p "$root" --no-duplicate --daemonize ;;
     lock)
         # The lock runs under a small guardian: if it crashes, the compositor keeps the screen locked and it starts again.
         if [ "$(hyprctl locked 2>/dev/null)" != true ]; then
@@ -37,6 +39,9 @@ case "${1:-}" in
         exit 1 ;;
     lock-guardian)
         exec 9> "$XDG_RUNTIME_DIR/monolit-lock.lock"; flock -n 9 || exit 0
+        # Screen time stops while locked. In the background: the lock waits for nothing.
+        tell() { timeout 2 qs -p "$root" ipc call usage locked "$1" > /dev/null 2>&1 9>&- & }
+        tell true; trap 'tell false' EXIT
         for _ in $(seq 20); do
             qs -p "$root/lock.qml" --no-color 9>&-
             sleep 0.2

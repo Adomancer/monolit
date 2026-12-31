@@ -7,6 +7,7 @@ Singleton {
     readonly property bool dry: Quickshell.env("MONOLIT_DRY_RUN") === "1"
     function run(what: string): void {
         if (dry) { console.info("session:", what); return; }
+        Usage.finish();
         if (what === "lock") Guard.lock();
         else if (what === "sleep") Quickshell.execDetached(["systemctl", "suspend"]);
         else if (what === "restart") Quickshell.execDetached(["systemctl", "reboot"]);

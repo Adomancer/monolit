@@ -64,6 +64,8 @@ export const SCHEMA = {
     "idle.screenOff": { value: 660, min: 0, max: 86400 },
     "idle.sleep": { value: 0, min: 0, max: 86400 },
     "idle.media": { value: false },
+    "wellbeing.track": { value: true },
+    "wellbeing.remind": { value: true },
     "lyrics.online": { value: true },
     "lyrics.folder": { value: "" },
     "audio.step": { value: 5, min: 1, max: 20 },

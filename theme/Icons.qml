@@ -35,6 +35,7 @@ Singleton {
     readonly property string eyeSlash: "\ue224"
     readonly property string power: "\ue3da"
     readonly property string calendar: "\ue10a"
+    readonly property string hourglass: "\ue2b2"
     readonly property string clock: "\ue19a"
     readonly property string waveform: "\ue802"
     readonly property string cpu: "\ue610"

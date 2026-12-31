@@ -9,8 +9,7 @@ import "../../logic/settings.mjs" as Logic
 // Every option, in a normal window. Changes apply at once.
 FloatingWindow {
     id: root
-    property int group: 0
-    readonly property var chosen: Logic.GROUPS[group]
+    readonly property var chosen: Logic.GROUPS[Settings.group]
     readonly property string query: search.text.trim()
     readonly property int side: Metrics.module * 7
     readonly property int wide: width - side - edge * 3
@@ -26,13 +25,16 @@ FloatingWindow {
     implicitHeight: Metrics.module * 19
     minimumSize: Qt.size(Metrics.module * 20, Metrics.module * 10)
     onVisibleChanged: if (!visible) Settings.active = false
+    readonly property string room: screen ? `${screen.width}x${screen.height}` : ""
+    property string opened
+    onRoomChanged: if (!opened) opened = room; else if (room && room !== opened) Settings.reopen()
 
     FocusScope {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: Settings.active = false
         // Ctrl with Page Up or Down goes through the pages.
-        function turn(by: int): void { search.text = ""; root.group = (root.group + by + Logic.GROUPS.length) % Logic.GROUPS.length; }
+        function turn(by: int): void { search.text = ""; Settings.group = (Settings.group + by + Logic.GROUPS.length) % Logic.GROUPS.length; }
         Keys.onPressed: event => { if (event.modifiers & Qt.ControlModifier && [Qt.Key_PageUp, Qt.Key_PageDown].includes(event.key)) { turn(event.key === Qt.Key_PageDown ? 1 : -1); event.accepted = true; } else if (event.key === Qt.Key_F && event.modifiers & Qt.ControlModifier) { search.focusInput(); event.accepted = true; } }
         Column {
             x: root.edge
@@ -43,7 +45,7 @@ FloatingWindow {
             Item { width: root.side; height: Metrics.s }
             Repeater {
                 model: Logic.GROUPS
-                ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; radius: Metrics.radiusCard; ground: "transparent"; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && root.group === index; onClicked: { search.text = ""; root.group = index; } }
+                ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; radius: Metrics.radiusCard; ground: "transparent"; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && Settings.group === index; onClicked: { search.text = ""; Settings.group = index; } }
             }
         }
         Item {
@@ -54,7 +56,8 @@ FloatingWindow {
             Page {
                 id: page
                 edge: 0
-                Connections { target: root; function onGroupChanged(): void { page.contentY = 0; } function onQueryChanged(): void { page.contentY = 0; } }
+                Connections { target: Settings; function onGroupChanged(): void { page.contentY = 0; } }
+                Connections { target: root; function onQueryChanged(): void { page.contentY = 0; } }
                 Item {
                     width: root.wide
                     height: Metrics.row
@@ -73,7 +76,7 @@ FloatingWindow {
                     }
                 }
                 Label { width: root.wide; leftPadding: Metrics.m; visible: Config.problem; text: Config.problem; wrapMode: Text.Wrap; color: Colors.danger }
-                Label { width: root.wide; leftPadding: Metrics.m; visible: root.sections.length === 0; text: I18n.t("launcher.none"); color: Colors.muted }
+                Label { width: root.wide; leftPadding: Metrics.m; visible: !!root.query && root.sections.length === 0; text: I18n.t("launcher.none"); color: Colors.muted }
                 Repeater {
                     model: root.sections
                     Column {
@@ -87,6 +90,17 @@ FloatingWindow {
                             SettingRow { required property var modelData; required property int index; width: root.wide; item: modelData; first: index === 0; last: index === section.modelData.items.length - 1 }
                         }
                     }
+                }
+                Loader {
+                    active: !root.query && !!root.chosen.page
+                    visible: active
+                    width: root.wide
+                    source: active ? `pages/${root.chosen.id[0].toUpperCase()}${root.chosen.id.slice(1)}Page.qml` : ""
+                }
+                // A page of its own is found by the words on it.
+                Repeater {
+                    model: root.query ? Logic.GROUPS.filter(g => g.page && I18n.has(`find.${g.id}`) && Logic.finds(root.query, I18n.t(`settings.${g.id}`), I18n.t(`find.${g.id}`))) : []
+                    ListRow { required property var modelData; ground: Colors.inkRaised; radius: Metrics.radiusCard; implicitWidth: root.wide; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); onClicked: { search.text = ""; Settings.group = Logic.GROUPS.indexOf(modelData); } }
                 }
                 Row {
                     visible: !root.query && root.chosen.id === "desktop"

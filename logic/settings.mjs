@@ -12,6 +12,7 @@ const own = (key, kind) => ({ key, kind });
 const section = (id, ...items) => ({ id, items });
 const hour = { max: 3600 };
 
+// A group with `page` also shows surfaces/settings/pages/<Id>Page.qml below its options.
 export const GROUPS = [
     { id: "look", icon: "palette", sections: [
         section("style", choice("style"), own("look.palette", "palette"), own("accent", "accent")),
@@ -30,6 +31,7 @@ export const GROUPS = [
         section("wallpaper", text("wallpapers")),
         section("colours", toggle("apps.colors")),
     ] },
+    { id: "displays", icon: "monitor", page: true, sections: [] },
     { id: "windows", icon: "appWindow", sections: [
         section("space", number("windows.gapsIn", 1, "pixels"), number("windows.gapsOut", 1, "pixels")),
         section("frame", number("windows.rounding", 1, "pixels"), number("windows.border", 1, "pixels"), number("windows.inactive", 5, "percent")),
@@ -48,6 +50,9 @@ export const GROUPS = [
     ] },
     { id: "idle", icon: "lock", sections: [
         section("idle", number("idle.lock", 60, "seconds", hour), number("idle.screenOff", 60, "seconds", hour), number("idle.sleep", 300, "seconds", hour), toggle("idle.media")),
+    ] },
+    { id: "wellbeing", icon: "hourglass", page: true, sections: [
+        section("tracking", toggle("wellbeing.track"), toggle("wellbeing.remind")),
     ] },
     { id: "capture", icon: "camera", sections: [
         section("folders", text("capture.folder"), text("capture.videos")),
@@ -68,6 +73,7 @@ export const items = group => [].concat(...group.sections.map(s => s.items));
 export function find(query, name) {
     return GROUPS.map(g => ({ id: g.id, items: items(g).filter(i => match(query, name(`set.${i.key}`)) >= 50 || match(query, name(`settings.${g.id}`)) >= 75) })).filter(g => g.items.length);
 }
+export const finds = (query, ...texts) => texts.some(t => match(query, t) >= 50);
 // What a number says: [i18n key, value].
 export function shown(item, value) {
     if (value === 0 && item.key.startsWith("idle.")) return ["osd.off"];

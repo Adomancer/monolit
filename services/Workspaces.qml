@@ -1,15 +1,19 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import "../logic/workspaces.mjs" as Logic
 
 // The only place that talks to Hyprland about workspaces and windows.
 Singleton {
     id: root
-    readonly property var window: Hyprland.activeToplevel
+    // Hyprland only reports the active window when it changes, so right after a start Wayland is asked.
+    readonly property var window: Hyprland.activeToplevel ?? Hyprland.toplevels.values.find(t => t.wayland && t.wayland === ToplevelManager.activeToplevel) ?? null
+    readonly property string app: window?.workspace && window.workspace === Hyprland.focusedWorkspace ? window.wayland?.appId ?? "" : ""     // in front now
     readonly property string title: {
+        const id = app;
+        if (id === "org.quickshell") return "";     // the settings window says itself what it is
         if (!window || !window.workspace || window.workspace !== Hyprland.focusedWorkspace) return "";
-        const id = window.wayland?.appId ?? "";
         return Logic.windowTitle(DesktopEntries.heuristicLookup(id)?.name ?? id, window.title);
     }
     function monitor(screen: ShellScreen): HyprlandMonitor { return Hyprland.monitorFor(screen); }

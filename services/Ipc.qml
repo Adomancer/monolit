@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import "../logic/usage.mjs" as Logic
 
 // Everything the `monolit` command can ask for.
 Scope {
@@ -54,7 +55,7 @@ Scope {
     }
     IpcHandler {
         target: "settings"
-        function toggle(): void { Settings.active = !Settings.active; }
+        function toggle(): void { if (!Settings.active) Settings.group = 0; Settings.active = !Settings.active; }
     }
     IpcHandler {
         target: "capture"
@@ -76,6 +77,25 @@ Scope {
     IpcHandler {
         target: "osd"
         function caps(): void { Osd.readCapsLock(); }
+    }
+    // The lock tells when it begins and ends, so that time does not count.
+    IpcHandler {
+        target: "usage"
+        function locked(on: bool): void { Usage.setLocked(on); }
+        function save(): void { Usage.finish(); }
+        function hurry(away: int, gap: int): void { if (Geometry.on) { Usage.away = away; Usage.gap = gap; } }   // so the tests need not wait minutes
+        function total(): int { Usage.mark(); return Math.round(Logic.day(Usage.data, Usage.today()).total); }
+    }
+    IpcHandler {
+        target: "displays"
+        enabled: Geometry.on
+        function scale(name: string, scale: real): bool { return Displays.apply(name, Object.assign({}, Displays.find(name)?.now, { scale, place: "auto" })); }
+        function mode(name: string, w: int, h: int): bool { return Displays.apply(name, Object.assign({}, Displays.find(name)?.now, { w, h, place: "auto" })); }
+        function change(name: string, json: string): bool { return Displays.apply(name, Object.assign({}, Displays.find(name)?.now, { place: "auto" }, JSON.parse(json))); }
+        function keep(): bool { return Displays.keep(); }
+        function revert(): void { Displays.revert(); }
+        function forget(name: string): bool { return Displays.forget(name); }
+        function left(): int { return Displays.pending ? Displays.left : 0; }
     }
     IpcHandler {
         target: "geometry"

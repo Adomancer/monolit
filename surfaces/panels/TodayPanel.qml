@@ -4,13 +4,14 @@ import qs.components
 import qs.services
 import qs.theme
 import "../../logic/weather.mjs" as Sky
+import "../../logic/usage.mjs" as Usages
 
 Page {
     id: root
     property int shift: 0
     readonly property date first: new Date(clock.date.getFullYear(), clock.date.getMonth() + shift, 1)
     SystemClock { id: clock; precision: SystemClock.Hours; onDateChanged: Weather.refresh() }
-    Component.onCompleted: Weather.refresh()
+    Component.onCompleted: { Weather.refresh(); Usage.mark(); }
     Connections { target: Weather; function onPlaceChanged(): void { Weather.refresh(); } }
 
     DateHead { date: clock.date }
@@ -25,6 +26,16 @@ Page {
             Arrow { name: "next month"; icon: "caretRight"; onClicked: root.shift++ }
         }
         MonthGrid { width: calendar.inside; height: Metrics.module * 7; month: root.first; today: clock.date }
+    }
+    ListRow {
+        visible: Config.values["wellbeing.track"]
+        implicitWidth: Metrics.column
+        ground: Colors.block
+        radius: Math.min(Metrics.radius, height / 2)
+        icon: "hourglass"
+        name: I18n.t("settings.wellbeing")
+        detail: Usage.span(Usages.day(Usage.data, Usages.dayKey(clock.date)).total)
+        onClicked: Panels.open("wellbeing")
     }
     Group {
         Heading { text: Weather.shownPlace || I18n.t("weather.title"); action: Weather.place ? I18n.t("weather.change") : ""; onClicked: Config.set("weather.place", "") }

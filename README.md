@@ -41,6 +41,7 @@ It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one l
 |---|---|
 | `SUPER+D` / `C` / `W` | Launcher / clipboard / wallpaper |
 | `SUPER+B` / `N` / `V` / `S` / `M` | System / network / audio / today / music |
+| `SUPER+U` | Screen time |
 | `CTRL+ALT+P` / `SUPER+L` | Power / lock |
 | `Print` / `SHIFT+Print` / `SUPER+Print` | Screenshot / copy text / record |
 | `SUPER+SHIFT+E` / `SUPER+H` | Widget editor / settings |
@@ -53,8 +54,10 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 
 - Settings: `~/.config/monolit/config.json`. Widget layouts: `layout.json` next to it. A broken file is reported and never overwritten.
 - Window options in Settings are sent to Hyprland only once you change them; until then your own `hyprland.lua` decides.
+- Monitor settings you keep go to `monitors.json` in the same folder and are sent to Hyprland at start; without that file your own config decides.
 - Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
 - Lyrics send the title and artist to lrclib.net. You can turn this off in Settings.
+- Screen time keeps app names and durations in `~/.local/state/monolit/usage.json`, never window titles, and sends nothing. You can turn it off or clear it in Settings.
 - Set `apps.colors` to write colour files to `~/.config/monolit/colors/`. Use them with `include ~/.config/monolit/colors/kitty.conf` in kitty or an `@import` in `gtk.css`.
 
 ## Development

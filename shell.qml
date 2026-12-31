@@ -18,20 +18,21 @@ ShellRoot {
     Look {}
 
     // Services that must work before anything shows them.
-    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); Windows.start(); }
+    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); Windows.start(); Displays.start(); Usage.start(); }
 
     Ipc {}
     Variants { model: Quickshell.screens; Backdrop {} }
     Variants { model: Quickshell.screens; Bar {} }
     EdgePanel {
         edge: "right"
-        pages: ({ system: systemPage, network: networkPage, audio: audioPage, today: todayPage, music: musicPage, power: powerPage, tray: trayPage })
+        pages: ({ system: systemPage, network: networkPage, audio: audioPage, today: todayPage, music: musicPage, power: powerPage, wellbeing: wellbeingPage, tray: trayPage })
         Component { id: systemPage; SystemPanel {} }
         Component { id: networkPage; NetworkPanel {} }
         Component { id: audioPage; AudioPanel {} }
         Component { id: todayPage; TodayPanel {} }
         Component { id: musicPage; MusicPanel {} }
         Component { id: powerPage; PowerPanel {} }
+        Component { id: wellbeingPage; WellbeingPanel {} }
         Component { id: trayPage; TrayMenu {} }
     }
     EdgePanel {
@@ -49,6 +50,7 @@ ShellRoot {
     LazyLoader { active: Editor.active; EditorWindow {} }
     LazyLoader { active: Polkit.active; PolkitDialog {} }
     LazyLoader { active: Settings.active; SettingsWindow {} }
+    LazyLoader { active: !!Displays.pending; KeepDisplay {} }
     LazyLoader { active: Capture.active; CaptureWindow {} }
     Popups {}
     OsdWindow {}

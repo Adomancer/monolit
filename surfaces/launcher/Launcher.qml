@@ -17,7 +17,7 @@ Item {
     function action(id: string, name: string, icon: string, run: var): var { return { kind: "action", id: `action.${id}`, name: I18n.t(name), icon, run: () => { Panels.close(); run(); } }; }
     readonly property var actions: [
         panel("wallpaper", "action.wallpaper", "image"), panel("clipboard", "action.clipboard", "clipboard"), panel("system", "action.system", "speaker"),
-        panel("network", "network.wifi", "wifiHigh"), panel("network", "network.bluetooth", "bluetooth"), panel("today", "action.today", "calendar"), panel("music", "action.music", "music"), panel("power", "action.power", "power"),
+        panel("network", "network.wifi", "wifiHigh"), panel("network", "network.bluetooth", "bluetooth"), panel("today", "action.today", "calendar"), panel("music", "action.music", "music"), panel("power", "action.power", "power"), panel("wellbeing", "settings.wellbeing", "hourglass"),
         action("lock", "power.lock", "lock", () => Session.run("lock")), action("sleep", "power.sleep", "moon", () => Session.run("sleep")),
         action("random", "action.randomWallpaper", "shuffle", () => Wallpapers.random()), action("night", "system.night", "moon", () => NightLight.on = !NightLight.on),
         action("dnd", "system.dnd", "bellSlash", () => Config.set("notifications.dnd", !Notifs.silent)), action("awake", "system.awake", "coffee", () => Awake.on = !Awake.on),
