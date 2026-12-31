@@ -1,20 +1,116 @@
+<div align="center">
+
 # Monolit
 
-A desktop shell for Hyprland, built with Quickshell. Black slabs slide in from the screen edges, each with one giant piece of type. One accent colour comes from your wallpaper and marks only what is active.
+A desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
+Black stone, giant type, and one accent colour taken from your wallpaper.
 
-> **Not released yet.** It has been tested in a nested Hyprland session on one Fedora 44 laptop, not in daily use.
+[![Hyprland 0.55 or newer](https://img.shields.io/badge/Hyprland-0.55+-ffb27a?style=for-the-badge&labelColor=0b0b10&color=ffb27a)](https://hyprland.org)
+[![Quickshell 0.3 or newer](https://img.shields.io/badge/Quickshell-0.3+-ffb27a?style=for-the-badge&labelColor=0b0b10&color=ffb27a)](https://quickshell.org)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-ffb27a?style=for-the-badge&labelColor=0b0b10&color=ffb27a)](LICENSE)
 
-## What is in it
+[Styles](#three-styles) · [Lyrics](#lyrics-that-move) · [Panels](#panels) · [More](#more-of-it) · [Install](#install) · [Keys](#keys) · [Development](#development)
 
-- **Three styles,** switched live: carved (one mass, panels pour out of the bar), slabs (everything floats), stones (panels are loose blocks)
-- **Bar:** workspaces, current song or window title, tray, status, clock
-- **Left slab:** launcher with calculator and actions, clipboard history
-- **Right slabs:** volume, brightness and quick toggles, network, audio, calendar and weather, music, power
-- **Wallpaper picker** with live preview
-- **Lyrics** that follow the song, word by word when the timing exists, with Japanese, Korean and other scripts in Latin letters. Six looks: three quiet ones, and three that move with every word
-- **Desktop widgets and lock screen** from the same set, arranged in a built-in editor
-- **Screenshots, reading text from the screen, screen recording**
-- **Settings window** with search: colours, size, roundness, opacity, fonts, what the bar holds and where, window gaps, places for pop-ups. In English and Indonesian
+<img src=".github/showcase/tour.webp" alt="A tour: launcher, system, music, calendar and screen time panels, then three wallpapers that each change the accent colour">
+
+</div>
+
+> [!NOTE]
+> **Not released yet.** Tested on one Fedora 44 laptop. Arch and setups with several monitors have had little testing.
+
+## Three styles
+
+Switched live with `SUPER+SHIFT+S`, even while a panel is open.
+
+<div align="center">
+
+<img src=".github/showcase/styles.webp" alt="The same music panel in stones, carved, slabs and stones again">
+
+</div>
+
+| Style | What it does |
+|---|---|
+| **Stones** | Panels are loose blocks, each with its own job |
+| **Carved** | One mass: panels pour out of the bar |
+| **Slabs** | Everything floats, one slab per panel |
+
+## Lyrics that move
+
+Lyrics follow the song word by word when the timing exists, on springs that keep up when you pause or skip. Japanese, Korean and other scripts can be shown in Latin letters. There are three quiet looks (stack, strip, list) and three that move with every word:
+
+<div align="center">
+
+**Blocks**: the word being sung pushes its neighbours aside
+
+<img src=".github/showcase/lyrics-blocks.webp" alt="Blocks: each word is a block, and the one being sung widens and fills with colour">
+
+**Giant**: letters roll in and land on the beat
+
+<img src=".github/showcase/lyrics-giant.webp" alt="Giant: a few words fill the card while colour sweeps across it">
+
+**Pile**: every new line pushes the old ones up
+
+<img src=".github/showcase/lyrics-pile.webp" alt="Pile: the current line is large, older lines shrink above it">
+
+</div>
+
+## Panels
+
+One key each. They slide in from the edge and hold one thing.
+
+<table>
+  <tr>
+    <td width="25%"><img src=".github/showcase/music.webp" alt="Music panel with cover, controls and lyrics"></td>
+    <td width="25%"><img src=".github/showcase/today.webp" alt="Today panel with calendar and weather"></td>
+    <td width="25%"><img src=".github/showcase/wellbeing.webp" alt="Screen time by day, hour and app"></td>
+    <td width="25%"><img src=".github/showcase/system.webp" alt="System panel with volume, brightness and quick toggles"></td>
+  </tr>
+  <tr>
+    <td align="center">Music · <code>SUPER+M</code></td>
+    <td align="center">Today · <code>SUPER+S</code></td>
+    <td align="center">Screen time · <code>SUPER+U</code></td>
+    <td align="center">System · <code>SUPER+B</code></td>
+  </tr>
+</table>
+
+## More of it
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/showcase/launcher.webp" alt="Launcher with search results"></td>
+    <td width="50%"><img src=".github/showcase/lock.webp" alt="Lock screen with clock, password field and music"></td>
+  </tr>
+  <tr>
+    <td align="center">Launcher, with calculator and actions</td>
+    <td align="center">Lock screen</td>
+  </tr>
+  <tr>
+    <td><img src=".github/showcase/editor.webp" alt="Desktop editor with the widgets you can add"></td>
+    <td><img src=".github/showcase/wallpaper.webp" alt="Wallpaper picker along the bottom of the screen"></td>
+  </tr>
+  <tr>
+    <td align="center">Editor for desktop and lock screen widgets</td>
+    <td align="center">Wallpaper picker with live preview</td>
+  </tr>
+</table>
+
+<div align="center">
+
+<img src=".github/showcase/settings.webp" alt="Settings window on the Look page" width="75%">
+
+Settings with search: colours, size, roundness, fonts, bar, windows, displays and more
+
+</div>
+
+Also in it:
+
+- **Bar** with workspaces, current song or window title, tray, status and clock, arranged the way you want
+- **Clipboard history,** network, audio and power panels, notifications
+- **Screenshots,** reading text from the screen, screen recording
+- **Displays:** resolution, refresh rate and scale, which go back by themselves if you do not confirm
+- **English and Indonesian**
+
+<sub>Recorded from the running shell with made-up content: the song, its words, the screen time and the wallpapers were made for these pictures.</sub>
 
 ## Requirements
 
