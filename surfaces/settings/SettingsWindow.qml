@@ -50,6 +50,7 @@ FloatingWindow {
                 id: pages
                 width: root.side
                 height: Math.min(contentHeight, root.height - root.edge * 2 - y)
+                readonly property int spare: root.height - root.edge * 2 - y - contentHeight
                 contentHeight: names.height
                 clip: contentHeight > height
                 interactive: contentHeight > height
@@ -71,6 +72,7 @@ FloatingWindow {
                 }
             }
         }
+        Mark { visible: pages.spare >= height + Metrics.s; named: true; height: Fonts.icon; x: root.edge + Metrics.m; y: parent.height - root.edge - Metrics.s - height }
         Item {
             x: root.side + root.edge * 2
             width: root.wide

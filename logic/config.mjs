@@ -25,7 +25,7 @@ export const SCHEMA = {
     "bar.position": { value: "top", of: ["top", "bottom"] },
     "bar.autohide": { value: false },
     "bar.size": { value: 100, min: 80, max: 140 },
-    "bar.layout": { value: "workspaces | title | tray status clock", check: v => !!barLayout(v) },
+    "bar.layout": { value: "launcher workspaces | title | tray status clock", check: v => !!barLayout(v) },
     "bar.hideEmpty": { value: false },
     "bar.marks": { value: "numbers", of: ["numbers", "dots"] },
     "bar.date": { value: true },

@@ -1,6 +1,11 @@
 <div align="center">
 
-# Monolit
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/lockup-dark.svg">
+    <img src="assets/logo/lockup.svg" alt="Monolit" width="420">
+  </picture>
+</h1>
 
 A desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 Black stone, giant type, and one accent colour taken from your wallpaper.

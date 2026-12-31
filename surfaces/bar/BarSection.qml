@@ -22,7 +22,7 @@ BarGroup {
     readonly property var types: ({ launcher: launcher, workspaces: workspaces, title: title, tray: tray, volume: volume, status: status, clock: clock, power: power, recording: recording })
     component Plate: BarGroup { ground: Metrics.loose ? Colors.ground : "transparent" }
     component One: Plate { id: one; property string icon; property string opens; BarButton { id: button; name: one.opens; opens: one.opens; Icon { anchors.verticalCenter: parent.verticalCenter; name: one.icon; color: button.ink } } }
-    Component { id: launcher; One { icon: "search"; opens: "launcher" } }
+    Component { id: launcher; Plate { BarButton { id: start; name: "launcher"; opens: "launcher"; Mark { anchors.verticalCenter: parent.verticalCenter; height: Fonts.bar; color: start.ink; stone: start.on ? start.ink : Colors.accent } } } }
     Component { id: power; One { icon: "power"; opens: "power" } }
     Component { id: workspaces; Plate { WorkspaceRow { screen: root.screen } } }
     Component { id: title; Plate {

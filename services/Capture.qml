@@ -29,7 +29,7 @@ Singleton {
     }
     function cancel(): void { active = false; frozen = ""; Quickshell.execDetached(["rm", "-f", still]); }
     function say(title: string, body: string, picture: string): void {
-        Quickshell.execDetached(["notify-send", "-a", "Monolit", ...(picture ? ["-i", picture] : []), "--", title, body]);
+        Quickshell.execDetached(["notify-send", "-a", "Monolit", "-i", picture || Quickshell.shellPath("assets/logo/icon.svg"), "--", title, body]);
     }
     // Called once the chosen part has been written to `path`.
     function finish(path: string): void {

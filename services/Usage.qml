@@ -49,7 +49,7 @@ Singleton {
         const limit = Config.values["wellbeing.remind"] ? Logic.due(data, id, today()) : 0;
         if (!limit) return;
         data = Logic.markTold(data, id, today());
-        Quickshell.execDetached(["notify-send", "-a", I18n.t("settings.wellbeing"), "--", nameOf(id), I18n.t("usage.reached", span(limit * 60))]);
+        Quickshell.execDetached(["notify-send", "-a", I18n.t("settings.wellbeing"), "-i", Quickshell.shellPath("assets/logo/icon.svg"), "--", nameOf(id), I18n.t("usage.reached", span(limit * 60))]);
     }
     function setLimit(id: string, minutes: int): void { data = Logic.withLimit(data, id, minutes); dirty = true; }
     function clear(): void { data = Object.assign({}, data, { days: {}, imported: {}, told: {} }); dirty = true; imported = -1; save(); }

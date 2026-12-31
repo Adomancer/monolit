@@ -26,9 +26,9 @@ layout() { $m config get bar.layout; }
 bar() { grim -g "$corner 4x4" -t ppm - | python3 -c 'import sys; d=sys.stdin.buffer.read()[-48:]; print("shown" if sum(d)/len(d) < 40 else "hidden")'; }
 corner=$(hyprctl monitors -j | json '"%d,%d" % next((m["x"] + 40, m["y"] + 18) for m in d if m["name"]=="TEST")')
 $m settings toggle; sleep 1; python3 tests/pointer.py click 550 347; sleep .5
-python3 tests/pointer.py drag 1205 521 800 480; sleep .5; shot dragged; check "a part is dragged to the left" "$(layout)" '"workspaces clock | title | tray status"'
-key Right; sleep .3; check "an arrow key moves it on" "$(layout)" '"workspaces | title clock | tray status"'
-python3 tests/pointer.py click 1430 238; sleep .5; check "the page is reset" "$(layout)" '"workspaces | title | tray status clock"'
+python3 tests/pointer.py drag 1205 521 800 524; sleep .5; shot dragged; check "a part is dragged to the left" "$(layout)" '"launcher workspaces clock | title | tray status"'
+key Right; sleep .3; check "an arrow key moves it on" "$(layout)" '"launcher workspaces | title clock | tray status"'
+python3 tests/pointer.py click 1430 238; sleep .5; check "the page is reset" "$(layout)" '"launcher workspaces | title | tray status clock"'
 python3 tests/pointer.py drag 1281 863 1350 863; sleep .5; echo "     bar size $($m config get bar.size)"; check "a slider moves" "$([ "$($m config get bar.size)" -gt 100 ] && echo yes)" yes; set bar.size 100; sleep .4
 python3 tests/pointer.py click 1464 798; sleep .4; check "a switch turns on" "$($m config get bar.autohide)" true; shot switched
 $m settings toggle; python3 tests/pointer.py scroll 900 600 0; sleep 1.5; check "the bar hides" "$(bar)" hidden
