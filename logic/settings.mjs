@@ -46,7 +46,7 @@ export const GROUPS = [
     ] },
     { id: "sound", icon: "speakerHigh", sections: [
         section("volume", number("audio.step", 1, "percent"), number("audio.max", 10, "percent")),
-        section("lyrics", toggle("lyrics.online"), text("lyrics.folder")),
+        section("lyrics", toggle("lyrics.online"), toggle("lyrics.words"), toggle("lyrics.latin"), text("lyrics.folder")),
     ] },
     { id: "idle", icon: "lock", sections: [
         section("idle", number("idle.lock", 60, "seconds", hour), number("idle.screenOff", 60, "seconds", hour), number("idle.sleep", 300, "seconds", hour), toggle("idle.media")),

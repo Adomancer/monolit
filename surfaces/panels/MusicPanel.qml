@@ -8,10 +8,8 @@ import "../../logic/time.mjs" as Time
 
 Page {
     id: root
-    Component.onCompleted: Lyrics.users++
-    Component.onDestruction: Lyrics.users--
-    // One reading per second is enough for a clock, and nothing animates in between.
-    Timer { interval: 1000; repeat: true; running: Media.playing; triggeredOnStart: true; onTriggered: Media.refresh() }
+    Component.onCompleted: { Lyrics.users++; Media.users++; }
+    Component.onDestruction: { Lyrics.users--; Media.users--; }
 
     function skip(steps: int): void { Media.seekTo(Math.max(0, Math.min(1, Media.progress + steps * 5 / Media.length))); }
 
@@ -48,7 +46,7 @@ Page {
                 width: parent.width
                 height: time.implicitHeight
                 Label { anchors { left: parent.left; right: time.left; rightMargin: Metrics.m } text: Media.artist; textFormat: Text.PlainText; elide: Text.ElideRight; color: Colors.muted }
-                Label { id: time; anchors.right: parent.right; visible: seek.visible; strong: true; text: `${Time.clock(Media.player?.position ?? 0)} / ${Time.clock(Media.length)}` }
+                Label { id: time; anchors.right: parent.right; visible: seek.visible; strong: true; text: `${Time.clock(Media.position)} / ${Time.clock(Media.length)}` }
             }
         }
         Track {
@@ -68,7 +66,7 @@ Page {
     }
     LevelRow {
         visible: !Metrics.loose && Media.length > 0
-        name: Time.clock(Media.player?.position ?? 0)
+        name: Time.clock(Media.position)
         value: Time.clock(Media.length)
         nameWidth: Metrics.xxl
         fill: Media.progress
@@ -91,39 +89,39 @@ Page {
         Control { name: "play or pause"; icon: Media.playing ? "pause" : "play"; main: true; onClicked: Media.toggle() }
         Control { name: "next"; icon: "skipForward"; enabled: Media.player?.canGoNext ?? false; onClicked: Media.next() }
     }
-    Group { visible: !!Media.player && Lyrics.state !== "found"; Note { text: I18n.t(Lyrics.state === "offline" ? "lyrics.offline" : Lyrics.state === "none" ? "lyrics.none" : "lyrics.loading") } }
+    Group { visible: !!Media.player && !["found", "plain"].includes(Lyrics.state); Note { text: I18n.t(Lyrics.state === "offline" ? "lyrics.offline" : Lyrics.state === "none" ? "lyrics.none" : "lyrics.loading") } }
     Stone {
         id: lyrics
         visible: Lyrics.state === "found"
         clip: true
         color: Metrics.loose ? Colors.block : "transparent"
         height: Metrics.loose ? Math.max(Metrics.block, root.height - y - Metrics.gap) : Metrics.m + Metrics.tile + Metrics.module * 4
-        Repeater {
-            // The line being sung and the ones around it. Click one to jump there.
-            model: visible ? 5 : 0
-            Item {
-                id: row
-                required property int index
-                readonly property int at: Lyrics.index + index - 1
-                readonly property var line: Lyrics.lines[at] ?? null
-                readonly property bool current: index === 1
-                visible: y + height <= lyrics.height     // no half lines
-                width: Metrics.column
-                height: current ? Metrics.tile : Metrics.module
-                y: Metrics.m + (index === 0 ? 0 : Metrics.module + (current ? 0 : Metrics.tile + (index - 2) * Metrics.module))
-                LyricLine {
-                    anchors { fill: parent; leftMargin: Metrics.inset; rightMargin: Metrics.inset }
-                    words: row.line?.words ?? (row.line?.text ?? "").split(/\s+/).filter(w => w).map(text => ({ text, start: 0, end: 0 }))
-                    timed: row.current && !!row.line?.words
-                    now: Lyrics.now
-                    sung: row.current ? Colors.paper : Colors.muted
-                    waiting: Colors.muted
-                    active: Colors.accent
-                    alignY: .5
-                    largest: row.current ? Fonts.hero : Fonts.large
-                }
-                TapHandler { enabled: !!row.line; onTapped: Media.seekTo((row.line.time - Lyrics.shift) / Math.max(1, Media.length)) }
+        LyricRows { anchors { fill: parent; topMargin: Metrics.m } inset: Metrics.inset }
+        HoverHandler { id: over }
+        // Moves the lyrics when a video starts late. Shows only under the pointer.
+        Rectangle {
+            visible: over.hovered
+            anchors { right: parent.right; top: parent.top; margins: Metrics.gap }
+            width: shift.width + Metrics.xs * 2
+            height: Metrics.module
+            radius: Metrics.pill(height)
+            color: Metrics.loose ? Colors.inkRaised : Colors.lift(Colors.inkRaised)
+            Row {
+                id: shift
+                x: Metrics.xs
+                height: parent.height
+                component Nudge: Press { property string icon; anchors.verticalCenter: parent.verticalCenter; base: "transparent"; height: Metrics.module - Metrics.xs * 2; width: height; radius: Metrics.pill(height); Icon { anchors.centerIn: parent; name: parent.icon; font.pixelSize: Fonts.title } }
+                Nudge { name: I18n.t("lyrics.later"); icon: "caretLeft"; onClicked: Lyrics.nudge(-.2) }
+                Label { anchors.verticalCenter: parent.verticalCenter; leftPadding: Metrics.s; rightPadding: Metrics.s; font.pixelSize: Fonts.small; text: Media.estimated ? I18n.t("lyrics.click") : Lyrics.shift === 0 ? I18n.t("lyrics.timing") : `${Lyrics.shift > 0 ? "+" : "−"}${Math.abs(Lyrics.shift)} s` }
+                Nudge { name: I18n.t("lyrics.earlier"); icon: "caretRight"; onClicked: Lyrics.nudge(.2) }
             }
         }
+    }
+    // Lyrics without times.
+    Stone {
+        visible: Lyrics.state === "plain"
+        color: Metrics.loose ? Colors.block : "transparent"
+        height: text.height + Metrics.m * 2
+        Label { id: text; x: Metrics.inset; y: Metrics.m; width: parent.width - Metrics.inset * 2; text: Lyrics.plain.join("\n"); textFormat: Text.PlainText; wrapMode: Text.Wrap; color: Colors.muted; lineHeight: 1.3 }
     }
 }

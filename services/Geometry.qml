@@ -22,6 +22,8 @@ Singleton {
         const visit = (item, clip, shape, opacity, trail) => {
             const isText = item.contentWidth !== undefined && item.text !== undefined && item.font !== undefined;
             // A text without any width still draws all of its letters.
+            // The animated lyrics are always on the move, and their corners change shape.
+            if (item.objectName === "stage") return;
             if (!item.visible || opacity * item.opacity < .02 || (!isText || item.elide || item.clip) && (item.width <= 0 || item.height <= 0)) return;
             opacity *= item.opacity;
             const p = item.mapToItem(top, 0, 0), box = { x: p.x, y: p.y, w: item.width, h: item.height };

@@ -19,6 +19,9 @@ grim screenshots
 gpu-screen-recorder screen recording
 tesseract reading text from the screen
 cava visualiser
+curl lyrics from the internet
+mecab Japanese lyrics in Latin letters
+uconv other lyrics in Latin letters
 notify-send messages after a screenshot
 nmcli hidden Wi-Fi networks
 T

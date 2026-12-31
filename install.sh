@@ -18,14 +18,14 @@ main() {
 
     if [ "$packages" ]; then
         local id; id=$(. /etc/os-release; echo " $ID ${ID_LIKE:-} ")
-        local common=(quickshell hyprland hyprsunset brightnessctl cliphist wl-clipboard grim gpu-screen-recorder tesseract cava libnotify file git)
+        local common=(quickshell hyprland hyprsunset brightnessctl cliphist wl-clipboard grim gpu-screen-recorder tesseract cava icu curl libnotify file git)
         case $id in
             *" fedora "*)
                 # Fedora's own quickshell is older than 0.3 and lacks parts Monolit needs.
-                say "Fedora: adds the COPR repositories errornointernet/quickshell, sdegler/hyprland and arabianq/gpu-screen-recorder, then installs: ${common[*]} qt6-qtsvg"
-                ask "$yes" "$dry" && for a in errornointernet/quickshell sdegler/hyprland arabianq/gpu-screen-recorder; do run "$dry" sudo dnf -y copr enable "$a"; done && run "$dry" sudo dnf -y install "${common[@]}" qt6-qtsvg ;;
+                say "Fedora: adds the COPR repositories errornointernet/quickshell, sdegler/hyprland and arabianq/gpu-screen-recorder, then installs: ${common[*]} qt6-qtsvg mecab mecab-ipadic"
+                ask "$yes" "$dry" && for a in errornointernet/quickshell sdegler/hyprland arabianq/gpu-screen-recorder; do run "$dry" sudo dnf -y copr enable "$a"; done && run "$dry" sudo dnf -y install "${common[@]}" qt6-qtsvg mecab mecab-ipadic ;;
             *" arch "*)
-                say "Arch: installs ${common[*]} tesseract-data-eng qt6-svg"
+                say "Arch: installs ${common[*]} tesseract-data-eng qt6-svg. For Japanese lyrics in Latin letters, add mecab-git and mecab-ipadic from the AUR"
                 ask "$yes" "$dry" && run "$dry" sudo pacman -S --needed --noconfirm "${common[@]}" tesseract-data-eng qt6-svg ;;
             *) say "Unknown distribution. Install these yourself: ${common[*]}" ;;
         esac

@@ -11,7 +11,7 @@ A desktop shell for Hyprland, built with Quickshell. Black slabs slide in from t
 - **Left slab:** launcher with calculator and actions, clipboard history
 - **Right slabs:** volume, brightness and quick toggles, network, audio, calendar and weather, music, power
 - **Wallpaper picker** with live preview
-- **Lyrics** that follow the song, word by word when the timing exists
+- **Lyrics** that follow the song, word by word when the timing exists, with Japanese, Korean and other scripts in Latin letters. Six looks: three quiet ones, and three that move with every word
 - **Desktop widgets and lock screen** from the same set, arranged in a built-in editor
 - **Screenshots, reading text from the screen, screen recording**
 - **Settings window** with search: colours, size, roundness, opacity, fonts, what the bar holds and where, window gaps, places for pop-ups. In English and Indonesian
@@ -56,7 +56,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 - Window options in Settings are sent to Hyprland only once you change them; until then your own `hyprland.lua` decides.
 - Monitor settings you keep go to `monitors.json` in the same folder and are sent to Hyprland at start; without that file your own config decides.
 - Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
-- Lyrics send the title and artist to lrclib.net. You can turn this off in Settings.
+- Lyrics send the title and artist to lrclib.net, and to NetEase (music.163.com) for the time of each word. You can turn off either in Settings. Spelling them in Latin letters happens on your computer, with `mecab` and `uconv`.
 - Screen time keeps app names and durations in `~/.local/state/monolit/usage.json`, never window titles, and sends nothing. You can turn it off or clear it in Settings.
 - Set `apps.colors` to write colour files to `~/.config/monolit/colors/`. Use them with `include ~/.config/monolit/colors/kitty.conf` in kitty or an `@import` in `gtk.css`.
 

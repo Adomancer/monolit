@@ -51,6 +51,7 @@ Scope {
         target: "lyrics"
         function earlier(): void { Lyrics.nudge(0.2); }
         function later(): void { Lyrics.nudge(-0.2); }
+        function line(): string { return Lyrics.line?.text ?? ""; }
         function state(): string { return `${Lyrics.state} ${Lyrics.index} ${Lyrics.shift}`; }
     }
     IpcHandler {

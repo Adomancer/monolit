@@ -5,7 +5,7 @@ export const CELL = 40;
 export const TYPES = {
     clock: { styles: ["date", "time", "status"], min: [5, 3], size: [8, 4], max: [16, 8] },
     date: { styles: ["lines"], min: [5, 3], size: [8, 4], max: [14, 6] },
-    lyrics: { styles: ["stack", "strip"], min: [8, 2], size: [16, 5], max: [24, 8] },
+    lyrics: { styles: ["stack", "strip", "list", "blocks", "giant", "pile"], min: [8, 2], size: [16, 5], max: [24, 10] },
     music: { styles: ["strip", "cover"], min: [7, 2], size: [10, 2], max: [16, 12] },
     visualizer: { styles: ["bars", "steps"], min: [4, 2], size: [10, 3], max: [24, 6] },
     weather: { styles: ["block"], min: [5, 3], size: [6, 4], max: [10, 6] },

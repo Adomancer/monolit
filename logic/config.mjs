@@ -67,6 +67,8 @@ export const SCHEMA = {
     "wellbeing.track": { value: true },
     "wellbeing.remind": { value: true },
     "lyrics.online": { value: true },
+    "lyrics.words": { value: true },
+    "lyrics.latin": { value: true },
     "lyrics.folder": { value: "" },
     "audio.step": { value: 5, min: 1, max: 20 },
     "audio.max": { value: 100, min: 100, max: 150 },

@@ -59,7 +59,7 @@ Item {
             title: root.current ? I18n.t(`widget.${root.current.type}`) : ""
             Repeater {
                 model: root.current && Logic.TYPES[root.current.type].styles.length > 1 ? Logic.TYPES[root.current.type].styles : []
-                Choice { required property string modelData; width: Logic.TYPES[root.current?.type]?.styles.length === 3 ? root.third : root.half; name: I18n.t(`style.${modelData}`); on: root.current?.style === modelData; onClicked: { Editor.restyle(modelData); root.done(); } }
+                Choice { required property string modelData; width: Logic.TYPES[root.current?.type]?.styles.length >= 3 ? root.third : root.half; name: I18n.t(`style.${modelData}`); on: root.current?.style === modelData; onClicked: { Editor.restyle(modelData); root.done(); } }
             }
             Loader {
                 active: root.current?.type === "note" || root.current?.type === "picture"

@@ -11,7 +11,11 @@ test("the checker catches literals", () => {
 });
 test("logic uses only what Qt's JavaScript engine knows", () => {
     const dir = new URL("../logic/", import.meta.url);
-    for (const f of fs.readdirSync(dir))
-        assert.doesNotMatch(fs.readFileSync(new URL(f, dir), "utf8").replace(/\/\/.*/g, ""), /\.(flatMap|flat|matchAll|replaceAll|at|findLast|toSorted)\(|Object\.(fromEntries|hasOwn)|(\?\?|\|\||&&)=/, f);
+    for (const f of fs.readdirSync(dir)) {
+        const code = fs.readFileSync(new URL(f, dir), "utf8").replace(/\/\/.*/g, "");
+        assert.doesNotMatch(code, /\.(flatMap|flat|matchAll|replaceAll|at|findLast|toSorted)\(|Object\.(fromEntries|hasOwn)|(\?\?|\|\||&&)=/, f);
+        // In a module, QML forgets the assignment in `x => x.y = f()`; `x => { x.y = f(); }` works.
+        assert.doesNotMatch(code, /=> *[\w.]+(\[.*?\])? *[-+*\/]?= *[^=>]/, f);
+    }
 });
 test("no design literal outside theme/", () => assert.deepEqual(checkRepo(), []));

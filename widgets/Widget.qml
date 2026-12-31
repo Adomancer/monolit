@@ -8,6 +8,7 @@ Stone {
     property var info: ({ style: "", options: {}, anchor: "top-left" })
     property bool locked: false       // on the lock screen
     property bool sample: false       // in the editor: show something even without data
+    property bool bare: false         // drawn straight on the wallpaper, without the card
     property string title
     property string glyph             // an icon at the end of the title
     property int pad: Metrics.cardPad
@@ -18,7 +19,7 @@ Stone {
     readonly property real alignX: centred ? .5 : 0
     default property alias content: body.data
     readonly property alias body: body
-    color: Colors.ground
+    color: bare ? "transparent" : Colors.ground
     radius: Math.min(Metrics.radiusSlab, height / 2)
 
     readonly property int line: Math.round(Fonts.body * 1.25)     // of the title

@@ -17,7 +17,7 @@ XML = f"""<node>
 <method name="AboutToShow"><arg direction="in" type="i"/><arg direction="out" type="b"/></method><method name="Event"><arg direction="in" type="i"/><arg direction="in" type="s"/><arg direction="in" type="v"/><arg direction="in" type="u"/></method></interface>
 </node>"""
 node = Gio.DBusNodeInfo.new_for_xml(XML)
-meta = {"mpris:trackid": V("o", "/t/1"), "xesam:title": V("s", os.environ.get("TITLE", "Tinggal Kita Berdua")), "xesam:artist": V("as", [os.environ.get("ARTIST", "Contoh Artis")]), "mpris:length": V("x", 215000000), "mpris:artUrl": V("s", "file://" + sys.argv[1])}
+meta = {"mpris:trackid": V("o", "/t/1"), "xesam:title": V("s", os.environ.get("TITLE", "Tinggal Kita Berdua")), "xesam:artist": V("as", [os.environ.get("ARTIST", "Contoh Artis")]), "mpris:length": V("x", int(os.environ.get("LENGTH", "215")) * 1000000), "mpris:artUrl": V("s", "file://" + sys.argv[1])}
 PROPS = {
     "org.mpris.MediaPlayer2": lambda p: {"Identity": V("s", "Fake"), "DesktopEntry": V("s", "fake"), "SupportedUriSchemes": V("as", []), "SupportedMimeTypes": V("as", [])}.get(p, V("b", False)),
     "org.mpris.MediaPlayer2.Player": lambda p: {"PlaybackStatus": V("s", "Playing" if state["playing"] else "Paused"), "LoopStatus": V("s", "None"), "Shuffle": V("b", False), "Metadata": V("a{sv}", meta), "Position": V("x", int(position() * 1e6))}.get(p, V("b", True) if p.startswith("Can") else V("d", 1)),

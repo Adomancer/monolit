@@ -14,7 +14,7 @@ monolit notifications clear | count | silent
 monolit panel toggle NAME | close | active
 monolit wallpaper set PATH | random | get
 monolit editor open desktop | open lock | cancel
-monolit lyrics earlier | later | state
+monolit lyrics earlier | later | line | state
 monolit capture picture | text | record | stop
 monolit settings toggle
 monolit bar toggle
