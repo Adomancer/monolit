@@ -7,15 +7,20 @@ if [ -z "${MONOLIT_NESTED:-}" ]; then
     MONOLIT_NESTED=$out timeout -k 2 "${NESTED_TIMEOUT:-40}" dbus-run-session "$0" "$@" > /dev/null 2>&1 < /dev/null
     code=$?; cat "$out"; rm -f "$out"; exit $code
 fi
-root=$(cd "$(dirname "$0")/.." && pwd); rt=$XDG_RUNTIME_DIR
-sigs=$(ls "$rt/hypr"); socks=$(ls "$rt" | grep -E '^wayland-[0-9]+$')
+root=$(cd "$(dirname "$0")/.." && pwd)
+# A private runtime folder: sessions can run side by side and never see the live shell.
+# Its name is short because socket paths may not exceed 108 characters.
+live=$XDG_RUNTIME_DIR; rt=$(mktemp -d "$live/mt.XXX"); chmod 700 "$rt"
+for s in pipewire-0 pipewire-0-manager pulse; do [ -e "$live/$s" ] && ln -s "$live/$s" "$rt/$s"; done
+export XDG_RUNTIME_DIR=$rt WAYLAND_DISPLAY=$live/$WAYLAND_DISPLAY; unset HYPRLAND_INSTANCE_SIGNATURE
 Hyprland --config "$root/tools/nested.lua" & hypr=$!
 export MONOLIT_CONFIG_DIR; MONOLIT_CONFIG_DIR=$(mktemp -d)
-trap 'qs -p "$root" kill; kill $hypr; sleep .4; kill -9 $hypr; rm -rf "$MONOLIT_CONFIG_DIR"' EXIT
+export MONOLIT_STATE_DIR=$MONOLIT_CONFIG_DIR CLIPHIST_DB_PATH=$MONOLIT_CONFIG_DIR/clips.db
+trap 'qs -p "$root" kill; kill $hypr; sleep .4; kill -9 $hypr; rm -rf "$MONOLIT_CONFIG_DIR" "$rt"' EXIT
 for _ in $(seq 50); do
     sleep .1
-    sock=$(ls "$rt" | grep -E '^wayland-[0-9]+$' | grep -vxF "$socks" | head -1)
-    sig=$(ls "$rt/hypr" | grep -vxF "$sigs" | head -1)
+    sock=$(ls "$rt" | grep -E '^wayland-[0-9]+$' | head -1)
+    sig=$(ls "$rt/hypr" 2>/dev/null | head -1)
     [ -n "$sock" ] && [ -n "$sig" ] && break
 done
 [ -n "$sock" ] && [ -n "$sig" ] || { echo "nested Hyprland did not start" >> "$MONOLIT_NESTED"; exit 1; }

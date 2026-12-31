@@ -51,6 +51,8 @@ test("every icon named in QML exists", () => {
     for (const dir of ["surfaces", "components"])
         for (const f of fs.readdirSync(root + dir, { recursive: true })) if (f.endsWith(".qml"))
             for (const line of fs.readFileSync(`${root}${dir}/${f}`, "utf8").split("\n"))
-                for (const part of line.matchAll(/\bicon: ([^;}]*)/g))
+                for (const part of line.matchAll(/\bicon: (?!string)([^;}]*)/g))
                     for (const m of part[1].matchAll(/(?:^|[?:] )"(\w+)"/g)) assert.match(icons, new RegExp(`string ${m[1]}:`), `${f}: ${m[1]}`);
+    const launcher = fs.readFileSync(`${root}surfaces/launcher/Launcher.qml`, "utf8");
+    for (const m of launcher.matchAll(/(?:panel|action)\("\w+", "[\w.]+", "(\w+)"/g)) assert.match(icons, new RegExp(`string ${m[1]}:`), m[1]);
 });
