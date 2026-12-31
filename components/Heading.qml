@@ -25,7 +25,7 @@ Item {
             visible: root.action
             name: root.action
             base: Colors.inkRaised
-            radius: Metrics.loose ? height / 2 : Metrics.radiusInner
+            radius: Metrics.loose ? height / 2 : Metrics.radiusButton
             anchors { right: parent.right; rightMargin: Metrics.s; verticalCenter: parent.verticalCenter }
             width: caption.implicitWidth + Metrics.m * 2
             height: Metrics.module

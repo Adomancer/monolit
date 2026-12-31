@@ -17,6 +17,9 @@ Singleton {
 
     function px(v: real): int { return Math.round(v * scale); }
     function round(v: real): int { return Math.round(v * scale * roundness); }
+    // The one rule for nested corners: they share a centre, so what lies `gap` inside a corner is rounder by that much less.
+    function inside(outer: real, gap: real): real { return outer <= 0 ? 0 : Math.max(Math.min(xs, outer), outer - gap); }
+    function pill(height: real): real { return roundness > 0 ? height / 2 : 0; }   // round ends
     function inBar(v: real): int { return Math.round(v * scale * barScale); }
 
     readonly property int module: px(40)
@@ -24,6 +27,7 @@ Singleton {
     readonly property int margin: px(pick(0, 12, 12))       // from the screen edge to a shape
     readonly property int pad: px(pick(12, 10, 0))          // from a slab's edge to its blocks
     readonly property int gap: px(pick(6, 8, 12))           // between blocks
+    readonly property int desk: px(pick(16, 12, 12))        // from the screen edge or the bar to a widget
     readonly property int groupPad: loose ? s : 0       // from a group's edge to its rows
 
     // Widths inside a panel.
@@ -40,17 +44,23 @@ Singleton {
 
     readonly property int radiusSlab: round(pick(32, 28, 32))
     readonly property int radius: round(pick(20, 18, 32))      // a block
-    readonly property int radiusRow: Math.max(0, radius - groupPad)
-    readonly property int radiusInner: round(pick(12, 8, 24))  // anything inset in a block
-    readonly property int radiusSmall: round(pick(12, 8, 16))
+    readonly property int radiusRow: inside(radius, groupPad)
+    readonly property int radiusButton: inside(radius, groupPad + s)  // a small button in a block
+    readonly property int radiusWindow: 32              // the settings window; hypr/monolit.lua rounds it
 
-    readonly property int bar: inBar(pick(56, 48, 44))
+    // The settings window and the editor: rows lie `edge` inside the window, controls `s` inside a row.
+    readonly property int edge: px(12)
+    readonly property int radiusCard: inside(radiusWindow, edge)
+    readonly property int radiusControl: inside(radiusCard, s)
+    readonly property int radiusJoint: xs               // where two rows of one group meet
+
+    readonly property int bar: inBar(pick(48, 44, 44))
     readonly property int barZone: margin + bar         // what windows give up for it
-    readonly property int barPad: inBar(pick(8, 6, 4))
+    readonly property int barPad: inBar(4)
     readonly property int cell: bar - barPad * 2        // a button in the bar
-    readonly property int cellPad: inBar(pick(12, 10, 8))
+    readonly property int cellPad: inBar(10)
     readonly property int radiusBar: Math.round(round(pick(0, 18, 22)) * barScale)
-    readonly property int radiusCell: Math.round(round(pick(12, 12, 18)) * barScale)
+    readonly property int radiusCell: fused ? Math.round(round(12) * barScale) : inside(radiusBar, barPad)
 
     readonly property int block: px(pick(148, 160, 152))
     readonly property int stone: px(pick(148, 160, 232))    // the one that dominates a panel
@@ -58,7 +68,9 @@ Singleton {
     readonly property int launch: px(pick(148, 160, 208))   // best match of the launcher
     readonly property int search: px(pick(56, 56, 64))
     readonly property int strip: px(280)
+    readonly property int cardPad: px(pick(16, 16, 20))
     readonly property int row: px(56)
+    readonly property int rowTall: px(72)
     readonly property int heading: px(pick(72, 72, 56))
     readonly property int track: px(pick(40, 24, 40))       // a level
     readonly property int rowTrack: px(pick(40, 24, 24))    // a level in a row
@@ -67,6 +79,7 @@ Singleton {
     readonly property int ring: 3                       // keyboard focus
     readonly property int xs: px(4)
     readonly property int s: px(8)
+    readonly property int snug: px(12)
     readonly property int m: px(16)
     readonly property int l: px(24)
     readonly property int xl: px(32)

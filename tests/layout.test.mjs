@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as L from "../logic/layout.mjs";
-import * as G from "../logic/ground.mjs";
 
-const w = (o = {}) => Object.assign({ id: "a", type: "clock", style: "giant", anchor: "top-left", x: 1, y: 2, w: 10, h: 4, options: {} }, o);
+const w = (o = {}) => Object.assign({ id: "a", type: "clock", style: "date", anchor: "top-left", x: 1, y: 2, w: 10, h: 4, options: {} }, o);
 test("placing and reading back gives the same pixels", () => {
     for (const [W, H] of [[1920, 1080], [1366, 768], [2560, 1440]])
         for (const [x, y] of [[40, 80], [800, 400], [1200, 600]]) {
@@ -29,7 +28,7 @@ test("reading a layout file", () => {
     const p = L.parse(JSON.stringify({ desktop: [w(), w(), w({ type: "nope" }), w({ x: "1" }), w({ id: "b", style: "gone" })], lock: [] }));
     assert.equal(p.dropped, 2);
     assert.equal(new Set(p.layout.desktop.map(x => x.id)).size, 3);
-    assert.equal(p.layout.desktop[2].style, "giant");
+    assert.equal(p.layout.desktop[2].style, "date");
     assert.deepEqual(p.layout.lock.map(x => x.type), ["password"]);
     assert.deepEqual(L.parse(L.serialize(p.layout)).layout, p.layout);
 });
@@ -54,12 +53,27 @@ test("undo and redo", () => {
     h = L.redo(h); assert.equal(h.now, 2);
     h = L.commit(h, 9); assert.equal(L.redo(h).now, 9);
 });
-test("finding the wallpaper behind a widget", () => {
-    assert.deepEqual(G.pictureSize("JPEG image data, density 72x72, baseline, precision 8, 3648x2432, components 3"), { w: 3648, h: 2432 });
-    assert.deepEqual(G.pictureSize("PNG image data, 1920 x 1080, 8-bit/color RGB"), { w: 1920, h: 1080 });
-    assert.equal(G.pictureSize("ASCII text"), null);
-    assert.deepEqual(G.onPicture({ x: 0, y: 0, w: 1920, h: 1080 }, 1920, 1080, { w: 3840, h: 2160 }), { x: 0, y: 0, w: 3840, h: 2160 });
-    assert.deepEqual(G.onPicture({ x: 0, y: 0, w: 100, h: 100 }, 1000, 500, { w: 1000, h: 700 }), { x: 0, y: 100, w: 100, h: 100 });
-    assert.equal(G.isBright(.85, .9, .92), true);
-    assert.equal(G.isBright(.3, .3, .5), false);
+test("a layout nobody changed moves on, a changed one stays", () => {
+    const old = [w({ type: "lyrics", style: "giant", anchor: "middle-left", x: 1, y: 0, w: 32, h: 14 }), w({ type: "music", style: "strip", anchor: "bottom-left", x: 0, y: 0, w: 10, h: 2 })];
+    const read = desktop => L.parse(JSON.stringify({ version: 1, desktop })).layout.desktop;
+    const bare = l => l.map(x => Object.assign({}, x, { id: "" }));
+    assert.deepEqual(bare(read(old)), bare(L.preset("cards")));
+    assert.deepEqual(read([...old, w()]).map(x => x.type), ["lyrics", "music", "clock"]);
+});
+test("a widget never grows into the whole screen", () => {
+    const big = L.parse(JSON.stringify({ desktop: [w({ w: 40, h: 20 })] })).layout.desktop[0];
+    assert.deepEqual([big.w, big.h], L.TYPES.clock.max);
+    assert.equal(L.place(w(), 0, 0, 1900, 1000, 1920, 1080).w, L.TYPES.clock.max[0]);
+});
+test("cells follow the size of the shell", () => {
+    const at = cell => L.rect(w({ x: 1, y: 1, w: 8, h: 4 }), 1920, 1080, cell);
+    assert.deepEqual([at(40).w, at(60).w, at(60).x], [320, 480, 60]);
+});
+test("built-in layouts: no two widgets overlap", () => {
+    const d = L.defaults();
+    for (const [name, widgets] of [["lock", d.lock], ...L.PRESETS.map(p => [p, L.preset(p)])])
+        for (const [W, H] of [[1908, 1000], [1354, 690]]) {
+            const r = widgets.map(x => L.rect(x, W, H));
+            r.forEach((a, i) => r.slice(i + 1).forEach(b => assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${name} ${W} ${JSON.stringify([a, b])}`)));
+        }
 });

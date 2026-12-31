@@ -23,8 +23,8 @@ BarButton {
         id: content
         anchors.verticalCenter: parent.verticalCenter
         spacing: root.wide ? root.implicitWidth - root.inset * 2 - day.implicitWidth - clock.implicitWidth : Metrics.s
-        Display { id: day; visible: Config.values["bar.date"]; anchors.verticalCenter: parent.verticalCenter; color: root.ink; font.pixelSize: root.wide ? Fonts.large : Fonts.title; text: time.date.toLocaleDateString(I18n.locale, "ddd d") }
-        Display { id: clock; anchors.verticalCenter: parent.verticalCenter; color: root.ink; font.pixelSize: Fonts.clock; text: Qt.formatDateTime(time.date, root.format) }
+        Display { id: day; visible: Config.values["bar.date"]; anchors.verticalCenter: parent.verticalCenter; color: root.ink; font.pixelSize: Fonts.bar; text: time.date.toLocaleDateString(I18n.locale, "ddd d") }
+        Display { id: clock; anchors.verticalCenter: parent.verticalCenter; color: root.ink; font.pixelSize: Fonts.bar; text: Qt.formatDateTime(time.date, root.format) }
     }
     SystemClock { id: time; precision: root.format.includes("s") ? SystemClock.Seconds : SystemClock.Minutes }
 }

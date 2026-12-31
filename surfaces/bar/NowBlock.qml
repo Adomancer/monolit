@@ -27,15 +27,16 @@ BarButton {
         Icon { anchors.centerIn: parent; name: "music"; color: Colors.muted; visible: art.status !== Image.Ready }
         Image { id: art; anchors.fill: parent; source: root.song ? Media.cover : ""; sourceSize: Qt.size(width * 2, height * 2); fillMode: Image.PreserveAspectCrop; asynchronous: true }
     }
-    Display {
+    // Quieter than the clock and the numbers: it is read, not glanced at.
+    Label {
         anchors.verticalCenter: parent.verticalCenter
         leftPadding: root.song ? Metrics.xs : Metrics.m
         rightPadding: Metrics.m
         width: Math.max(0, Math.min(implicitWidth, root.room))
         text: root.title
-        color: root.on ? root.ink : Metrics.fused ? Colors.muted : Colors.paper
+        color: root.on ? root.ink : root.song ? Colors.paper : Colors.muted
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        font.pixelSize: Fonts.bar
+        font.pixelSize: Metrics.inBar(17)
     }
 }

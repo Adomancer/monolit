@@ -57,9 +57,10 @@ PanelWindow {
     WidgetCanvas {
         anchors.fill: parent
         widgets: Layouts.layout.desktop
-        // Loose stones have nothing behind them, so what would show between them goes away.
-        readonly property bool beneath: Metrics.loose && Panels.monitor === root.modelData?.name && (Panels.onRight || Panels.onLeft)
+        // Cards and panels are the same black, so a card under an open panel goes away instead of melting into it.
+        readonly property bool beneath: Panels.monitor === root.modelData?.name && (Panels.onRight || Panels.onLeft)
         readonly property int reach: Metrics.panel + Metrics.margin * 2
         covered: beneath ? Qt.rect(Panels.onRight ? width - reach : 0, 0, reach, height) : Qt.rect(0, 0, 0, 0)
     }
+    Watched { name: "desktop" }
 }

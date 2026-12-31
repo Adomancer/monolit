@@ -1,43 +1,45 @@
 // Widget layouts: types, grid geometry, validation, presets and undo. Pure JS, tested in tests/layout.test.mjs.
 // A widget is { id, type, style, anchor, x, y, w, h, options }. x and y count grid cells inwards from its anchor.
 export const CELL = 40;
+// Styles, and the smallest, usual and largest size in cells. The largest keeps a card a card: the picture behind stays visible.
 export const TYPES = {
-    clock: { styles: ["giant", "stack", "block"], min: [4, 2], size: [16, 6] },
-    date: { styles: ["lines", "block"], min: [5, 2], size: [10, 4] },
-    lyrics: { styles: ["giant", "stack", "strip"], min: [8, 1], size: [26, 9] },
-    music: { styles: ["strip", "cover"], min: [6, 2], size: [10, 2] },
-    visualizer: { styles: ["bars", "steps"], min: [4, 1], size: [12, 3] },
-    weather: { styles: ["giant", "block"], min: [4, 2], size: [8, 3] },
-    calendar: { styles: ["block", "open"], min: [7, 7], size: [8, 8] },
-    battery: { styles: ["block", "giant"], min: [4, 2], size: [8, 3] },
-    system: { styles: ["rows", "numbers"], min: [5, 2], size: [8, 3] },
-    note: { styles: ["block", "paper"], min: [4, 2], size: [8, 4] },
-    password: { styles: ["block"], min: [6, 2], size: [12, 2] },
-    picture: { styles: ["fill", "whole"], min: [2, 2], size: [8, 6] },
+    clock: { styles: ["date", "time", "status"], min: [5, 3], size: [8, 4], max: [16, 8] },
+    date: { styles: ["lines"], min: [5, 3], size: [8, 4], max: [14, 6] },
+    lyrics: { styles: ["stack", "strip"], min: [8, 2], size: [16, 5], max: [24, 8] },
+    music: { styles: ["strip", "cover"], min: [7, 2], size: [10, 2], max: [16, 12] },
+    visualizer: { styles: ["bars", "steps"], min: [4, 2], size: [10, 3], max: [24, 6] },
+    weather: { styles: ["block"], min: [5, 3], size: [6, 4], max: [10, 6] },
+    calendar: { styles: ["block"], min: [7, 7], size: [8, 8], max: [12, 11] },
+    battery: { styles: ["block"], min: [5, 3], size: [6, 3], max: [10, 5] },
+    system: { styles: ["rows"], min: [6, 4], size: [8, 4], max: [14, 6] },
+    note: { styles: ["block", "paper"], min: [4, 3], size: [8, 4], max: [16, 12] },
+    password: { styles: ["block"], min: [6, 2], size: [12, 2], max: [16, 2] },
+    picture: { styles: ["fill", "whole"], min: [2, 2], size: [8, 6], max: [20, 14] },
 };
 export const PLACES = ["desktop", "lock"];
-export const PRESETS = ["poster", "corner", "lyric", "empty"];
+export const PRESETS = ["cards", "column", "lyric", "empty"];
 const COLUMNS = ["left", "center", "right"], ROWS = ["top", "middle", "bottom"];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v));
 
-export function grid(width, height) { return { cols: Math.floor(width / CELL), rows: Math.floor(height / CELL) }; }
+// `cell` is the size of a cell in pixels, for a shell that is drawn larger or smaller.
+export function grid(width, height, cell = CELL) { return { cols: Math.floor(width / cell), rows: Math.floor(height / cell) }; }
 
-// Pixels on a screen of any size. Widgets shrink and move only when the screen is too small for them.
-export function rect(widget, width, height) {
-    const g = grid(width, height), [row, col] = widget.anchor.split("-");
-    const w = Math.min(widget.w, g.cols) * CELL, h = Math.min(widget.h, g.rows) * CELL;
-    const place = (kind, names, offset, size, total) => kind === names[0] ? offset * CELL : kind === names[2] ? total - size - offset * CELL : Math.round((total - size) / 2) + offset * CELL;
+// Pixels in an area of any size. Widgets shrink and move only when the screen is too small for them.
+export function rect(widget, width, height, cell = CELL) {
+    const g = grid(width, height, cell), [row, col] = widget.anchor.split("-");
+    const w = Math.min(widget.w, g.cols) * cell, h = Math.min(widget.h, g.rows) * cell;
+    const place = (kind, names, offset, size, total) => kind === names[0] ? offset * cell : kind === names[2] ? total - size - offset * cell : Math.round((total - size) / 2) + offset * cell;
     return { x: clamp(place(col, COLUMNS, widget.x, w, width), 0, width - w), y: clamp(place(row, ROWS, widget.y, h, height), 0, height - h), w, h };
 }
 // Places a widget at a pixel position, snapped, and anchors it to the nearest third of the screen.
-export function place(widget, x, y, w, h, width, height) {
-    const g = grid(width, height), [mw, mh] = TYPES[widget.type].min;
-    const cw = clamp(Math.round(w / CELL), mw, g.cols), ch = clamp(Math.round(h / CELL), mh, g.rows);
-    const pw = cw * CELL, ph = ch * CELL;
+export function place(widget, x, y, w, h, width, height, cell = CELL) {
+    const g = grid(width, height, cell), { min, max } = TYPES[widget.type];
+    const cw = clamp(Math.round(w / cell), min[0], Math.min(max[0], g.cols)), ch = clamp(Math.round(h / cell), min[1], Math.min(max[1], g.rows));
+    const pw = cw * cell, ph = ch * cell;
     const px = clamp(x, 0, width - pw), py = clamp(y, 0, height - ph);
     const third = (p, size, total) => { const c = (p + size / 2) / total; return c < 1 / 3 ? 0 : c > 2 / 3 ? 2 : 1; };
     const ci = third(px, pw, width), ri = third(py, ph, height);
-    const offset = (i, p, size, total) => i === 0 ? Math.round(p / CELL) : i === 2 ? Math.round((total - size - p) / CELL) : Math.round((p - (total - size) / 2) / CELL);
+    const offset = (i, p, size, total) => i === 0 ? Math.round(p / cell) : i === 2 ? Math.round((total - size - p) / cell) : Math.round((p - (total - size) / 2) / cell);
     return Object.assign({}, widget, { anchor: `${ROWS[ri]}-${COLUMNS[ci]}`, x: offset(ci, px, pw, width), y: offset(ri, py, ph, height), w: cw, h: ch });
 }
 // Lines where the widget meets another widget's edge or centre, or the middle of the screen.
@@ -51,11 +53,19 @@ export function guides(r, others, width, height) {
 
 const make = (type, style, anchor, x, y, w, h, options = {}) => ({ type, style, anchor, x, y, w, h, options });
 const BUILT_IN = {
-    poster: [make("clock", "giant", "bottom-left", 1, 1, 30, 11), make("date", "lines", "top-left", 1, 2, 12, 4), make("music", "strip", "bottom-right", 0, 0, 10, 2)],
-    corner: [make("clock", "block", "bottom-right", 0, 4, 8, 4), make("date", "block", "bottom-right", 0, 0, 8, 4), make("weather", "block", "bottom-right", 8, 0, 8, 4)],
-    lyric: [make("lyrics", "giant", "middle-left", 1, 0, 32, 14), make("music", "strip", "bottom-left", 0, 0, 10, 2)],
+    cards: [make("clock", "date", "bottom-left", 0, 0, 8, 4), make("weather", "block", "bottom-left", 8, 0, 6, 4), make("music", "strip", "bottom-left", 0, 4, 14, 2)],
+    column: [make("clock", "date", "bottom-right", 0, 0, 8, 4), make("weather", "block", "bottom-right", 0, 4, 8, 3), make("calendar", "block", "bottom-right", 0, 7, 8, 8), make("music", "strip", "bottom-right", 0, 15, 8, 2)],
+    lyric: [make("lyrics", "stack", "bottom-left", 0, 2, 16, 5), make("music", "strip", "bottom-left", 0, 0, 16, 2)],
     empty: [],
 };
+// The lock screen is one column in the middle: the time, the password, the song.
+const LOCK = [make("clock", "status", "middle-center", 0, -2, 12, 6), make("password", "block", "middle-center", 0, 2, 12, 2), make("music", "strip", "middle-center", 0, 4, 12, 2)];
+// What version 1 started with. A place that was never changed from it gets today's layout.
+const V1 = {
+    desktop: [["lyrics", "giant", "middle-left", 1, 0, 32, 14], ["music", "strip", "bottom-left", 0, 0, 10, 2]],
+    lock: [["clock", "giant", "bottom-left", 1, 1, 30, 11], ["date", "lines", "top-left", 1, 2, 12, 4], ["music", "strip", "bottom-right", 0, 0, 10, 2], ["password", "block", "top-right", 0, 1, 12, 2]],
+};
+const untouched = (place, widgets) => JSON.stringify(widgets.map(w => [w?.type, w?.style, w?.anchor, w?.x, w?.y, w?.w, w?.h])) === JSON.stringify(V1[place]);
 let serial = 0;
 export function newId(taken) {
     let id;
@@ -72,9 +82,9 @@ export function settle(place, widgets) {
     const isPassword = w => w.type === "password", own = widgets.find(isPassword);
     const kept = widgets.filter(w => !isPassword(w) || (place === "lock" && w === own));
     if (place !== "lock" || own) return kept;
-    return [...kept, Object.assign(make("password", "block", "top-right", 0, 1, 12, 2), { id: newId(kept.map(w => w.id)) })];
+    return [...kept, Object.assign(make("password", "block", "middle-center", 0, 2, 12, 2), { id: newId(kept.map(w => w.id)) })];
 }
-export function defaults() { return { desktop: preset("lyric"), lock: settle("lock", preset("poster")) }; }
+export function defaults() { return { desktop: preset("cards"), lock: withIds(LOCK) }; }
 
 export function clean(widget) {
     const t = TYPES[widget?.type];
@@ -85,18 +95,18 @@ export function clean(widget) {
     for (const key of ["text", "path"]) if (typeof widget.options?.[key] === "string") options[key] = widget.options[key].slice(0, 2000);
     return {
         id: typeof widget.id === "string" ? widget.id : "", type: widget.type, style: t.styles.includes(widget.style) ? widget.style : t.styles[0],
-        anchor: widget.anchor, x: clamp(widget.x, -200, 200), y: clamp(widget.y, -200, 200), w: clamp(widget.w, t.min[0], 200), h: clamp(widget.h, t.min[1], 200), options,
+        anchor: widget.anchor, x: clamp(widget.x, -200, 200), y: clamp(widget.y, -200, 200), w: clamp(widget.w, t.min[0], t.max[0]), h: clamp(widget.h, t.min[1], t.max[1]), options,
     };
 }
 // Returns { ok, layout, dropped }. A place that is missing or unusable gets its built-in layout.
 export function parse(text) {
     let raw;
     try { raw = text.trim() ? JSON.parse(text) : {}; } catch (e) { return { ok: false, layout: defaults(), dropped: 0 }; }
-    if (raw === null || typeof raw !== "object" || (raw.version ?? 1) !== 1) return { ok: false, layout: defaults(), dropped: 0 };
+    if (raw === null || typeof raw !== "object" || ![1, 2].includes(raw.version ?? 1)) return { ok: false, layout: defaults(), dropped: 0 };
     const layout = defaults();
     let dropped = 0;
     for (const p of PLACES) {
-        if (!Array.isArray(raw[p])) continue;
+        if (!Array.isArray(raw[p]) || ((raw.version ?? 1) === 1 && untouched(p, raw[p]))) continue;
         const good = raw[p].slice(0, 40).map(clean).filter(Boolean), seen = [];
         dropped += raw[p].length - good.length;
         for (const w of good) { if (!w.id || seen.includes(w.id)) w.id = newId([...seen, ...good.map(g => g.id)]); seen.push(w.id); }
@@ -104,7 +114,7 @@ export function parse(text) {
     }
     return { ok: true, layout, dropped };
 }
-export const serialize = layout => JSON.stringify(Object.assign({ version: 1 }, layout), null, 2) + "\n";
+export const serialize = layout => JSON.stringify(Object.assign({ version: 2 }, layout), null, 2) + "\n";
 
 // History as plain values: { past, now, next }.
 export const begin = now => ({ past: [], now, next: [] });

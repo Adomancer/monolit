@@ -14,30 +14,25 @@ Widget {
     readonly property bool present: !!line?.text && (demo || Media.playing || locked || sample)
     function split(l: var): var { return l?.words ?? (l?.text ?? "").split(/\s+/).filter(w => w).map(text => ({ text, start: 0, end: 0 })); }
 
+    visible: present
+    title: style === "strip" ? "" : demo ? I18n.t("widget.lyrics") : Media.title
+    glyph: style === "strip" ? "" : "microphone"
     onIndexChanged: if (style !== "strip") enter.restart()
-    Loader { id: view; width: root.width; height: root.height; active: root.present; sourceComponent: root.style === "stack" ? stack : root.style === "strip" ? strip : giant }
     // The new line rises into place; it does not fade.
-    Move { id: enter; target: view; property: "y"; from: Metrics.l; to: 0; duration: Motion.line }
+    Item { anchors.fill: parent; clip: true; Loader { id: view; width: parent.width; height: parent.height; active: root.present; sourceComponent: root.style === "strip" ? strip : stack } }
+    Move { id: enter; target: view; property: "y"; from: Metrics.m; to: 0; duration: Motion.line }
 
-    Component {
-        id: giant
-        LyricLine { words: root.split(root.line); timed: !!root.line?.words; now: Lyrics.now; sung: root.text; waiting: root.soft; active: root.mark; alignX: root.alignX; alignY: root.alignY }
-    }
+    component Now: LyricLine { words: root.split(root.line); timed: !!root.line?.words; now: Lyrics.now; sung: Colors.paper; waiting: Colors.muted; active: Colors.accent; alignX: root.alignX; alignY: .5 }
     Component {
         id: stack
         Column {
             id: rows
-            readonly property real unit: root.height / 6
-            LyricLine { width: root.width; height: rows.unit; words: root.split(root.lines[root.index - 1]); sung: root.soft; waiting: root.soft; active: root.soft; alignX: root.alignX; alignY: 1; largest: Fonts.heading }
-            LyricLine { width: root.width; height: rows.unit * 4; words: root.split(root.line); timed: !!root.line?.words; now: Lyrics.now; sung: root.text; waiting: root.soft; active: root.mark; alignX: root.alignX; alignY: .5 }
-            LyricLine { width: root.width; height: rows.unit; words: root.split(root.lines[root.index + 1]); sung: root.soft; waiting: root.soft; active: root.soft; alignX: root.alignX; largest: Fonts.heading }
+            readonly property int side: Metrics.l
+            spacing: Metrics.s
+            component Beside: Label { property var line; width: parent.width; height: rows.side; text: line?.text ?? ""; textFormat: Text.PlainText; elide: Text.ElideRight; color: Colors.muted; horizontalAlignment: root.centred ? Text.AlignHCenter : Text.AlignLeft }
+            Now { width: parent.width; height: parent.height - (next.visible ? rows.side + Metrics.s : 0); largest: Fonts.heading }
+            Beside { id: next; visible: rows.height >= Metrics.xxl * 2; line: root.lines[root.index + 1] }
         }
     }
-    Component {
-        id: strip
-        Stone {
-            color: Colors.ink
-            LyricLine { anchors { fill: parent; leftMargin: Metrics.l; rightMargin: Metrics.l } words: root.split(root.line); timed: !!root.line?.words; now: Lyrics.now; sung: Colors.paper; waiting: Colors.muted; active: Colors.accent; alignX: root.alignX; alignY: .5; largest: Fonts.heading }
-        }
-    }
+    Component { id: strip; Now { largest: Fonts.large } }
 }

@@ -62,6 +62,7 @@ Stone {
                 id: track
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Metrics.loose ? Metrics.gap : Metrics.pad }
                 color: root.big ? Colors.paperSunk : Qt.colorEqual(root.color, Colors.sunk) ? Colors.inkRaised : Colors.sunk
+                around: root.radius
                 fill: root.shown
                 fillColor: root.fillColor
             }

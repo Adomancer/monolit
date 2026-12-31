@@ -19,6 +19,7 @@ Stone {
     implicitHeight: Metrics.row
     radius: Math.min(inside ? Metrics.radiusRow : Metrics.radius, height / 2)
     color: Colors.paper
+    readonly property color ink: color.hslLightness > .4 ? Colors.ink : Colors.paper
 
     TextInput {
         id: input
@@ -26,20 +27,20 @@ Stone {
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         activeFocusOnTab: true
-        color: Colors.ink
+        color: root.ink
         selectionColor: Colors.accent
         selectedTextColor: Colors.onAccent
         renderType: TextInput.NativeRendering
         echoMode: root.secret ? TextInput.Password : TextInput.Normal
         passwordCharacter: "■"
         font { family: Fonts.text; variableAxes: Fonts.medium; weight: Fonts.textWeight(false); pixelSize: Fonts.body }
-        cursorDelegate: Rectangle { width: Metrics.hair; color: Colors.ink; visible: input.activeFocus }
+        cursorDelegate: Rectangle { width: Metrics.hair; color: root.ink; visible: input.activeFocus }
         Accessible.name: root.placeholder
         Accessible.passwordEdit: root.secret
         onAccepted: root.accepted(text)
         onActiveFocusChanged: if (!activeFocus) root.blurred()
         Keys.onPressed: event => { if (event.key === Qt.Key_Escape) { event.accepted = true; root.cancelled(); } else root.keyPressed(event); }
     }
-    Icon { id: glyph; visible: root.icon; name: root.icon; color: Colors.ink; anchors { left: parent.left; leftMargin: root.pad; verticalCenter: parent.verticalCenter } }
+    Icon { id: glyph; visible: root.icon; name: root.icon; color: root.ink; anchors { left: parent.left; leftMargin: root.pad; verticalCenter: parent.verticalCenter } }
     Label { anchors { left: input.left; leftMargin: Metrics.xs; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
 }

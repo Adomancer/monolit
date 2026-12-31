@@ -11,7 +11,7 @@ Rectangle {
     readonly property real least: 0
     readonly property int reach: fill > 0 ? Math.max(radius * 2, Math.round(width * Math.min(1, fill))) : 0
     color: Colors.sunk
-    radius: Metrics.radiusInner
+    radius: Metrics.inside(Metrics.radius, Metrics.s)
 
     component Number: GiantText { x: Metrics.m; y: Metrics.m; width: root.width - Metrics.m * 2; height: root.height - Metrics.m * 2; text: root.text; alignY: .5 }
     Number {}

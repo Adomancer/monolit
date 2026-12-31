@@ -17,7 +17,7 @@ Item {
     readonly property int pitch: Metrics.module + Metrics.xs
     readonly property int most: Math.max(4, ...Layout.SECTIONS.map(s => layout[s].length)) + (carried ? 1 : 0)
     readonly property int head: Metrics.module
-    implicitHeight: head + most * pitch + Metrics.s
+    implicitHeight: head + most * pitch
 
     Repeater {
         model: Layout.SECTIONS
@@ -27,8 +27,8 @@ Item {
             x: index * (root.column + Metrics.s)
             width: root.column
             height: root.height
-            radius: Metrics.radiusInner
-            color: root.overColumn === index ? Colors.lift(Colors.sunk) : Metrics.loose ? Colors.ink : Colors.sunk
+            radius: Metrics.radiusControl
+            color: root.overColumn === index ? Colors.lift(Colors.ink) : Colors.ink
             Label { x: Metrics.m; height: root.head; verticalAlignment: Text.AlignVCenter; text: I18n.t(`section.${parent.modelData}`); color: Colors.muted; strong: true }
         }
     }
@@ -56,9 +56,9 @@ Item {
             y: root.head + row * root.pitch + pull.y
             width: root.column - Metrics.xs * 2
             height: Metrics.module
-            radius: Math.min(Metrics.radiusInner, height / 2)
+            radius: Metrics.inside(Metrics.radiusControl, Metrics.xs)
             name: I18n.t(`part.${modelData}`)
-            base: hand.pressed ? Colors.accent : Metrics.fused ? Colors.inkRaised : Colors.lift(Colors.inkRaised)
+            base: hand.pressed ? Colors.accent : Colors.lift(Colors.inkRaised)
             Behavior on x { enabled: !hand.pressed; Move {} }
             Behavior on y { enabled: !hand.pressed; Move {} }
             Label { anchors { left: parent.left; right: parent.right; leftMargin: Metrics.m; rightMargin: Metrics.s; verticalCenter: parent.verticalCenter } text: chip.name; elide: Text.ElideRight; strong: !chip.off; color: hand.pressed ? Colors.onAccent : chip.off ? Colors.muted : Colors.paper }

@@ -1,16 +1,39 @@
 import QtQuick
+import qs.components
 import qs.theme
 
-// What every widget gets. Bare styles draw on the wallpaper and pick their colours from it.
-Item {
+// The card every widget is drawn on: one corner, one padding, and the same small title.
+Stone {
+    id: root
     property var info: ({ style: "", options: {}, anchor: "top-left" })
-    property bool bright: false       // the wallpaper behind is bright
     property bool locked: false       // on the lock screen
     property bool sample: false       // in the editor: show something even without data
+    property string title
+    property string glyph             // an icon at the end of the title
+    property int pad: Metrics.cardPad
+    property color tone: Colors.paper
+    property color quiet: Colors.muted
     readonly property string style: info.style
-    readonly property color text: bright ? Colors.ink : Colors.paper
-    readonly property color soft: Qt.alpha(text, bright ? .5 : .4)
-    readonly property color mark: bright ? Qt.darker(Colors.accent, 2.2) : Colors.accent
-    readonly property real alignX: info.anchor.endsWith("right") ? 1 : info.anchor.endsWith("center") ? .5 : 0
-    readonly property real alignY: info.anchor.startsWith("bottom") ? 1 : info.anchor.startsWith("middle") ? .5 : 0
+    readonly property bool centred: info.anchor.endsWith("center")
+    readonly property real alignX: centred ? .5 : 0
+    default property alias content: body.data
+    readonly property alias body: body
+    color: Colors.ground
+    radius: Math.min(Metrics.radiusSlab, height / 2)
+
+    readonly property int line: Math.round(Fonts.body * 1.25)     // of the title
+    Label {
+        id: head
+        height: root.line
+        visible: root.title
+        anchors { left: parent.left; right: mark.visible ? mark.left : parent.right; top: parent.top; margins: root.pad }
+        text: root.title
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        horizontalAlignment: root.centred && !root.glyph ? Text.AlignHCenter : Text.AlignLeft
+        color: root.quiet
+        strong: true
+    }
+    Icon { id: mark; visible: root.glyph; name: root.glyph; color: root.quiet; anchors { right: parent.right; rightMargin: root.pad; verticalCenter: head.verticalCenter } }
+    Item { id: body; anchors { fill: parent; margins: root.pad; topMargin: root.title ? root.pad + root.line + Metrics.s : root.pad } }
 }

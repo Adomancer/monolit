@@ -14,7 +14,7 @@ FloatingWindow {
     readonly property string query: search.text.trim()
     readonly property int side: Metrics.module * 7
     readonly property int wide: width - side - edge * 3
-    readonly property int edge: Math.max(Metrics.pad, Metrics.gap)
+    readonly property int edge: Metrics.edge
     // What the page lists: the sections of a group, or everything that fits the search.
     readonly property var sections: query
         ? Logic.find(query, I18n.t).map(g => ({ title: I18n.t(`settings.${g.id}`), items: g.items }))
@@ -31,53 +31,67 @@ FloatingWindow {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: Settings.active = false
-        Keys.onPressed: event => { if (event.key === Qt.Key_F && event.modifiers & Qt.ControlModifier) { search.focusInput(); event.accepted = true; } }
+        // Ctrl with Page Up or Down goes through the pages.
+        function turn(by: int): void { search.text = ""; root.group = (root.group + by + Logic.GROUPS.length) % Logic.GROUPS.length; }
+        Keys.onPressed: event => { if (event.modifiers & Qt.ControlModifier && [Qt.Key_PageUp, Qt.Key_PageDown].includes(event.key)) { turn(event.key === Qt.Key_PageDown ? 1 : -1); event.accepted = true; } else if (event.key === Qt.Key_F && event.modifiers & Qt.ControlModifier) { search.focusInput(); event.accepted = true; } }
         Column {
             x: root.edge
             y: root.edge
             width: root.side
             spacing: Metrics.xs
-            Field { id: search; implicitWidth: root.side; icon: "search"; placeholder: I18n.t("launcher.search"); onCancelled: if (text) text = ""; else Settings.active = false }
+            Field { id: search; implicitWidth: root.side; radius: Metrics.radiusCard; inside: true; icon: "search"; placeholder: I18n.t("launcher.search"); onCancelled: if (text) text = ""; else Settings.active = false }
             Item { width: root.side; height: Metrics.s }
             Repeater {
                 model: Logic.GROUPS
-                ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && root.group === index; onClicked: { search.text = ""; root.group = index; } }
+                ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; radius: Metrics.radiusCard; ground: "transparent"; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && root.group === index; onClicked: { search.text = ""; root.group = index; } }
             }
         }
         Item {
             x: root.side + root.edge * 2
             width: root.wide
             y: root.edge
-            height: parent.height - y
+            height: parent.height - root.edge * 2
             Page {
                 id: page
+                edge: 0
                 Connections { target: root; function onGroupChanged(): void { page.contentY = 0; } function onQueryChanged(): void { page.contentY = 0; } }
-                Heading {
+                Item {
                     width: root.wide
-                    text: root.query || I18n.t(`settings.${root.chosen.id}`)
-                    action: root.touched.length ? I18n.t("settings.resetPage") : ""
-                    onClicked: Config.reset(root.touched)
+                    height: Metrics.row
+                    Display { anchors { left: parent.left; leftMargin: Metrics.m; right: again.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: root.query || I18n.t(`settings.${root.chosen.id}`); textFormat: Text.PlainText; font.pixelSize: Fonts.large; elide: Text.ElideRight }
+                    Press {
+                        id: again
+                        visible: root.touched.length > 0
+                        name: I18n.t("settings.resetPage")
+                        base: Colors.inkRaised
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        width: visible ? caption.implicitWidth + Metrics.m * 2 : 0
+                        height: Metrics.module
+                        radius: height / 2
+                        onClicked: Config.reset(root.touched)
+                        Label { id: caption; anchors.centerIn: parent; text: again.name; strong: true }
+                    }
                 }
-                Note { width: root.wide; visible: Config.problem; text: Config.problem; color: Colors.danger }
-                Note { width: root.wide; visible: root.sections.length === 0; text: I18n.t("launcher.none") }
+                Label { width: root.wide; leftPadding: Metrics.m; visible: Config.problem; text: Config.problem; wrapMode: Text.Wrap; color: Colors.danger }
+                Label { width: root.wide; leftPadding: Metrics.m; visible: root.sections.length === 0; text: I18n.t("launcher.none"); color: Colors.muted }
                 Repeater {
                     model: root.sections
                     Column {
                         id: section
                         required property var modelData
                         width: root.wide
-                        spacing: Metrics.xs
-                        Label { leftPadding: Metrics.inset; topPadding: Metrics.s; bottomPadding: Metrics.xs; text: section.modelData.title; strong: true; color: Colors.muted }
+                        spacing: Metrics.hair
+                        Label { leftPadding: Metrics.m; topPadding: Metrics.xs; bottomPadding: Metrics.s; text: section.modelData.title; strong: true; color: Colors.muted }
                         Repeater {
                             model: section.modelData.items
-                            SettingRow { required property var modelData; width: root.wide; item: modelData }
+                            SettingRow { required property var modelData; required property int index; width: root.wide; item: modelData; first: index === 0; last: index === section.modelData.items.length - 1 }
                         }
                     }
                 }
                 Row {
                     visible: !root.query && root.chosen.id === "desktop"
-                    spacing: Metrics.gap
-                    component Go: ListRow { ground: Colors.inkRaised; implicitWidth: (root.wide - Metrics.gap * 2) / 3 }
+                    spacing: Metrics.s
+                    component Go: ListRow { ground: Colors.inkRaised; radius: Metrics.radiusCard; implicitWidth: (root.wide - Metrics.s * 2) / 3 }
                     Go { icon: "image"; name: I18n.t("settings.wallpaper"); onClicked: Panels.open("wallpaper") }
                     Go { icon: "layout"; name: I18n.t("editor.desktop"); onClicked: Editor.open("desktop") }
                     Go { icon: "lock"; name: I18n.t("editor.lock"); onClicked: Editor.open("lock") }
@@ -85,4 +99,7 @@ FloatingWindow {
             }
         }
     }
+    // A line around it, so it stands off the black shapes behind it.
+    Rectangle { objectName: "ring"; anchors.fill: parent; radius: Metrics.radiusWindow; color: "transparent"; border { width: 1; color: Colors.lift(Colors.inkRaised) } }
+    Watched { name: "settings" }
 }

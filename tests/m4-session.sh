@@ -10,6 +10,7 @@ with open(sys.argv[1], "w") as o:
         t, w = 60 + i * 3, lines[i % 3].split()
         o.write(f"[{f(t)}]" + " ".join(f"<{f(t + k * .6)}>{x}" for k, x in enumerate(w)) + "\n")
 P
+node --input-type=module -e 'import * as L from "./logic/layout.mjs"; console.log(L.serialize({ desktop: L.preset("lyric"), lock: L.defaults().lock }))' > "$cfg/layout.json"; before=$(md5sum < "$cfg/layout.json")
 python3 tests/fake-apps.py "$WALL" > "$out/fake.log" 2>&1 & fake=$!
 qs -p "$PWD" --no-color > "$out/shell.log" 2>&1 & shell=$!; trap 'kill $fake' EXIT; sleep 2.6
 [ -z "$(grep -m1 "Failed to load" "$out/shell.log")" ] || { grep -m3 "caused by" "$out/shell.log"; exit 1; }
@@ -21,14 +22,14 @@ check "lyrics found" "$($m lyrics state | cut -d' ' -f1)" found; shot lyrics
 echo "lyrics playing: $(tools/measure.sh $shell 3)"
 $m panel toggle music > /dev/null; sleep .6; shot music; $m panel close; sleep .3
 $m editor open desktop > /dev/null; sleep .8; shot editor
-python3 tests/pointer.py click 400 500; shot editor-selected; python3 tests/pointer.py drag 400 500 800 600 & drag=$!; sleep .62; shot editor-drag; wait $drag; sleep .4
+python3 tests/pointer.py click 400 900; shot editor-selected; python3 tests/pointer.py drag 400 900 800 600 & drag=$!; sleep .62; shot editor-drag; wait $drag; sleep .4
 key Down SHIFT; key Tab; key d CTRL; sleep .2; shot editor-dup; key z CTRL; key Escape; key Escape; sleep .3
-check "cancel writes nothing" "$(ls "$cfg/layout.json" 2>/dev/null)" ""
+check "cancel writes nothing" "$(md5sum < "$cfg/layout.json")" "$before"
 $m editor open desktop > /dev/null; sleep .5; key Tab; key Delete; key Return; sleep .3; check "delete and save" "$(count desktop)" 1
 $m editor open lock > /dev/null; sleep .6; shot editor-lock; for _ in 1 2 3 4 5; do key Tab; key Delete; done; key Return; sleep .3; check "password field stays" "$(python3 -c "import json; print([w['type'] for w in json.load(open('$cfg/layout.json'))['lock']])")" "['password']"
 python3 - "$cfg/layout.json" <<'P'
 import json, sys
-T = {"clock": ["giant", "stack", "block"], "date": ["lines", "block"], "weather": ["giant", "block"], "calendar": ["block", "open"], "battery": ["block", "giant"], "system": ["rows", "numbers"], "music": ["strip", "cover"], "visualizer": ["bars", "steps"], "note": ["block", "paper"], "picture": ["fill", "whole"], "lyrics": ["strip", "stack"]}
+T = {"clock": ["date", "time", "status"], "date": ["lines"], "weather": ["block"], "calendar": ["block"], "battery": ["block"], "system": ["rows"], "music": ["strip", "cover"], "visualizer": ["bars", "steps"], "note": ["block", "paper"], "picture": ["fill", "whole"], "lyrics": ["strip", "stack"]}
 S = {"calendar": (8, 8), "music": (10, 2), "lyrics": (11, 4)}
 out, x, y, row = [], 0, 1, 0
 for t, styles in T.items():

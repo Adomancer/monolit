@@ -7,6 +7,7 @@ import "../i18n/id.mjs" as Id
 Singleton {
     readonly property var table: Config.values["language"] === "id" ? Id.default : En.default
     readonly property var locale: Qt.locale(Config.values["language"] === "id" ? "id_ID" : "en_GB")
+    function has(key: string): bool { return key in table; }
     function t(key: string, arg: var): string {
         const text = table[key] ?? key;
         return arg === undefined ? text : text.replace("%1", arg);

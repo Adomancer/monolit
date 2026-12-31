@@ -121,4 +121,5 @@ PanelWindow {
         text: `${drag.area?.w ?? 0} × ${drag.area?.h ?? 0}`
         font.pixelSize: Fonts.heading
     }
+    Watched { name: "capture" }
 }

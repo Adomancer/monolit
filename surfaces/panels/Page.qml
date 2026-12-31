@@ -6,7 +6,7 @@ Flickable {
     id: root
     default property alias content: column.data
     readonly property alias stones: column
-    readonly property int edge: Metrics.loose ? Metrics.gap : 0     // free space above and below the column
+    property int edge: Metrics.loose ? Metrics.gap : 0     // free space above and below the column
     anchors.fill: parent
     implicitHeight: column.implicitHeight
     contentHeight: column.implicitHeight

@@ -3,29 +3,40 @@ import Quickshell
 import qs.components
 import qs.services
 import qs.theme
+import "../logic/weather.mjs" as Sky
 
+// The time, with the date above it. "status" adds the weather and the battery below, for the lock screen.
 Widget {
     id: root
-    readonly property string time: Qt.formatDateTime(clock.date, Config.values["clock.format"])
-    SystemClock { id: clock; precision: Config.values["clock.format"].includes("s") ? SystemClock.Seconds : SystemClock.Minutes }
+    readonly property string format: Config.values["clock.format"]
+    readonly property string time: Qt.formatDateTime(clock.date, format)
+    title: style === "time" ? "" : `${I18n.locale.dayName(clock.date.getDay())}, ${clock.date.getDate()} ${I18n.locale.monthName(clock.date.getMonth())}`
+    SystemClock { id: clock; precision: root.format.includes("s") ? SystemClock.Seconds : SystemClock.Minutes }
 
-    Stone { anchors.fill: parent; visible: root.style === "block"; color: Colors.paper }
     GiantText {
-        visible: root.style !== "stack"
-        anchors { fill: parent; margins: root.style === "block" ? Metrics.l : 0 }
+        anchors { fill: parent; bottomMargin: more.visible ? more.height + Metrics.m : 0; topMargin: root.title ? Metrics.xs : 0 }
         text: root.time
         measure: root.time.replace(/\d/g, "0")
-        color: root.style === "block" ? Colors.ink : root.text
-        alignX: root.style === "block" ? .5 : root.alignX
-        alignY: root.style === "block" ? .5 : root.alignY
+        alignX: root.alignX
+        alignY: .5
     }
-    Column {
-        visible: root.style === "stack"
-        anchors.fill: parent
-        spacing: Metrics.m
-        Repeater {
-            model: root.time.split(/[^\d]+/).filter(p => p).slice(0, 2)
-            GiantText { required property string modelData; required property int index; width: root.width; height: (root.height - Metrics.m) / 2; text: modelData; measure: "00"; alignX: root.alignX; color: index ? root.mark : root.text }
+    Row {
+        id: more
+        // Not `visible` of the facts: that is false as long as this row is.
+        visible: root.style === "status" && (!!Weather.now || Power.hasBattery)
+        anchors.bottom: parent.bottom
+        x: Math.round((parent.width - width) * root.alignX)
+        height: Metrics.l
+        spacing: Metrics.l
+        component Fact: Row {
+            property alias icon: icon.name
+            property alias text: label.text
+            spacing: Metrics.s
+            Icon { id: icon; anchors.verticalCenter: parent.verticalCenter }
+            Label { id: label; anchors.verticalCenter: parent.verticalCenter; strong: true }
         }
+        Fact { id: sky; visible: !!Weather.now; icon: Sky.describe(Weather.now?.code ?? 0).icon; text: `${Weather.now?.temperature ?? ""}°` }
+        Fact { id: power; visible: Power.hasBattery; icon: Power.icon; text: `${Power.percent}%` }
     }
+    Timer { interval: 31 * 60000; repeat: true; running: root.style === "status" && !root.sample; triggeredOnStart: true; onTriggered: Weather.refresh() }
 }

@@ -34,7 +34,7 @@ Item {
     }
     ClippingRectangle {
         anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; topMargin: Metrics.s }
-        radius: Metrics.loose ? Metrics.radiusInner : Metrics.radius
+        radius: Metrics.inside(Metrics.radiusSlab, Metrics.loose ? Metrics.s : Metrics.pad)
         color: "transparent"
         ListView {
             id: list
@@ -62,7 +62,7 @@ Item {
                 height: list.height
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: Metrics.loose ? Metrics.radiusInner : Metrics.radius
+                    radius: Metrics.inside(Metrics.radiusSlab, Metrics.loose ? Metrics.s : Metrics.pad)
                     color: Colors.inkRaised
                     Image { anchors.fill: parent; source: Paths.url(Wallpapers.at(cell.index)); sourceSize: Qt.size(width, height); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 }

@@ -2,8 +2,6 @@ pragma Singleton
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
-import Quickshell.Io
-import "../logic/ground.mjs" as Ground
 
 // `shown` is what the desktop and the accent use: a preview while choosing, otherwise the saved one.
 Singleton {
@@ -28,17 +26,6 @@ Singleton {
         if (i === now) i = (i + 1) % files.count;
         save(at(i));
         return true;
-    }
-    // Size in pixels, needed to find what lies behind a widget.
-    property var size: null
-    onShownChanged: measure.look()
-    Component.onCompleted: measure.look()
-    Process {
-        id: measure
-        property string path
-        function look(): void { if (running || path === root.shown) return; path = root.shown; root.size = null; if (path) { command = ["file", "-bL", "--", path]; running = true; } }
-        stdout: StdioCollector { onStreamFinished: root.size = Ground.pictureSize(text) }
-        onExited: look()
     }
     FolderListModel {
         id: files

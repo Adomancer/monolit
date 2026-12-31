@@ -58,4 +58,5 @@ PanelWindow {
             }
         }
     }
+    Watched { name: "notifications" }
 }

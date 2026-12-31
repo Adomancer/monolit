@@ -11,6 +11,8 @@ Item {
 
     Rectangle { anchors.fill: parent; color: Colors.ink }
     Image { anchors.fill: parent; source: Paths.url(Wallpapers.saved); sourceSize: Qt.size(width, height); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+    // Dimmed, so the cards in the middle are what the eye finds.
+    Rectangle { anchors.fill: parent; color: Qt.alpha(Colors.ink, .5) }
     WidgetCanvas {
         anchors.fill: parent
         widgets: Layouts.layout.lock
@@ -22,4 +24,5 @@ Item {
             readonly property string message: root.session.notice || I18n.t(failed ? "lock.wrong" : "lock.type")
         }
     }
+    Timer { interval: 900; running: Geometry.on; onTriggered: console.info("geometry:", Geometry.look(root).join("; ") || "ok") }
 }

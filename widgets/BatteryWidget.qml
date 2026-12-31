@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.theme
@@ -8,21 +7,8 @@ Widget {
     id: root
     readonly property int percent: Power.hasBattery ? Power.percent : 84
     visible: sample || Power.hasBattery
-    component Face: Item {
-        id: face
-        property color ink
-        width: root.width
-        height: root.height
-        GiantText { anchors { fill: parent; margins: Metrics.l } text: root.percent; color: face.ink; alignY: .5 }
-        Icon { anchors { right: parent.right; top: parent.top; margins: Metrics.m } name: Power.icon; color: face.ink }
-    }
-    ClippingRectangle {
-        anchors.fill: parent
-        visible: root.style === "block"
-        radius: Metrics.radius
-        color: Colors.ink
-        Face { ink: Colors.paper }
-        Rectangle { width: Math.round(root.width * root.percent / 100); height: root.height; clip: true; color: Power.low ? Colors.danger : Colors.paper; Face { ink: Colors.ink } }
-    }
-    GiantText { visible: root.style === "giant"; anchors.fill: parent; text: root.percent; color: Power.low ? Colors.danger : root.text; alignX: root.alignX; alignY: root.alignY }
+    title: I18n.t("widget.battery")
+    glyph: Power.icon
+    Display { id: number; anchors { left: parent.left; bottom: parent.bottom } text: root.percent; font.pixelSize: Fonts.heading; height: Fonts.heading; verticalAlignment: Text.AlignVCenter }
+    Track { anchors { left: number.right; leftMargin: Metrics.m; right: parent.right; verticalCenter: number.verticalCenter } height: Metrics.m; radius: height / 2; color: Colors.inkRaised; fill: root.percent / 100; fillColor: Power.low ? Colors.danger : Colors.paper }
 }

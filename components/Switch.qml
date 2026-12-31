@@ -8,7 +8,7 @@ Press {
     property color ground: Colors.ink
     implicitWidth: Metrics.module * 2 - Metrics.s
     implicitHeight: Metrics.module
-    radius: Math.min(Metrics.radius, height / 2)
+    radius: Metrics.pill(height)
     base: on ? Colors.accent : ground
     Accessible.role: Accessible.CheckBox
     Accessible.checked: on

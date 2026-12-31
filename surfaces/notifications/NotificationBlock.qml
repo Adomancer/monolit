@@ -23,7 +23,7 @@ Press {
     base: popup ? Colors.popup : Colors.block
     radius: popup && !Metrics.fused ? Metrics.radiusSlab : Metrics.radius
     implicitWidth: popup && !Metrics.fused ? Metrics.panel : Metrics.column
-    implicitHeight: body.implicitHeight + Metrics.m * 2
+    implicitHeight: Math.max(body.implicitHeight + Metrics.m * 2, picture.visible ? Metrics.xxl + Metrics.snug * 2 : 0)
     onClicked: if (note) Notifs.activate(note)
     Keys.onDeletePressed: note?.dismiss()
 
@@ -32,11 +32,11 @@ Press {
     ClippingRectangle {
         id: picture
         visible: root.picture && shot.status === Image.Ready
-        x: visible && Metrics.loose ? Metrics.m : Metrics.l
-        y: Metrics.m
+        x: visible ? Metrics.snug : Metrics.l
+        y: Metrics.snug
         width: visible ? Metrics.xxl : 0
         height: Metrics.xxl
-        radius: Metrics.radiusSmall
+        radius: root.inner(Metrics.snug)
         color: "transparent"
         Image { id: shot; anchors.fill: parent; source: root.picture; sourceSize: Qt.size(Metrics.xxl * 2, Metrics.xxl * 2); fillMode: Image.PreserveAspectCrop; asynchronous: true }
     }
@@ -77,7 +77,7 @@ Press {
                     id: action
                     required property NotificationAction modelData
                     name: modelData.text
-                    radius: Math.min(Metrics.radiusInner, height / 2)
+                    radius: Math.min(root.inner(Metrics.m), height / 2)
                     base: hovered ? Colors.accent : Qt.colorEqual(root.base, Colors.ground) ? Colors.inkRaised : Colors.ink
                     width: Math.min(caption.implicitWidth + Metrics.m * 2, (body.width - Metrics.s * 2) / root.buttons.length)
                     height: Metrics.module

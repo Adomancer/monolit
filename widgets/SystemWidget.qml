@@ -8,28 +8,21 @@ Widget {
     Component.onCompleted: SystemInfo.users++
     Component.onDestruction: SystemInfo.users--
     readonly property var parts: [{ name: "CPU", value: SystemInfo.cpu }, { name: "RAM", value: SystemInfo.memory }]
+    title: I18n.t("widget.system")
+    glyph: "cpu"
     Column {
-        visible: root.style === "rows"
         anchors.fill: parent
-        spacing: Metrics.gap
-        Repeater {
-            model: root.parts.length
-            LevelRow { required property int index; enabled: false; width: root.width; height: (root.height - Metrics.gap) / 2; color: Colors.ink; name: root.parts[index].name; value: `${Math.round(root.parts[index].value * 100)}`; fill: root.parts[index].value }
-        }
-    }
-    Row {
-        visible: root.style === "numbers"
-        anchors.fill: parent
-        spacing: Metrics.l
         Repeater {
             model: root.parts.length
             Item {
-                id: cell
+                id: line
                 required property int index
-                width: (root.width - Metrics.l) / 2
-                height: root.height
-                Label { id: name; text: root.parts[cell.index].name; strong: true; color: root.text }
-                GiantText { anchors { top: name.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; topMargin: Metrics.s } text: `${Math.round(root.parts[cell.index].value * 100)}`; measure: "00"; color: cell.index ? root.mark : root.text }
+                readonly property var part: root.parts[index]
+                width: parent.width
+                height: parent.height / 2
+                Label { id: name; width: Metrics.xxl; anchors.verticalCenter: parent.verticalCenter; text: line.part.name; strong: true }
+                Track { anchors { left: name.right; right: value.left; rightMargin: Metrics.s; verticalCenter: parent.verticalCenter } height: Metrics.m; radius: height / 2; color: Colors.inkRaised; fill: line.part.value }
+                Label { id: value; width: Metrics.xl; horizontalAlignment: Text.AlignRight; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: Math.round(line.part.value * 100); strong: true }
             }
         }
     }

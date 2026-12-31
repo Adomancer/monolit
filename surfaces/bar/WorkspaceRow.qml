@@ -54,7 +54,7 @@ Item {
                 anchors.centerIn: parent
                 visible: !root.dots
                 text: cell.info.id
-                font.pixelSize: Metrics.fused && cell.active ? Fonts.clock : Fonts.bar
+                font.pixelSize: Fonts.bar
                 color: cell.active ? Colors.onAccent : cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" || hover.hovered ? Colors.paper : Colors.muted
             }
             Rectangle { visible: root.dots && !cell.active; anchors.centerIn: parent; width: Metrics.s; height: width; radius: width / 2; color: cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" ? Colors.paper : Colors.muted }

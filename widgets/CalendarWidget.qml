@@ -1,20 +1,12 @@
 import QtQuick
 import Quickshell
 import qs.components
+import qs.services
 import qs.theme
 
 Widget {
     id: root
-    readonly property bool block: style === "block"
+    title: `${I18n.locale.standaloneMonthName(clock.date.getMonth())} ${clock.date.getFullYear()}`
     SystemClock { id: clock; precision: SystemClock.Hours }
-    Stone { anchors.fill: parent; visible: root.block; color: Colors.ink }
-    MonthGrid {
-        anchors { fill: parent; margins: root.block ? Metrics.s : 0 }
-        month: clock.date
-        today: clock.date
-        ink: root.block ? Colors.paper : root.text
-        soft: root.block ? Colors.muted : root.soft
-        mark: root.block ? Colors.accent : root.mark
-        onMark: root.block || !root.bright ? Colors.onAccent : Colors.paper
-    }
+    MonthGrid { anchors.fill: parent; month: clock.date; today: clock.date; corner: root.inner(root.pad) }
 }

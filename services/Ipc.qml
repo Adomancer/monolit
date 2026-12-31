@@ -78,6 +78,11 @@ Scope {
         function caps(): void { Osd.readCapsLock(); }
     }
     IpcHandler {
+        target: "geometry"
+        enabled: Geometry.on
+        function report(): string { return Geometry.report(); }
+    }
+    IpcHandler {
         target: "config"
         function get(key: string): string { return JSON.stringify(Config.values[key]) ?? ""; }
         function set(key: string, json: string): bool {

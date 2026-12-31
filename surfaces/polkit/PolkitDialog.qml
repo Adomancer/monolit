@@ -63,4 +63,5 @@ PanelWindow {
             }
         }
     }
+    Watched { name: "polkit" }
 }

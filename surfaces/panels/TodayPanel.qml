@@ -19,9 +19,9 @@ Page {
         solid: true
         readonly property int inside: width - pad * 2
         Row {
-            component Arrow: Press { property string icon; radius: Metrics.radiusInner; base: "transparent"; width: calendar.inside / 7; height: Metrics.row; Icon { anchors.centerIn: parent; name: parent.icon } }
+            component Arrow: Press { property string icon; radius: calendar.inner(calendar.pad); base: "transparent"; width: calendar.inside / 7; height: Metrics.row; Icon { anchors.centerIn: parent; name: parent.icon } }
             Arrow { name: "previous month"; icon: "caretLeft"; onClicked: root.shift-- }
-            Press { name: "this month"; radius: Metrics.radiusInner; base: "transparent"; width: calendar.inside / 7 * 5; height: Metrics.row; onClicked: root.shift = 0; Display { anchors.centerIn: parent; font.pixelSize: Fonts.large; text: `${I18n.locale.standaloneMonthName(root.first.getMonth())} ${root.first.getFullYear()}` } }
+            Press { name: "this month"; radius: calendar.inner(calendar.pad); base: "transparent"; width: calendar.inside / 7 * 5; height: Metrics.row; onClicked: root.shift = 0; Display { anchors.centerIn: parent; font.pixelSize: Fonts.large; text: `${I18n.locale.standaloneMonthName(root.first.getMonth())} ${root.first.getFullYear()}` } }
             Arrow { name: "next month"; icon: "caretRight"; onClicked: root.shift++ }
         }
         MonthGrid { width: calendar.inside; height: Metrics.module * 7; month: root.first; today: clock.date }
@@ -36,6 +36,7 @@ Page {
             visible: !!Weather.now
             readonly property var sky: Sky.describe(Weather.now?.code ?? 0)
             width: Metrics.inner
+            radius: Math.min(Metrics.radiusRow, height / 2)
             height: Metrics.loose ? Metrics.module * 2 : Metrics.tile
             Display { anchors { left: parent.left; leftMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter } text: `${Weather.now?.temperature ?? ""}°`; font.pixelSize: Fonts.hero }
             Label { anchors { right: glyph.left; rightMargin: Metrics.m; verticalCenter: parent.verticalCenter } text: I18n.t(now.sky.text); strong: true }

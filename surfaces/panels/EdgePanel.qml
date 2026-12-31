@@ -93,7 +93,7 @@ PanelWindow {
         // Rounded, so content that scrolls or slides is never cut square.
         ClippingRectangle {
             anchors { fill: parent; margins: slab.pad; topMargin: root.low ? slab.pad : slab.above; bottomMargin: root.low ? slab.above : slab.pad }
-            radius: root.bare ? 0 : Metrics.radiusSlab - slab.pad
+            radius: root.bare ? 0 : Metrics.inside(Metrics.radiusSlab, slab.pad)
             color: "transparent"
             Loader {
                 id: content
@@ -108,4 +108,5 @@ PanelWindow {
         }
     }
     readonly property Item activeFocusItem: slab.Window.activeFocusItem
+    Watched { name: "panel" }
 }

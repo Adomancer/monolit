@@ -57,4 +57,5 @@ PanelWindow {
             over: root.content.over ?? false
         }
     }
+    Watched { name: "osd" }
 }

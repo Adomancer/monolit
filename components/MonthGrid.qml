@@ -13,6 +13,7 @@ Grid {
     property color mark: Colors.accent
     property color onMark: Colors.onAccent
     readonly property string todayKey: Calendar.key(today)
+    property real corner: Metrics.inside(Metrics.radius, Metrics.s)     // of a day
     columns: 7
     Repeater {
         model: 7
@@ -25,7 +26,7 @@ Grid {
             readonly property bool now: modelData.key === root.todayKey
             width: root.width / 7
             height: root.height / 7
-            radius: Math.min(Metrics.radiusInner, height / 2)
+            radius: Math.min(root.corner, height / 2)
             color: now ? root.mark : "transparent"
             Label { anchors.centerIn: parent; text: parent.modelData.day; strong: parent.now; color: parent.now ? root.onMark : parent.modelData.inMonth ? root.ink : root.soft; opacity: parent.modelData.inMonth ? 1 : .5 }
         }
