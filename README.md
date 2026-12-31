@@ -1,0 +1,66 @@
+# Monolit
+
+A desktop shell for Hyprland, built with Quickshell. Black slabs slide in from the screen edges, each with one giant piece of type. One accent colour comes from your wallpaper and marks only what is active.
+
+> **Not released yet.** It has been tested in a nested Hyprland session on one Fedora 44 laptop, not in daily use.
+
+## What is in it
+
+- **Bar:** workspaces, window title, tray, status, clock
+- **Left slab:** launcher with calculator and actions, clipboard history
+- **Right slabs:** volume, brightness and quick toggles, network, audio, calendar and weather, music, power
+- **Wallpaper picker** with live preview
+- **Lyrics** that follow the song, word by word when the timing exists
+- **Desktop widgets and lock screen** from the same set, arranged in a built-in editor
+- **Screenshots, reading text from the screen, screen recording**
+- **Settings window**, in English and Indonesian
+
+## Requirements
+
+- Hyprland 0.55 or newer with a Lua config (`hyprland.lua`)
+- Quickshell 0.3 or newer. Fedora's own package is older; the installer uses a COPR.
+- Fedora or Arch for the installer. On other systems, install the programs yourself and use `--no-packages`.
+
+## Install
+
+```sh
+git clone https://github.com/Adomancer/monolit.git
+cd monolit
+./install.sh --dry-run   # shows every step, changes nothing
+./install.sh
+```
+
+It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. Turn off your current bar, launcher and notification program yourself, then run `monolit doctor`: it also reports keys that are bound twice.
+
+`monolit update` moves to the newest release, `monolit rollback` goes back, and `monolit uninstall` removes it.
+
+## Keys
+
+| Key | Opens |
+|---|---|
+| `SUPER+D` / `C` / `W` | Launcher / clipboard / wallpaper |
+| `SUPER+B` / `N` / `V` / `S` / `M` | System / network / audio / today / music |
+| `CTRL+ALT+P` / `SUPER+L` | Power / lock |
+| `Print` / `SHIFT+Print` / `SUPER+Print` | Screenshot / copy text / record |
+| `SUPER+SHIFT+E` / `SUPER+H` | Widget editor / settings |
+| `SUPER+A` / `SUPER+R` | Hide the bar / restart the shell |
+
+Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them. `monolit help` lists every command.
+
+## Files and network
+
+- Settings: `~/.config/monolit/config.json`. Widget layouts: `layout.json` next to it. A broken file is reported and never overwritten.
+- Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
+- Lyrics send the title and artist to lrclib.net. You can turn this off in Settings.
+- Set `apps.colors` to write colour files to `~/.config/monolit/colors/`. Use them with `include ~/.config/monolit/colors/kitty.conf` in kitty or an `@import` in `gtk.css`.
+
+## Development
+
+```sh
+node --test 'tests/*.test.mjs'                 # logic
+node tools/check-tokens.mjs                    # no colours or sizes outside theme/
+tests/install.sh                               # installer, in a throwaway home
+WALL=/path/to/picture.jpg tools/nested.sh tests/m5-session.sh /tmp/out   # a surface, in its own Hyprland
+```
+
+Fonts: Sofia Sans (OFL) and Phosphor (MIT), licences in `assets/fonts`.

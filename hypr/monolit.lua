@@ -1,5 +1,6 @@
--- Monolit's part of the Hyprland config. Load it with:
---   dofile(os.getenv("HOME") .. "/path/to/monolit/hypr/monolit.lua")
+-- Monolit's part of the Hyprland config. install.sh adds the line that loads it:
+--   dofile("/home/you/.local/share/monolit/hypr/monolit.lua") -- monolit
+-- To change a key or the look, put your own hl.* lines after that one.
 local here = debug.getinfo(1, "S").source:match("^@(.*)/hypr/[^/]*$")
 local cmd = "'" .. here .. "/bin/monolit' "
 local held = { locked = true, repeating = true }
@@ -24,6 +25,11 @@ for key, panel in pairs({
 }) do
     hl.bind(key, hl.dsp.exec_cmd(cmd .. "panel toggle " .. panel))
 end
+hl.bind("Print", hl.dsp.exec_cmd(cmd .. "capture picture"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(cmd .. "capture text"))
+hl.bind("SUPER + Print", hl.dsp.exec_cmd(cmd .. "capture record"))
+hl.bind("SUPER + H", hl.dsp.exec_cmd(cmd .. "settings toggle"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd(cmd .. "restart"))
 hl.bind("SUPER + L", hl.dsp.exec_cmd(cmd .. "lock"))
 hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd(cmd .. "editor open desktop"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))

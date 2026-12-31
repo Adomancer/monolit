@@ -40,6 +40,7 @@ PanelWindow {
         Row {
             id: right
             anchors.right: parent.right
+            Recording {}
             Tray {}
             Status {}
             BarButton {

@@ -53,6 +53,17 @@ Scope {
         function state(): string { return `${Lyrics.state} ${Lyrics.index} ${Lyrics.shift}`; }
     }
     IpcHandler {
+        target: "settings"
+        function toggle(): void { Settings.active = !Settings.active; }
+    }
+    IpcHandler {
+        target: "capture"
+        function picture(): bool { return Capture.choose("picture"); }
+        function text(): bool { return Capture.choose("text"); }
+        function record(): bool { return Capture.choose("record"); }
+        function stop(): void { Capture.stop(); }
+    }
+    IpcHandler {
         target: "bar"
         function toggle(): bool { return Config.set("bar.visible", !Config.values["bar.visible"]); }
     }

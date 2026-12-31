@@ -5,6 +5,7 @@ root=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 usage() {
     cat <<'T'
 monolit start | stop | restart | status | log
+monolit doctor | update | rollback | uninstall [--purge]
 monolit lock [--wait]
 monolit volume up | down | mute | mic | get
 monolit brightness up | down | get
@@ -14,6 +15,8 @@ monolit panel toggle NAME | close | active
 monolit wallpaper set PATH | random | get
 monolit editor open desktop | open lock | cancel
 monolit lyrics earlier | later | state
+monolit capture picture | text | record | stop
+monolit settings toggle
 monolit bar toggle
 monolit osd caps
 monolit config get KEY | set KEY VALUE | problem
@@ -38,9 +41,12 @@ case "${1:-}" in
             sleep 0.2
             [ "$(hyprctl locked 2>/dev/null)" = true ] || exit 0
         done ;;
-    status) if qs -p "$root" list 2>/dev/null | grep -q .; then echo running; else echo stopped; exit 1; fi ;;
+    doctor) exec "$root/tools/doctor.sh" ;;
+    update | rollback) exec "$root/tools/update.sh" "$1" ;;
+    uninstall) shift; exec "$root/tools/uninstall.sh" "$@" ;;
+    status) if qs -p "$root" ipc show > /dev/null 2>&1; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
-    volume | brightness | media | notifications | wallpaper | editor | lyrics | panel | bar | osd | config)
+    volume | brightness | media | notifications | wallpaper | editor | lyrics | capture | settings | panel | bar | osd | config)
         [ $# -ge 2 ] || { usage >&2; exit 2; }
         target=$1 fn=$2; shift 2
         exec qs -p "$root" ipc call "$target" "$fn" "$@" ;;

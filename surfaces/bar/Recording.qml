@@ -1,0 +1,18 @@
+import QtQuick
+import qs.components
+import qs.services
+import qs.theme
+import "../../logic/time.mjs" as Time
+
+// Visible only while recording. Click to stop.
+BarButton {
+    id: root
+    property int seconds: 0
+    visible: Capture.recording
+    name: I18n.t("capture.stop")
+    base: Colors.danger
+    onClicked: Capture.stop()
+    Timer { interval: 1000; repeat: true; running: root.visible; triggeredOnStart: true; onTriggered: root.seconds = (Date.now() - Capture.since) / 1000 }
+    Icon { anchors.verticalCenter: parent.verticalCenter; name: "record"; color: Colors.ink }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: Time.clock(root.seconds); strong: true; color: Colors.ink }
+}

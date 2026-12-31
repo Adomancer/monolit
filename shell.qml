@@ -3,12 +3,14 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.surfaces.bar
+import qs.surfaces.capture
 import qs.surfaces.editor
 import qs.surfaces.launcher
 import qs.surfaces.notifications
 import qs.surfaces.osd
 import qs.surfaces.panels
 import qs.surfaces.polkit
+import qs.surfaces.settings
 import qs.surfaces.wallpaper
 import qs.theme
 
@@ -17,7 +19,7 @@ ShellRoot {
     Binding { target: Motion; property: "reduced"; value: Config.values["reduceMotion"] }
 
     // Services that must work before anything shows them.
-    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); }
+    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); }
 
     Ipc {}
     Variants { model: Quickshell.screens; Backdrop {} }
@@ -47,6 +49,8 @@ ShellRoot {
     }
     LazyLoader { active: Editor.active; EditorWindow {} }
     LazyLoader { active: Polkit.active; PolkitDialog {} }
+    LazyLoader { active: Settings.active; SettingsWindow {} }
+    LazyLoader { active: Capture.active; CaptureWindow {} }
     Popups {}
     OsdWindow {}
 }
