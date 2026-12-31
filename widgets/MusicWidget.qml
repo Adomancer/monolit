@@ -36,7 +36,7 @@ Widget {
             anchors { right: parent.right; rightMargin: Metrics.xs; verticalCenter: parent.verticalCenter }
             Repeater {
                 model: [{ icon: "skipBack", run: () => Media.previous() }, { icon: Media.playing ? "pause" : "play", run: () => Media.toggle() }, { icon: "skipForward", run: () => Media.next() }]
-                Press { required property var modelData; name: modelData.icon; base: "transparent"; width: Metrics.module; height: Metrics.module; radius: height / 2; onClicked: modelData.run(); Icon { anchors.centerIn: parent; name: parent.modelData.icon } }
+                Press { required property var modelData; name: modelData.icon; base: "transparent"; width: Metrics.module; height: Metrics.module; radius: Metrics.pill(height); onClicked: modelData.run(); Icon { anchors.centerIn: parent; name: parent.modelData.icon } }
             }
         }
     }

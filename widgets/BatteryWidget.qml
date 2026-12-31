@@ -10,5 +10,5 @@ Widget {
     title: I18n.t("widget.battery")
     glyph: Power.icon
     Display { id: number; anchors { left: parent.left; bottom: parent.bottom } text: root.percent; font.pixelSize: Fonts.heading; height: Fonts.heading; verticalAlignment: Text.AlignVCenter }
-    Track { anchors { left: number.right; leftMargin: Metrics.m; right: parent.right; verticalCenter: number.verticalCenter } height: Metrics.m; radius: height / 2; color: Colors.inkRaised; fill: root.percent / 100; fillColor: Power.low ? Colors.danger : Colors.paper }
+    Track { anchors { left: number.right; leftMargin: Metrics.m; right: parent.right; verticalCenter: number.verticalCenter } height: Metrics.m; radius: Metrics.pill(height); color: Colors.inkRaised; fill: root.percent / 100; fillColor: Power.low ? Colors.danger : Colors.paper }
 }

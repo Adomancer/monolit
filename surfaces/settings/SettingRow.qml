@@ -41,7 +41,7 @@ Stone {
         anchors { right: root.whole ? parent.right : box.left; rightMargin: Metrics.s; verticalCenter: words.verticalCenter }
         width: Metrics.module
         height: Metrics.module
-        radius: height / 2
+        radius: Metrics.pill(height)
         base: "transparent"
         name: I18n.t("settings.reset")
         onClicked: Config.reset([root.item.key])
@@ -106,7 +106,7 @@ Stone {
 
     Component { id: toggle; Item { implicitHeight: Metrics.module; Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } name: root.title; on: root.value; onClicked: root.set(!root.value) } } }
     Component { id: choice; Choices { of: root.item.of } }
-    Component { id: clock; Choices { of: Logic.CLOCKS; nameOf: f => Qt.formatDateTime(new Date(2027, 0, 1, 15, 7, 42), f) } }
+    Component { id: clock; Choices { of: Logic.CLOCKS; nameOf: f => I18n.time(new Date(2027, 0, 1, 15, 7, 42), f) } }
     Component { id: text; Entry { placeholder: root.item.key.endsWith("Font") ? "Sofia Sans" : "" } }
     Component { id: bar; BarEditor { value: root.value; onArranged: l => root.set(l) } }
     Component { id: place; Item { implicitHeight: Metrics.module * 3; PlacePicker { anchors.right: parent.right; width: Metrics.module * 5; height: parent.height; value: root.value; nameOf: p => I18n.t(`place.${p}`); onPicked: p => root.set(p) } } }

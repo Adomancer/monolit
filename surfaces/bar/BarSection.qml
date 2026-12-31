@@ -25,7 +25,10 @@ BarGroup {
     Component { id: launcher; One { icon: "search"; opens: "launcher" } }
     Component { id: power; One { icon: "power"; opens: "power" } }
     Component { id: workspaces; Plate { WorkspaceRow { screen: root.screen } } }
-    Component { id: title; Plate { readonly property bool present: now.title !== ""; NowBlock { id: now; focusedHere: root.focusedHere; largest: Math.min(root.room - root.others, Metrics.panel + Metrics.block) - Metrics.barPad * 2 } } }
+    Component { id: title; Plate {
+        readonly property bool present: now.title !== "" && now.largest >= Metrics.module * 4   // less would only show dots
+        NowBlock { id: now; focusedHere: root.focusedHere; largest: Math.min(root.room - root.others, Metrics.panel + Metrics.block) - Metrics.barPad * 2 }
+    } }
     Component { id: tray; Tray {} }
     Component { id: status; Status { column: root.ends } }
     Component { id: clock; Clock { column: root.ends } }

@@ -48,7 +48,7 @@ Singleton {
         selected = id;
     }
     function remove(): void { if (current && current.type !== "password") change(widgets.filter(w => w.id !== selected)); }
-    function restyle(style: string): void { if (current) replace(Object.assign({}, current, { style })); }
+    function restyle(style: string): void { if (current) replace(Logic.restyle(current, style)); }
     function setOption(key: string, value: string): void { if (current) replace(Object.assign({}, current, { options: Object.assign({}, current.options, { [key]: value }) })); }
     function preset(name: string): void { change(Logic.preset(name)); selected = ""; }
     function copyOther(): void { change(JSON.parse(JSON.stringify(history.now[place === "lock" ? "desktop" : "lock"]))); selected = ""; }

@@ -33,6 +33,9 @@ Press {
         visible: root.titled
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: root.pad; rightMargin: root.pad; bottomMargin: root.detail ? Metrics.s : Metrics.m }
         text: root.name
+        fontSizeMode: Text.HorizontalFit
+        verticalAlignment: Text.AlignBottom
+        minimumPixelSize: Fonts.body
         elide: Text.ElideRight
         color: root.ink
         font.pixelSize: root.detail ? Fonts.heading : Fonts.title

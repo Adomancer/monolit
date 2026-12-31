@@ -9,7 +9,7 @@ Rectangle {
     property color fillColor: Colors.paper
     readonly property int least: Metrics.loose ? height : 0
     implicitHeight: Metrics.track
-    radius: Metrics.loose ? height / 2 : Math.min(height / 2, Metrics.inside(around, Metrics.pick(Metrics.s, Metrics.pad, 0)))
+    radius: Metrics.loose ? Metrics.pill(height) : Math.min(height / 2, Metrics.inside(around, Metrics.pick(Metrics.s, Metrics.pad, 0)))
     color: Colors.sunk
     Rectangle {
         width: Math.round(root.least + (root.width - root.least) * Math.max(0, Math.min(1, root.fill)))

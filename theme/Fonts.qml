@@ -5,8 +5,11 @@ import Quickshell
 Singleton {
     property string ownText                 // chosen in the config instead of the bundled ones
     property string ownDisplay
-    readonly property string text: ownText || sans.name
-    readonly property string display: ownDisplay || condensed.name
+    // A font that is not there would become any font at all.
+    readonly property bool usesText: installed(ownText)
+    readonly property bool usesDisplay: installed(ownDisplay)
+    readonly property string text: usesText ? ownText : sans.name
+    readonly property string display: usesDisplay ? ownDisplay : condensed.name
     readonly property string icons: phosphor.name
     readonly property string openIcons: phosphorOpen.name
     // Variable fonts from a FontLoader ignore font.weight, so weight goes through the axis.
@@ -15,9 +18,9 @@ Singleton {
     readonly property var bold: ({ "wght": 700 })
 
     // Other fonts take their weight the usual way.
-    readonly property int displayWeight: ownDisplay ? Font.Black : Font.Normal
-    function textWeight(strong: bool): int { return !ownText ? Font.Normal : strong ? Font.Bold : Font.Medium; }
-    function installed(family: string): bool { return Qt.fontFamilies().includes(family); }
+    readonly property int displayWeight: usesDisplay ? Font.Black : Font.Normal
+    function textWeight(strong: bool): int { return !usesText ? Font.Normal : strong ? Font.Bold : Font.Medium; }
+    function installed(family: string): bool { return family !== "" && Qt.fontFamilies().includes(family); }
 
     readonly property int small: Metrics.px(14)
     readonly property int body: Metrics.px(17)

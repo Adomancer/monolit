@@ -10,7 +10,8 @@ Widget {
     readonly property var sky: Sky.describe(now?.code ?? 0)
     visible: !!now
     title: Weather.shownPlace || I18n.t("widget.weather")
-    Timer { interval: 31 * 60000; repeat: true; running: !root.sample; triggeredOnStart: true; onTriggered: Weather.refresh() }
+    // After a failure, such as wifi that is not up yet at login, it asks again soon.
+    Timer { interval: Weather.problem === "offline" ? 60000 : 31 * 60000; repeat: true; running: !root.sample; triggeredOnStart: true; onTriggered: Weather.refresh() }
     Row {
         id: line
         anchors.top: parent.top

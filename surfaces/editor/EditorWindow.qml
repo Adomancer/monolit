@@ -91,7 +91,7 @@ PanelWindow {
                         anchors { fill: parent; margins: Metrics.gap / 2 - Metrics.ring }
                         visible: frame.chosen || body.containsMouse
                         color: "transparent"
-                        radius: Math.min(Metrics.radiusSlab, (frame.height - Metrics.gap) / 2) + Metrics.ring
+                        radius: Metrics.radiusSlab > 0 ? Math.min(Metrics.radiusSlab, (frame.height - Metrics.gap) / 2) + Metrics.ring : 0
                         border { width: Metrics.ring; color: frame.chosen ? Colors.accent : Colors.paper }
                     }
                     MouseArea {
@@ -115,6 +115,7 @@ PanelWindow {
                         model: [[0, 0], [1, 0], [0, 1], [1, 1]]
                         Rectangle {
                             id: corner
+                            objectName: "ring"
                             required property var modelData
                             visible: frame.chosen
                             width: Metrics.m; height: Metrics.m

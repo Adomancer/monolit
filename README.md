@@ -66,6 +66,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
+for p in panels launcher windows widgets texts lock; do tools/nested.sh tests/geometry-session.sh /tmp/out slabs $p & done; wait   # overlaps, cut text, corners
 for p in window controls carved slabs stones look; do tools/nested.sh tests/settings-session.sh /tmp/out $p & done; wait   # needs WALL too
 WALL=/path/to/picture.jpg tools/nested.sh tests/m5-session.sh /tmp/out   # a surface, in its own Hyprland
 ```

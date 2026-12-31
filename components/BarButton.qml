@@ -26,6 +26,7 @@ Item {
     Accessible.name: name
 
     Rectangle {
+        visible: color.a > 0             // see BarGroup
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: root.tall ? Metrics.bar : Metrics.cell

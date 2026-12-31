@@ -15,8 +15,9 @@ Widget {
     function split(l: var): var { return l?.words ?? (l?.text ?? "").split(/\s+/).filter(w => w).map(text => ({ text, start: 0, end: 0 })); }
 
     visible: present
-    title: style === "strip" ? "" : demo ? I18n.t("widget.lyrics") : Media.title
-    glyph: style === "strip" ? "" : "microphone"
+    readonly property bool small: style === "strip" || height < Metrics.module * 3 - Metrics.gap
+    title: small ? "" : demo ? I18n.t("widget.lyrics") : Media.title
+    glyph: small ? "" : "microphone"
     onIndexChanged: if (style !== "strip") enter.restart()
     // The new line rises into place; it does not fade.
     Item { anchors.fill: parent; clip: true; Loader { id: view; width: parent.width; height: parent.height; active: root.present; sourceComponent: root.style === "strip" ? strip : stack } }

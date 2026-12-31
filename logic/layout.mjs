@@ -16,6 +16,10 @@ export const TYPES = {
     password: { styles: ["block"], min: [6, 2], size: [12, 2], max: [16, 2] },
     picture: { styles: ["fill", "whole"], min: [2, 2], size: [8, 6], max: [20, 14] },
 };
+// A strip is one line; more height would only be empty.
+const LOW = 2;
+export const largest = (type, style) => [TYPES[type].max[0], style === "strip" ? LOW : TYPES[type].max[1]];
+export const restyle = (widget, style) => Object.assign({}, widget, { style, h: Math.min(widget.h, largest(widget.type, style)[1]) });
 export const PLACES = ["desktop", "lock"];
 export const PRESETS = ["cards", "column", "lyric", "empty"];
 const COLUMNS = ["left", "center", "right"], ROWS = ["top", "middle", "bottom"];
@@ -33,7 +37,7 @@ export function rect(widget, width, height, cell = CELL) {
 }
 // Places a widget at a pixel position, snapped, and anchors it to the nearest third of the screen.
 export function place(widget, x, y, w, h, width, height, cell = CELL) {
-    const g = grid(width, height, cell), { min, max } = TYPES[widget.type];
+    const g = grid(width, height, cell), { min } = TYPES[widget.type], max = largest(widget.type, widget.style);
     const cw = clamp(Math.round(w / cell), min[0], Math.min(max[0], g.cols)), ch = clamp(Math.round(h / cell), min[1], Math.min(max[1], g.rows));
     const pw = cw * cell, ph = ch * cell;
     const px = clamp(x, 0, width - pw), py = clamp(y, 0, height - ph);
@@ -91,11 +95,11 @@ export function clean(widget) {
     if (!t) return null;
     if (![widget.x, widget.y, widget.w, widget.h].every(Number.isInteger)) return null;
     if (!/^(top|middle|bottom)-(left|center|right)$/.test(widget.anchor)) return null;
-    const options = {};
+    const options = {}, style = t.styles.includes(widget.style) ? widget.style : t.styles[0], max = largest(widget.type, style);
     for (const key of ["text", "path"]) if (typeof widget.options?.[key] === "string") options[key] = widget.options[key].slice(0, 2000);
     return {
-        id: typeof widget.id === "string" ? widget.id : "", type: widget.type, style: t.styles.includes(widget.style) ? widget.style : t.styles[0],
-        anchor: widget.anchor, x: clamp(widget.x, -200, 200), y: clamp(widget.y, -200, 200), w: clamp(widget.w, t.min[0], t.max[0]), h: clamp(widget.h, t.min[1], t.max[1]), options,
+        id: typeof widget.id === "string" ? widget.id : "", type: widget.type, style,
+        anchor: widget.anchor, x: clamp(widget.x, -200, 200), y: clamp(widget.y, -200, 200), w: clamp(widget.w, t.min[0], max[0]), h: clamp(widget.h, t.min[1], max[1]), options,
     };
 }
 // Returns { ok, layout, dropped }. A place that is missing or unusable gets its built-in layout.

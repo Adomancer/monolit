@@ -10,7 +10,7 @@ Item {
     property real alignX: 0
     property real alignY: 0
     readonly property int base: Fonts.huge
-    readonly property real scaling: box.width > 0 ? Math.min(width / box.width, height / box.height) : 0
+    readonly property real scaling: box.width > 0 ? Math.min(width / Math.max(box.width, own.tightBoundingRect.width), height / box.height) : 0
     readonly property rect box: metrics.tightBoundingRect
     readonly property real drawnWidth: own.tightBoundingRect.width * scaling
     readonly property real drawnHeight: box.height * scaling

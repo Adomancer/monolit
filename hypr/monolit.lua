@@ -38,8 +38,8 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))
 -- Monolit moves its own slabs; Hyprland must not animate them again.
 hl.layer_rule({ name = "monolit-still", match = { namespace = "monolit-.*" }, no_anim = true })
 
--- The settings window floats at its own size, or a bit less than a small screen, instead of filling the workspace.
-hl.window_rule({ name = "monolit-settings", match = { class = "org.quickshell", title = "Monolit" }, float = true, center = true, size = { "min(1120, monitor_w * 0.94)", "min(760, monitor_h * 0.84)" }, rounding = 32 })
+-- The settings window floats at the size it asks for instead of filling the workspace.
+hl.window_rule({ name = "monolit-settings", match = { class = "org.quickshell", title = "Monolit" }, float = true, center = true, rounding = 32 })
 
 hl.curve("monolit", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
 -- Lets a new lock process take over if the first one dies. The screen stays locked in between.

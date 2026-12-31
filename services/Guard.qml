@@ -11,6 +11,8 @@ Singleton {
     id: root
     // Test sessions must not react to the real machine going to sleep.
     readonly property bool watching: started && Quickshell.env("MONOLIT_TEST") !== "1"
+    // Watching for idleness only concerns this session, so a test may ask for it.
+    readonly property bool idling: watching || started && Quickshell.env("MONOLIT_TEST_IDLE") === "1"
     property bool started: false
     readonly property string command: Quickshell.shellPath("bin/monolit")
     readonly property string session: Logind.sessionPath(Quickshell.env("XDG_SESSION_ID") || "")
@@ -36,7 +38,7 @@ Singleton {
     function screens(on: bool): void { Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.dpms({ action = "${on ? "on" : "off"}" })` : `dpms ${on ? "on" : "off"}`); }
     component Idle: IdleMonitor {
         property int after: 0
-        enabled: root.watching && after > 0 && !(Media.playing && Config.values["idle.media"])
+        enabled: root.idling && after > 0 && !(Media.playing && Config.values["idle.media"])
         timeout: Math.max(1, after)
         respectInhibitors: true
     }

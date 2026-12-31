@@ -65,6 +65,13 @@ test("a widget never grows into the whole screen", () => {
     assert.deepEqual([big.w, big.h], L.TYPES.clock.max);
     assert.equal(L.place(w(), 0, 0, 1900, 1000, 1920, 1080).w, L.TYPES.clock.max[0]);
 });
+test("a strip stays one line high", () => {
+    const tall = w({ type: "music", style: "cover", w: 8, h: 8 });
+    assert.equal(L.restyle(tall, "strip").h, 2);
+    assert.equal(L.restyle(tall, "cover").h, 8);
+    assert.equal(L.place(L.restyle(tall, "strip"), 0, 0, 320, 400, 1920, 1080).h, 2);
+    assert.equal(L.clean(w({ type: "lyrics", style: "strip", w: 12, h: 6 })).h, 2);
+});
 test("cells follow the size of the shell", () => {
     const at = cell => L.rect(w({ x: 1, y: 1, w: 8, h: 4 }), 1920, 1080, cell);
     assert.deepEqual([at(40).w, at(60).w, at(60).x], [320, 480, 60]);

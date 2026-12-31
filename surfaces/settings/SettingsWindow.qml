@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs.components
 import qs.services
 import qs.surfaces.panels
@@ -21,13 +22,14 @@ FloatingWindow {
     readonly property var touched: query ? [] : Logic.items(chosen).filter(i => Config.values && Config.changed(i.key)).map(i => i.key)
     title: "Monolit"
     color: Colors.ink
-    implicitWidth: Metrics.module * 28
-    implicitHeight: Metrics.module * 19
-    minimumSize: Qt.size(Metrics.module * 20, Metrics.module * 10)
+    implicitWidth: Math.min(Metrics.module * 28, room.width * .9)
+    implicitHeight: Math.min(Metrics.module * 19, room.height * .85)
+    minimumSize: Qt.size(Math.min(implicitWidth, Metrics.module * 20), Math.min(implicitHeight, Metrics.module * 10))
+    readonly property var room: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     onVisibleChanged: if (!visible) Settings.active = false
-    readonly property string room: screen ? `${screen.width}x${screen.height}` : ""
+    readonly property string shape: screen ? `${screen.width}x${screen.height}` : ""
     property string opened
-    onRoomChanged: if (!opened) opened = room; else if (room && room !== opened) Settings.reopen()
+    onShapeChanged: if (!opened) opened = shape; else if (shape && shape !== opened) Settings.reopen()
 
     FocusScope {
         anchors.fill: parent
@@ -43,9 +45,30 @@ FloatingWindow {
             spacing: Metrics.xs
             Field { id: search; implicitWidth: root.side; radius: Metrics.radiusCard; inside: true; icon: "search"; placeholder: I18n.t("launcher.search"); onCancelled: if (text) text = ""; else Settings.active = false }
             Item { width: root.side; height: Metrics.s }
-            Repeater {
-                model: Logic.GROUPS
-                ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; radius: Metrics.radiusCard; ground: "transparent"; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && Settings.group === index; onClicked: { search.text = ""; Settings.group = index; } }
+            // On a small screen or at a large size there are more pages than fit.
+            Flickable {
+                id: pages
+                width: root.side
+                height: Math.min(contentHeight, root.height - root.edge * 2 - y)
+                contentHeight: names.height
+                clip: contentHeight > height
+                interactive: contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
+                function show(): void {
+                    const row = rows.itemAt(Settings.group);
+                    if (row) contentY = Math.max(0, Math.min(row.y, Math.max(contentY, row.y + row.height - height)));
+                }
+                onHeightChanged: show()
+                Connections { target: Settings; function onGroupChanged(): void { pages.show(); } }
+                Column {
+                    id: names
+                    spacing: Metrics.xs
+                    Repeater {
+                        id: rows
+                        model: Logic.GROUPS
+                        ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; radius: Metrics.radiusCard; ground: "transparent"; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && Settings.group === index; onClicked: { search.text = ""; Settings.group = index; } }
+                    }
+                }
             }
         }
         Item {
@@ -70,7 +93,7 @@ FloatingWindow {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         width: visible ? caption.implicitWidth + Metrics.m * 2 : 0
                         height: Metrics.module
-                        radius: height / 2
+                        radius: Metrics.pill(height)
                         onClicked: Config.reset(root.touched)
                         Label { id: caption; anchors.centerIn: parent; text: again.name; strong: true }
                     }

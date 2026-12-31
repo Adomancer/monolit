@@ -32,7 +32,7 @@ Item {
             horizontalItemAlignment: Grid.AlignHCenter
             verticalItemAlignment: Grid.AlignVCenter
             Icon { visible: choice.icon; name: choice.icon; color: choice.on ? Colors.onAccent : Colors.paper }
-            Label { text: choice.name; strong: choice.on; color: choice.on ? Colors.onAccent : Colors.paper; font.pixelSize: choice.tall ? Fonts.small : Fonts.body }
+            Label { width: Math.min(implicitWidth, choice.width - Metrics.s * 2 - (choice.icon && !choice.tall ? Metrics.l + Metrics.s : 0)); elide: Text.ElideRight; text: choice.name; strong: choice.on; color: choice.on ? Colors.onAccent : Colors.paper; font.pixelSize: choice.tall ? Fonts.small : Fonts.body }
         }
     }
     component Part: Column {

@@ -51,6 +51,8 @@ Press {
             Label {
                 id: when
                 anchors.right: parent.right
+                width: Math.min(implicitWidth, parent.width * .4)
+                elide: Text.ElideRight
                 // Read once per creation; the panel is short-lived.
                 text: { const a = Time.ago(Date.now() - (root.note ? Notifs.receivedAt(root.note) : Date.now())); return root.popup ? (root.note?.appName ?? "") : I18n.t(a[0], a[1]); }
                 textFormat: Text.PlainText
@@ -77,12 +79,12 @@ Press {
                     id: action
                     required property NotificationAction modelData
                     name: modelData.text
-                    radius: Math.min(root.inner(Metrics.m), height / 2)
+                    radius: Math.min(Metrics.radiusButton, height / 2)
                     base: hovered ? Colors.accent : Qt.colorEqual(root.base, Colors.ground) ? Colors.inkRaised : Colors.ink
                     width: Math.min(caption.implicitWidth + Metrics.m * 2, (body.width - Metrics.s * 2) / root.buttons.length)
                     height: Metrics.module
                     onClicked: modelData.invoke()
-                    Label { id: caption; anchors.centerIn: parent; width: Math.min(implicitWidth, action.width - Metrics.s); text: action.name; textFormat: Text.PlainText; elide: Text.ElideRight; color: action.hovered ? Colors.onAccent : Colors.paper }
+                    Label { id: caption; anchors.centerIn: parent; width: Math.min(implicitWidth, action.width - Metrics.snug * 2); text: action.name; textFormat: Text.PlainText; elide: Text.ElideRight; color: action.hovered ? Colors.onAccent : Colors.paper }
                 }
             }
         }

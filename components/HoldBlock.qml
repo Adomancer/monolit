@@ -35,8 +35,8 @@ Item {
         property color ink
         width: root.width
         height: root.height
-        Display { anchors { left: parent.left; leftMargin: Metrics.inset; verticalCenter: parent.verticalCenter } text: root.text; color: face.ink; font.pixelSize: root.dominant ? Fonts.poster / 2 : Fonts.hero }
-        Label { anchors { right: parent.right; top: parent.top; topMargin: Metrics.inset; rightMargin: Metrics.inset } text: root.hint; strong: true; color: face.ink; visible: root.hold }
+        Display { anchors { left: parent.left; leftMargin: Metrics.inset; right: root.hold ? hint.left : parent.right; rightMargin: root.hold ? Metrics.m : Metrics.inset; verticalCenter: parent.verticalCenter } fontSizeMode: Text.HorizontalFit; verticalAlignment: Text.AlignVCenter; minimumPixelSize: Fonts.title; text: root.text; color: face.ink; font.pixelSize: root.dominant ? Fonts.poster / 2 : Fonts.hero }
+        Label { id: hint; anchors { right: parent.right; top: parent.top; topMargin: Metrics.inset; rightMargin: Metrics.inset } text: root.hint; strong: true; color: face.ink; visible: root.hold }
     }
     readonly property bool lit: mouse.containsMouse || activeFocus
     ClippingRectangle {

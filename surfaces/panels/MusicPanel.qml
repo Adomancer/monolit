@@ -84,7 +84,7 @@ Page {
             base: main ? Colors.accent : Colors.block
             width: main ? Metrics.quarter * 2 + Metrics.gap : Metrics.quarter
             height: Metrics.module * 2
-            radius: Math.min(Metrics.loose ? height : Metrics.radius, height / 2)
+            radius: Metrics.loose ? Metrics.pill(height) : Math.min(Metrics.radius, height / 2)
             Icon { anchors.centerIn: parent; name: parent.icon; font.pixelSize: parent.main ? Fonts.heading : Fonts.large; color: parent.main ? Colors.onAccent : parent.enabled ? Colors.paper : Colors.muted }
         }
         Control { name: "previous"; icon: "skipBack"; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.previous() }
@@ -93,6 +93,7 @@ Page {
     }
     Group { visible: !!Media.player && Lyrics.state !== "found"; Note { text: I18n.t(Lyrics.state === "offline" ? "lyrics.offline" : Lyrics.state === "none" ? "lyrics.none" : "lyrics.loading") } }
     Stone {
+        id: lyrics
         visible: Lyrics.state === "found"
         clip: true
         color: Metrics.loose ? Colors.block : "transparent"
@@ -106,6 +107,7 @@ Page {
                 readonly property int at: Lyrics.index + index - 1
                 readonly property var line: Lyrics.lines[at] ?? null
                 readonly property bool current: index === 1
+                visible: y + height <= lyrics.height     // no half lines
                 width: Metrics.column
                 height: current ? Metrics.tile : Metrics.module
                 y: Metrics.m + (index === 0 ? 0 : Metrics.module + (current ? 0 : Metrics.tile + (index - 2) * Metrics.module))

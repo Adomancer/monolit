@@ -12,6 +12,7 @@ Item {
     default property alias content: row.data
     implicitWidth: Math.max(least, row.implicitWidth + pad * 2)
     implicitHeight: Metrics.bar
-    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: root.plate; radius: root.plate === Metrics.bar ? Metrics.radiusBar : Metrics.radiusCell; color: root.ground }
+    // Hidden rather than drawn without a colour: Qt may draw such a shape as a hole in the bar.
+    Rectangle { visible: root.ground.a > 0; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: root.plate; radius: root.plate === Metrics.bar ? Metrics.radiusBar : Metrics.radiusCell; color: root.ground }
     Row { id: row; anchors.horizontalCenter: parent.horizontalCenter; height: parent.height }
 }

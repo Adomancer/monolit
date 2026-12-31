@@ -29,7 +29,7 @@ Item {
             height: root.height
             radius: Metrics.radiusControl
             color: root.overColumn === index ? Colors.lift(Colors.ink) : Colors.ink
-            Label { x: Metrics.m; height: root.head; verticalAlignment: Text.AlignVCenter; text: I18n.t(`section.${parent.modelData}`); color: Colors.muted; strong: true }
+            Label { x: Metrics.m; width: parent.width - Metrics.m - Metrics.xs; elide: Text.ElideRight; height: root.head; verticalAlignment: Text.AlignVCenter; text: I18n.t(`section.${parent.modelData}`); color: Colors.muted; strong: true }
         }
     }
     // Where it would land.
@@ -39,7 +39,7 @@ Item {
         y: root.head + root.overRow * root.pitch - Metrics.xs
         width: root.column - Metrics.s * 2
         height: Metrics.xs
-        radius: height / 2
+        radius: Metrics.pill(height)
         color: Colors.accent
     }
     Repeater {

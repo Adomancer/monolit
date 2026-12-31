@@ -24,5 +24,5 @@ Item {
             readonly property string message: root.session.notice || I18n.t(failed ? "lock.wrong" : "lock.type")
         }
     }
-    Timer { interval: 900; running: Geometry.on; onTriggered: console.info("geometry:", Geometry.look(root).join("; ") || "ok") }
+    Timer { interval: 900; running: Geometry.on; onTriggered: console.info("geometry:", Geometry.look(root, true).join("; ") || "ok") }
 }

@@ -19,7 +19,7 @@ Widget {
             x: Math.round(index * root.pitch)
             width: Math.max(1, Math.round(root.pitch - root.gap))
             height: Math.min(parent.height, root.style === "steps" ? Math.max(1, Math.ceil(level * parent.height / root.step)) * root.step - Metrics.hair : Math.max(width, level * parent.height))
-            radius: root.style === "steps" ? 0 : width / 2
+            radius: Metrics.roundness > 0 ? Math.min(root.style === "steps" ? Metrics.hair : width, width / 2, height / 2) : 0
             y: parent.height - height
             color: Colors.accent
         }

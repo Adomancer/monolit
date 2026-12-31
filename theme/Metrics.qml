@@ -46,13 +46,13 @@ Singleton {
     readonly property int radius: round(pick(20, 18, 32))      // a block
     readonly property int radiusRow: inside(radius, groupPad)
     readonly property int radiusButton: inside(radius, groupPad + s)  // a small button in a block
-    readonly property int radiusWindow: 32              // the settings window; hypr/monolit.lua rounds it
+    readonly property int radiusWindow: Math.round(32 * Math.min(1, roundness))  // the settings window; Hyprland rounds it, see services/Windows.qml
 
     // The settings window and the editor: rows lie `edge` inside the window, controls `s` inside a row.
     readonly property int edge: px(12)
     readonly property int radiusCard: inside(radiusWindow, edge)
     readonly property int radiusControl: inside(radiusCard, s)
-    readonly property int radiusJoint: xs               // where two rows of one group meet
+    readonly property int radiusJoint: Math.min(xs, radiusWindow)   // where two rows of one group meet
 
     readonly property int bar: inBar(pick(48, 44, 44))
     readonly property int barZone: margin + bar         // what windows give up for it
