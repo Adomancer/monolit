@@ -96,7 +96,7 @@ export function nextChange(lines, t) {
     const i = lineAt(lines, t);
     const times = [lines[i + 1]?.time];
     if (i >= 0) for (const w of lines[i].words ?? []) times.push(w.start, w.end);
-    const later = times.filter(x => x !== undefined && x > t + 0.001);
+    const later = times.filter(x => x !== undefined && x > t);
     return later.length ? Math.min(...later) - t : null;
 }
 // The best entry of an LRCLIB search: right length, then word times, then line times.

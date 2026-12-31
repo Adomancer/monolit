@@ -66,3 +66,9 @@ test("fitting text", () => {
     assert.ok(wrap([80, 80, 80], 16, size, 800) * size * .8 <= 300);
     assert.ok(wrap([80, 80, 80], 16, size + 2, 800) * (size + 2) * .8 > 300);
 });
+
+test("waking a hair too early still finds the next change", () => {
+    const lines = parseLrc("[00:01.00]one\n[00:03.00]two");
+    const wait = nextChange(lines, 2.9995);
+    assert.ok(wait > 0 && wait < 0.001);
+});
