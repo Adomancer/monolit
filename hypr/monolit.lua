@@ -1,0 +1,25 @@
+-- Monolit's part of the Hyprland config. Load it with:
+--   dofile(os.getenv("HOME") .. "/path/to/monolit/hypr/monolit.lua")
+local here = debug.getinfo(1, "S").source:match("^@(.*)/hypr/[^/]*$")
+local cmd = "'" .. here .. "/bin/monolit' "
+local held = { locked = true, repeating = true }
+
+hl.on("hyprland.start", function() hl.exec_cmd(cmd .. "start") end)
+
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(cmd .. "volume up"), held)
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(cmd .. "volume down"), held)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(cmd .. "volume mute"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(cmd .. "volume mic"), { locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(cmd .. "brightness up"), held)
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(cmd .. "brightness down"), held)
+hl.bind("Caps_Lock", hl.dsp.exec_cmd(cmd .. "osd caps"), { locked = true, non_consuming = true, release = true })
+hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))
+
+-- Monolit moves its own slabs; Hyprland must not animate them again.
+hl.layer_rule({ match = { namespace = "monolit-.*" }, no_anim = true })
+
+hl.curve("monolit", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
+hl.config({ general = { gaps_in = 1, gaps_out = 0, border_size = 0 }, decoration = { rounding = 0, shadow = { enabled = false } } })
+for _, leaf in ipairs({ "windows", "windowsOut", "workspaces", "fade" }) do
+    hl.animation({ leaf = leaf, enabled = true, speed = 2.2, bezier = "monolit" })
+end

@@ -1,0 +1,42 @@
+import Quickshell
+import Quickshell.Io
+
+// Everything the `monolit` command can ask for.
+Scope {
+    IpcHandler {
+        target: "volume"
+        function up(): void { Audio.nudge(1); }
+        function down(): void { Audio.nudge(-1); }
+        function mute(): void { Audio.toggleMute(); }
+        function mic(): void { Audio.toggleMic(); }
+        function get(): int { return Audio.percent; }
+    }
+    IpcHandler {
+        target: "brightness"
+        function up(): void { Brightness.nudge(1); }
+        function down(): void { Brightness.nudge(-1); }
+        function get(): int { return Brightness.percent; }
+    }
+    IpcHandler {
+        target: "panel"
+        function toggle(name: string): bool { return Panels.toggle(name); }
+        function close(): void { Panels.close(); }
+        function active(): string { return Panels.active; }
+    }
+    IpcHandler {
+        target: "bar"
+        function toggle(): bool { return Config.set("bar.visible", !Config.values["bar.visible"]); }
+    }
+    IpcHandler {
+        target: "osd"
+        function caps(): void { Osd.readCapsLock(); }
+    }
+    IpcHandler {
+        target: "config"
+        function get(key: string): string { return JSON.stringify(Config.values[key]) ?? ""; }
+        function set(key: string, json: string): bool {
+            try { return Config.set(key, JSON.parse(json)); } catch (e) { return Config.set(key, json); }
+        }
+        function problem(): string { return Config.problem; }
+    }
+}
