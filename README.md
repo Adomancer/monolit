@@ -71,4 +71,6 @@ for p in window controls carved slabs stones look; do tools/nested.sh tests/sett
 WALL=/path/to/picture.jpg tools/nested.sh tests/m5-session.sh /tmp/out   # a surface, in its own Hyprland
 ```
 
-Fonts: Sofia Sans (OFL) and Phosphor (MIT), licences in `assets/fonts`.
+## License
+
+Monolit is licensed under the [GNU General Public License v3.0](LICENSE). The bundled fonts keep their own licences: Sofia Sans (OFL) and Phosphor (MIT), see `assets/fonts`.
