@@ -32,5 +32,6 @@ hyprctl output remove SECOND > /dev/null; sleep .8; check "bar leaves with the m
 pid=$(pgrep -f "qs -p $PWD --no-color" | head -1); sleep 1
 echo "idle: $(tools/measure.sh "$pid" 5)"
 t0=$(date +%s%3N); for _ in 1 2 3 4 5; do $m volume get > /dev/null; done; echo "ipc call: $(( ($(date +%s%3N) - t0) / 5 )) ms"
+check "status while running" "$($m status)" running; [ "$(qs -p /nonexistent ipc show > /dev/null 2>&1; echo $?)" != 0 ] || echo "FAIL status cannot tell a stopped shell"
 warnings=$(grep -vE 'INFO|portal|Parse error' "$out/shell.log" | sort | uniq -c)
 check "no QML warnings" "$warnings" ""

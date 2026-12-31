@@ -1,5 +1,5 @@
 """Real pointer input for the test session, over wlr-virtual-pointer.
-Usage: pointer.py click X Y [BUTTON] [SECONDS] | drag X1 Y1 X2 Y2 | scroll X Y STEPS"""
+Usage: pointer.py click X Y [BUTTON] [SECONDS] | drag X1 Y1 X2 Y2 [HOLD_SECONDS] | scroll X Y STEPS"""
 import os, socket, struct, subprocess, sys, time
 
 sock = socket.socket(socket.AF_UNIX); sock.connect(f"{os.environ['XDG_RUNTIME_DIR']}/{os.environ['WAYLAND_DISPLAY']}")
@@ -31,6 +31,7 @@ if what == "click":
 elif what == "drag":
     button(272, 1)
     for i in range(1, 6): move(a[0] + (a[2] - a[0]) * i / 5, a[1] + (a[3] - a[1]) * i / 5)
+    time.sleep(a[4] if len(a) > 4 else 0)
     button(272, 0)
 elif what == "scroll":
     for _ in range(abs(int(a[2]))):
