@@ -56,7 +56,7 @@ Item {
             width: Metrics.block * 2
             height: list.height
             Rectangle { anchors.fill: parent; color: Colors.inkRaised }
-            Image { anchors.fill: parent; source: `file://${encodeURI(Wallpapers.at(cell.index))}`; sourceSize: Qt.size(width, height); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+            Image { anchors.fill: parent; source: Paths.url(Wallpapers.at(cell.index)); sourceSize: Qt.size(width, height); fillMode: Image.PreserveAspectCrop; asynchronous: true }
             Rectangle { visible: cell.current; width: parent.width; height: Metrics.s; color: Colors.accent }
             TapHandler {
                 // First click previews, a click on the current one keeps it.

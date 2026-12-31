@@ -19,6 +19,7 @@ Item {
         action("lock", "power.lock", "lock", () => Session.run("lock")), action("sleep", "power.sleep", "moon", () => Session.run("sleep")),
         action("random", "action.randomWallpaper", "shuffle", () => Wallpapers.random()), action("night", "system.night", "moon", () => NightLight.on = !NightLight.on),
         action("dnd", "system.dnd", "bellSlash", () => Config.set("notifications.dnd", !Notifs.silent)), action("awake", "system.awake", "coffee", () => Awake.on = !Awake.on),
+        action("editor", "action.editor", "layout", () => Editor.open("desktop")), action("lockEditor", "action.lockEditor", "layout", () => Editor.open("lock")),
         action("bar", "action.bar", "eyeSlash", () => Config.set("bar.visible", !Config.values["bar.visible"]))
     ].map(a => Object.assign(a, { detail: I18n.t("launcher.action") }))
 

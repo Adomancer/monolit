@@ -13,7 +13,7 @@ Singleton {
     onWallpaperChanged: if (!wallpaper) picked = Picker.FALLBACK
 
     ColorQuantizer {
-        source: root.configured === "auto" && root.wallpaper ? `file://${encodeURI(root.wallpaper)}` : ""
+        source: root.configured === "auto" && root.wallpaper ? Paths.url(root.wallpaper) : ""
         depth: 4
         rescaleSize: 96
         onColorsChanged: if (colors.length) root.picked = Picker.pickAccent(Array.from(colors, c => c.toString()))

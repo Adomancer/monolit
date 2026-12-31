@@ -8,7 +8,6 @@ import "../logic/config.mjs" as Schema
 // A broken file is never overwritten: the last good values stay in use and `problem` says why.
 Singleton {
     id: root
-    readonly property string dir: Quickshell.env("MONOLIT_CONFIG_DIR") || `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/monolit`
     property var values: Schema.defaults()
     property var raw: ({})
     property bool usable: true
@@ -33,7 +32,7 @@ Singleton {
 
     FileView {
         id: file
-        path: `${root.dir}/config.json`
+        path: `${Paths.config}/config.json`
         blockLoading: true
         watchChanges: true
         printErrors: false

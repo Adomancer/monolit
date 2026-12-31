@@ -20,6 +20,8 @@ Singleton {
     readonly property int hero: 92
     readonly property int huge: 140
 
+    readonly property int poster: 420
+
     FontLoader { id: sans; source: "../assets/fonts/SofiaSans.ttf" }
     FontLoader { id: condensed; source: "../assets/fonts/SofiaSansExtraCondensed.ttf" }
     FontLoader { id: phosphor; source: "../assets/fonts/Phosphor.ttf" }

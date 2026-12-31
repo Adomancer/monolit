@@ -24,6 +24,7 @@ for key, panel in pairs({
 }) do
     hl.bind(key, hl.dsp.exec_cmd(cmd .. "panel toggle " .. panel))
 end
+hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd(cmd .. "editor open desktop"))
 hl.bind("SUPER + A", hl.dsp.exec_cmd(cmd .. "bar toggle"))
 
 -- Monolit moves its own slabs; Hyprland must not animate them again.

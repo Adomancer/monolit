@@ -21,6 +21,8 @@ export const SCHEMA = {
     "notifications.max": { value: 3, min: 1, max: 6 },
     "night.temperature": { value: 4000, min: 1500, max: 6000 },
     "weather.place": { value: "" },
+    "lyrics.online": { value: true },
+    "lyrics.folder": { value: "" },
     "audio.step": { value: 5, min: 1, max: 20 },
     "audio.max": { value: 100, min: 100, max: 150 },
 };

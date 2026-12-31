@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.components
 import qs.services
 import qs.theme
+import qs.widgets
 
 // The desktop picture. A new one wipes in from the left with a hard edge, then the old one is freed.
 PanelWindow {
@@ -13,11 +14,10 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: Colors.ink
-    mask: Region {}
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "monolit-backdrop"
 
-    readonly property string wanted: Wallpapers.shown ? `file://${encodeURI(Wallpapers.shown)}` : ""
+    readonly property string wanted: Paths.url(Wallpapers.shown)
     onWantedChanged: load()
     Component.onCompleted: load()
     function load(): void {
@@ -54,4 +54,5 @@ PanelWindow {
             onFinished: { under.source = over.source; window.width = 0; over.source = ""; }
         }
     }
+    WidgetCanvas { anchors.fill: parent; widgets: Layouts.layout.desktop }
 }

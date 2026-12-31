@@ -7,7 +7,6 @@ import Quickshell.Io
 Singleton {
     id: root
     property var uses: ({})
-    readonly property string dir: Quickshell.env("MONOLIT_STATE_DIR") || `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/monolit`
     readonly property var list: DesktopEntries.applications.values.filter(e => !e.noDisplay)
         .map(e => ({ kind: "app", id: e.id, name: e.name, detail: e.genericName, picture: e.icon, extra: [e.genericName, ...e.keywords], entry: e }))
 
@@ -25,7 +24,7 @@ Singleton {
     }
     FileView {
         id: file
-        path: `${root.dir}/launches.json`
+        path: `${Paths.state}/launches.json`
         printErrors: false
         onLoaded: try { root.uses = JSON.parse(text()); } catch (e) { console.warn("launches.json is unreadable, starting over"); }
     }

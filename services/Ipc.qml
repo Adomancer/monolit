@@ -42,6 +42,17 @@ Scope {
         function get(): string { return Wallpapers.saved; }
     }
     IpcHandler {
+        target: "editor"
+        function open(place: string): bool { return Editor.open(place); }
+        function cancel(): void { Editor.cancel(); }
+    }
+    IpcHandler {
+        target: "lyrics"
+        function earlier(): void { Lyrics.nudge(0.2); }
+        function later(): void { Lyrics.nudge(-0.2); }
+        function state(): string { return `${Lyrics.state} ${Lyrics.index} ${Lyrics.shift}`; }
+    }
+    IpcHandler {
         target: "bar"
         function toggle(): bool { return Config.set("bar.visible", !Config.values["bar.visible"]); }
     }

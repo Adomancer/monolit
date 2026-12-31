@@ -3,15 +3,12 @@ import Quickshell
 import qs.components
 import qs.services
 import qs.theme
-import "../../logic/calendar.mjs" as Calendar
 import "../../logic/weather.mjs" as Sky
 
 Page {
     id: root
     property int shift: 0
     readonly property date first: new Date(clock.date.getFullYear(), clock.date.getMonth() + shift, 1)
-    readonly property string todayKey: Calendar.key(clock.date)
-    readonly property int cell: Metrics.panel / 7
     SystemClock { id: clock; precision: SystemClock.Hours; onDateChanged: Weather.refresh() }
     Component.onCompleted: Weather.refresh()
     Connections { target: Weather; function onPlaceChanged(): void { Weather.refresh(); } }
@@ -28,24 +25,7 @@ Page {
         Press { name: "this month"; base: "transparent"; width: Metrics.module * 8; height: Metrics.row; onClicked: root.shift = 0; Label { anchors.centerIn: parent; strong: true; text: `${I18n.locale.standaloneMonthName(root.first.getMonth())} ${root.first.getFullYear()}` } }
         Press { name: "next month"; base: "transparent"; width: Metrics.module * 2; height: Metrics.row; onClicked: root.shift++; Icon { anchors.centerIn: parent; name: "caretRight" } }
     }
-    Grid {
-        columns: 7
-        Repeater {
-            model: 7
-            Label { required property int index; width: root.cell; height: Metrics.xl; horizontalAlignment: Text.AlignHCenter; text: I18n.locale.dayName((index + 1) % 7, Locale.ShortFormat).slice(0, 3); color: Colors.muted; font.pixelSize: Fonts.small }
-        }
-        Repeater {
-            model: Calendar.weeks(root.first.getFullYear(), root.first.getMonth())
-            Rectangle {
-                required property var modelData
-                readonly property bool today: modelData.key === root.todayKey
-                width: root.cell
-                height: Metrics.module
-                color: today ? Colors.accent : "transparent"
-                Label { anchors.centerIn: parent; text: parent.modelData.day; strong: parent.today; color: parent.today ? Colors.onAccent : parent.modelData.inMonth ? Colors.paper : Colors.muted; opacity: parent.modelData.inMonth ? 1 : .5 }
-            }
-        }
-    }
+    MonthGrid { width: Metrics.panel; height: Metrics.module * 7; month: root.first; today: clock.date }
     Heading { text: Weather.shownPlace || I18n.t("weather.title"); action: Weather.place ? I18n.t("weather.change") : ""; onClicked: Config.set("weather.place", "") }
     Field { visible: !Weather.place; placeholder: I18n.t("today.place"); onAccepted: t => { if (t.trim()) Config.set("weather.place", t.trim()); } onCancelled: Panels.close() }
     Note { visible: !!Weather.place && !!Weather.problem; text: I18n.t(Weather.problem === "offline" ? "today.offline" : "today.unknownPlace") }

@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.surfaces.bar
+import qs.surfaces.editor
 import qs.surfaces.launcher
 import qs.surfaces.notifications
 import qs.surfaces.osd
@@ -43,6 +44,7 @@ ShellRoot {
         pages: ({ wallpaper: wallpaperPage })
         Component { id: wallpaperPage; Picker {} }
     }
+    LazyLoader { active: Editor.active; EditorWindow {} }
     Popups {}
     OsdWindow {}
 }
