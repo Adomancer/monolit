@@ -31,7 +31,7 @@ check "records the chosen area" "$(grep -o 'region -region [^ ]*' "$cfg/recorder
 $m capture stop; sleep .8; check "stopping keeps the file" "$(ls "$cfg/videos" | grep -c 'mp4$')" 1; shot recorded
 $m capture record > /dev/null; sleep .8; key Return; sleep .8; check "records the whole screen" "$(tail -1 "$cfg/recorder.log" | grep -o -- "-w $SCREEN ")" "-w $SCREEN "; $m capture record > /dev/null; sleep .6; check "the same key stops it" "$(tail -1 "$cfg/recorder.log")" stopped
 $m settings toggle; sleep 1; shot settings; for k in Tab Tab Return; do key $k; done; sleep .5; shot settings-bar
-$m config set apps.colors true > /dev/null; sleep .9; check "colour files" "$(ls "$cfg/colors" | tr '\n' ' ')" "colors.json gtk.css kitty.conf "
+$m config set apps.colors true > /dev/null; sleep .9; check "colour files" "$(ls "$cfg/colors" | tr '\n' ' ')" "colors.json gtk.css kitty.conf ski.json "
 $m config set language id > /dev/null; sleep .4; shot settings-id
 $m settings toggle; sleep .5; echo "idle: $(tools/measure.sh $shell 3)"
 check "no QML warnings" "$(grep -vE 'INFO|portal|qt.svg' "$out/shell.log" | sort | uniq -c)" ""

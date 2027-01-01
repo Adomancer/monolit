@@ -6,6 +6,7 @@ usage() {
     cat <<'T'
 monolit start | stop | restart | status | log
 monolit doctor | update | rollback | uninstall [--purge]
+monolit apps on | off
 monolit lock [--wait]
 monolit volume up | down | mute | mic | get
 monolit brightness up | down | get
@@ -52,6 +53,7 @@ case "${1:-}" in
     doctor) exec "$root/tools/doctor.sh" ;;
     update | rollback) exec "$root/tools/update.sh" "$1" ;;
     uninstall) shift; exec "$root/tools/uninstall.sh" "$@" ;;
+    apps) shift; exec "$root/tools/apps.sh" "$@" ;;
     status) if qs -p "$root" ipc show > /dev/null 2>&1; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
     volume | brightness | media | notifications | wallpaper | editor | lyrics | capture | settings | panel | bar | style | osd | config)

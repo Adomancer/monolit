@@ -6,6 +6,7 @@ conf=${XDG_CONFIG_HOME:-$HOME/.config}
 [ "$root" = "${XDG_DATA_HOME:-$HOME/.local/share}/monolit" ] || { echo "monolit: $root is a working copy, not an installed one" >&2; exit 1; }
 [ -z "$(git -C "$root" status --porcelain)" ] || { echo "monolit: $root has files of yours in it; move them first" >&2; git -C "$root" status --short >&2; exit 1; }
 "$root/bin/monolit" stop > /dev/null 2>&1 || true
+"$root/tools/apps.sh" off || true
 hypr=$conf/hypr/hyprland.lua
 if grep -qs -- '-- monolit$' "$hypr"; then
     cp -p "$hypr" "$hypr.with-monolit"

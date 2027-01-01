@@ -5,7 +5,7 @@ import Quickshell.Io
 import qs.theme
 import "../logic/appcolors.mjs" as Logic
 
-// Writes colour files for kitty and GTK into Monolit's own folder. Other programs only see them if their config includes them.
+// Writes colour files for kitty, Ski and GTK into Monolit's own folder. tools/apps.sh connects kitty and Ski to them.
 Singleton {
     id: root
     readonly property string dir: `${Paths.config}/colors`
@@ -16,6 +16,8 @@ Singleton {
     function start(): void { started = true; }
     onOnChanged: settle.restart()
     onAccentChanged: settle.restart()
+    // The palette can change without the accent, and one palette is made from it.
+    Connections { target: Colors; function onInkChanged(): void { settle.restart(); } }
     Timer { id: settle; interval: 400; onTriggered: if (root.on) root.write() }
 
     function write(): void {
@@ -23,10 +25,11 @@ Singleton {
         kitty.setText(files["kitty.conf"]);
         gtk.setText(files["gtk.css"]);
         json.setText(files["colors.json"]);
-        // Running kitty windows reload their config on this signal.
-        if (Quickshell.env("MONOLIT_TEST") !== "1") Quickshell.execDetached(["pkill", "-USR1", "-x", "kitty"]);
+        ski.setText(files["ski.json"]);
     }
     FileView { id: kitty; path: `${root.dir}/kitty.conf`; preload: false; printErrors: false }
+    // Written last, so everything is there when the running programs are told.
+    FileView { id: ski; path: `${root.dir}/ski.json`; preload: false; printErrors: false; onSaved: Quickshell.execDetached([Quickshell.shellPath("tools/apps.sh"), "sync"]) }
     FileView { id: gtk; path: `${root.dir}/gtk.css`; preload: false; printErrors: false }
     FileView { id: json; path: `${root.dir}/colors.json`; preload: false; printErrors: false }
 }

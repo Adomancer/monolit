@@ -303,7 +303,7 @@ export default {
     "hint.bar.autohide": "Until the pointer touches the edge",
     "hint.bar.logo": "It opens the launcher",
     "hint.bar.showTitle": "While no song is playing",
-    "hint.apps.colors": "kitty and GTK follow the accent",
+    "hint.apps.colors": "kitty, Ski and GTK follow the accent",
     "hint.launcher.learn": "What you open often comes first",
     "hint.launcher.web": "Offered below the other results",
     "hint.notifications.dnd": "Kept in the list, not shown on screen",

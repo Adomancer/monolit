@@ -57,7 +57,7 @@ export const SCHEMA = {
     "windows.rounding": { value: 0, min: 0, max: 30 },
     "windows.border": { value: 0, min: 0, max: 8 },
     "windows.inactive": { value: 100, min: 50, max: 100 },
-    "apps.colors": { value: false },
+    "apps.colors": { value: true },
     "capture.folder": { value: "~/Pictures/Screenshots" },
     "capture.videos": { value: "~/Videos/Recordings" },
     "capture.languages": { value: "eng", check: v => /^[A-Za-z_+]{3,60}$/.test(v) },

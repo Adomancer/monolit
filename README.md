@@ -133,7 +133,7 @@ cd monolit
 
 A menu opens: pick what to install and which style to start with. **Preview** goes through the same choices and only shows what would happen. Later, `monolit` without a command opens the menu again to update, check the setup, add packages or uninstall. To skip the menu, use `--yes`, `--no-packages` or `--dry-run`.
 
-It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config at all, it writes a small one with your keyboard layout and the keys below, and turns on these in the menu: kitty, Firefox (the default browser), the file manager [Ski](https://github.com/ilyamiro/Ski), Loupe, mpv and Papers to open files, fonts, and the sound, network, Bluetooth and battery services the panels need. If you already have a config, they are in the menu but off. Ski is not a package: one checked release is copied into `/usr/local`, and neither `dnf`, `pacman` nor `monolit update` updates it. An old `hyprland.conf` is never touched: the installer stops and tells you.
+It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config, or only the example Hyprland writes by itself, which is then backed up, it writes a small one with your keyboard layout and the keys below, and turns on these in the menu: kitty, Firefox (the default browser), the file manager [Ski](https://github.com/ilyamiro/Ski), Loupe, mpv and Papers to open files, fonts, and the sound, network, Bluetooth and battery services the panels need. If you already have a config, they are in the menu but off. Ski is not a package: one checked release is copied into `/usr/local`, and neither `dnf`, `pacman` nor `monolit update` updates it. An old `hyprland.conf` is never touched: the installer stops and tells you.
 
 On a fresh Fedora Workstation that is all you need: log out, then choose Hyprland with the gear on the login screen. On Arch and minimal Fedora, restart once so that Bluetooth and the network service start. The installer leaves NetworkManager off if another network program is in use, and it does not install a login screen; without one, run `start-hyprland` from a text console.
 
@@ -177,7 +177,8 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 - Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
 - Lyrics send the title and artist to lrclib.net, and to NetEase (music.163.com) for the time of each word. You can turn off either in Settings. Spelling them in Latin letters happens on your computer, with `mecab` and `uconv`.
 - Screen time keeps app names and durations in `~/.local/state/monolit/usage.json`, never window titles, and sends nothing. You can turn it off or clear it in Settings.
-- Set `apps.colors` to write colour files to `~/.config/monolit/colors/`. Use them with `include ~/.config/monolit/colors/kitty.conf` in kitty or an `@import` in `gtk.css`.
+- `monolit apps on` gives kitty and Ski Monolit's look, in colours that follow the wallpaper, also in open windows. It adds lines to `kitty.conf` after a backup and chooses the theme Monolit in Ski; `monolit apps off` puts both back. Lines of your own below Monolit's in `kitty.conf` win.
+- The colours are in `~/.config/monolit/colors/`, also for GTK with an `@import` in `gtk.css`. Turn off `apps.colors` to stop writing them.
 
 ## Development
 
@@ -185,6 +186,8 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
+tests/apps.sh                                  # kitty and Ski, connecting and letting go
+WALL=a.jpg WALL2=b.jpg tools/nested.sh tests/apps-session.sh /tmp/out   # both following the wallpaper
 tests/install-menu.sh                          # its menu, with real keys in tmux
 for p in panels launcher windows widgets texts lock; do tools/nested.sh tests/geometry-session.sh /tmp/out slabs $p & done; wait   # overlaps, cut text, corners
 for p in window controls carved slabs stones look; do tools/nested.sh tests/settings-session.sh /tmp/out $p & done; wait   # needs WALL too

@@ -303,7 +303,7 @@ export default {
     "hint.bar.autohide": "Sampai kursor menyentuh tepi",
     "hint.bar.logo": "Untuk membuka launcher",
     "hint.bar.showTitle": "Selama tidak ada lagu",
-    "hint.apps.colors": "kitty dan GTK mengikuti aksen",
+    "hint.apps.colors": "kitty, Ski dan GTK mengikuti aksen",
     "hint.launcher.learn": "Yang sering dibuka muncul duluan",
     "hint.launcher.web": "Ditawarkan di bawah hasil lain",
     "hint.notifications.dnd": "Tetap tercatat, tidak muncul di layar",
