@@ -47,6 +47,7 @@ for place in top bottomLeft; do
 done ;;
 look)
 set bar.layout '"launcher workspaces clock | volume title | tray status power"'; set bar.marks dots; set clock.format HH:mm:ss; sleep .5; shot parts
+set bar.logo false; sleep .4; shot no-logo; set bar.logo true
 check "a wrong layout is refused" "$($m config set bar.layout '"clock clock | | "')" false
 set look.palette forest; set look.opacity 70; set look.blur true; set look.scale 85; set look.roundness 50; sleep .6; $m panel toggle system > /dev/null; sleep .6; shot look; $m panel close
 $m settings toggle; sleep .8; shot look-settings; $m settings toggle

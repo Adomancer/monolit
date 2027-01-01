@@ -25,7 +25,7 @@ export const GROUPS = [
         section("place", toggle("bar.visible"), choice("bar.position"), toggle("bar.autohide"), number("bar.size", 5, "percent", { late: true })),
         section("workspaces", choice("bar.marks"), number("bar.workspaces", 1), toggle("bar.hideEmpty")),
         section("clock", own("clock.format", "clock"), toggle("bar.date")),
-        section("details", toggle("bar.showTitle"), toggle("bar.bluetooth"), toggle("bar.batteryPercent"), number("bar.lowBattery", 5, "percent")),
+        section("details", toggle("bar.logo"), toggle("bar.showTitle"), toggle("bar.bluetooth"), toggle("bar.batteryPercent"), number("bar.lowBattery", 5, "percent")),
     ] },
     { id: "desktop", icon: "image", sections: [
         section("wallpaper", text("wallpapers")),

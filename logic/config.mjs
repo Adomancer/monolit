@@ -32,6 +32,7 @@ export const SCHEMA = {
     "bar.bluetooth": { value: true },
     "bar.batteryPercent": { value: true },
     "bar.workspaces": { value: 5, min: 1, max: 10 },
+    "bar.logo": { value: true },
     "bar.showTitle": { value: true },
     "bar.lowBattery": { value: 15, min: 5, max: 50 },
     "clock.format": { value: "HH:mm" },
