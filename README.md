@@ -128,13 +128,14 @@ Also in it:
 ```sh
 git clone https://github.com/Adomancer/monolit.git
 cd monolit
-./install.sh --dry-run   # shows every step, changes nothing
 ./install.sh
 ```
 
-It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config at all, it writes a small one with your keyboard layout and the keys below, and installs kitty, Firefox and the file manager [Ski](https://github.com/ilyamiro/Ski) for it. Ski is not a package: one checked release is copied into `/usr/local`, and neither `dnf`, `pacman` nor `monolit update` updates it. An old `hyprland.conf` is never touched: the installer stops and tells you.
+A menu opens: pick what to install and which style to start with. **Preview** goes through the same choices and only shows what would happen. Later, `monolit` without a command opens the menu again to update, check the setup, add packages or uninstall. To skip the menu, use `--yes`, `--no-packages` or `--dry-run`.
 
-On a fresh Fedora Workstation that is all you need: log out, then choose Hyprland with the gear on the login screen. Arch and minimal Fedora installs come without some things the installer leaves to you: sound (PipeWire and WirePlumber), NetworkManager, BlueZ, UPower, fonts and a login screen. Without a login screen, run `start-hyprland` from a text console.
+It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config at all, it writes a small one with your keyboard layout and the keys below, and turns on these in the menu: kitty, Firefox (the default browser), the file manager [Ski](https://github.com/ilyamiro/Ski), Loupe, mpv and Papers to open files, fonts, and the sound, network, Bluetooth and battery services the panels need. If you already have a config, they are in the menu but off. Ski is not a package: one checked release is copied into `/usr/local`, and neither `dnf`, `pacman` nor `monolit update` updates it. An old `hyprland.conf` is never touched: the installer stops and tells you.
+
+On a fresh Fedora Workstation that is all you need: log out, then choose Hyprland with the gear on the login screen. On Arch and minimal Fedora, restart once so that Bluetooth and the network service start. The installer leaves NetworkManager off if another network program is in use, and it does not install a login screen; without one, run `start-hyprland` from a text console.
 
 Put wallpapers in `~/Pictures/Wallpapers`. For NVIDIA cards, read [Hyprland's notes](https://wiki.hypr.land/nvidia/) first; the installer does not install drivers.
 
@@ -184,6 +185,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
+tests/install-menu.sh                          # its menu, with real keys in tmux
 for p in panels launcher windows widgets texts lock; do tools/nested.sh tests/geometry-session.sh /tmp/out slabs $p & done; wait   # overlaps, cut text, corners
 for p in window controls carved slabs stones look; do tools/nested.sh tests/settings-session.sh /tmp/out $p & done; wait   # needs WALL too
 WALL=/path/to/picture.jpg tools/nested.sh tests/m5-session.sh /tmp/out   # a surface, in its own Hyprland

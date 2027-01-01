@@ -16,6 +16,7 @@ h=$HOME/.config/hypr/hyprland.lua; dir=$HOME/.local/share/monolit; printf 'hl.co
 "$t/src/install.sh" --dry-run > "$t/dry.txt"; check "dry run changes nothing" "$(find "$HOME" -type f | wc -l) $(cmp "$h" "$t/original" && echo same)" "1 same"
 "$t/src/install.sh" --yes > "$t/1.txt" 2>&1 || cat "$t/1.txt"
 check "a folder for wallpapers" "$(ls -d "$HOME/Pictures/Wallpapers")" "$HOME/Pictures/Wallpapers"
+check "no apps for someone who has a config" "$(grep -c 'kitty\|pipewire' "$t/sudo.log")" 0
 check "packages through sudo" "$(grep -c 'install .*quickshell\|-S .*quickshell' "$t/sudo.log")" 1
 check "newest release, not v0.9.0 and not main" "$(git -C "$dir" describe --tags)" v0.10.0
 check "one line in hyprland.lua" "$(diff "$t/original" "$h" | grep -c monolit.lua)" 1
@@ -40,10 +41,14 @@ rm -rf "$dir" "$HOME/.local/bin/monolit" "$HOME/.config/hypr" "$t/sudo.log"
 mkdir -p "$t/ski/usr/bin" "$t/ski/usr/share/dbus-1/services"; echo ski > "$t/ski/usr/bin/ski"; echo 'Exec=/usr/bin/ski --portal' > "$t/ski/usr/share/dbus-1/services/a.service"; tar -czf "$t/ski.tar.gz" -C "$t/ski" usr
 printf '#!/bin/sh\ncp "%s/ski.tar.gz" "$3"\n' "$t" > "$t/fake/curl"; chmod +x "$t/fake/curl"
 plain=$t/fake:$HOME/.local/bin:/usr/bin:/bin
-PATH=$plain "$t/src/install.sh" --yes > "$t/2.txt" 2>&1 || cat "$t/2.txt"
+printf '#!/bin/sh\n[ "$3" = iwd ]\n' > "$t/fake/systemctl"; chmod +x "$t/fake/systemctl"
+mkdir "$t/apps"; touch "$t/apps/"{firefox,mpv,org.gnome.Papers,org.gnome.Loupe}.desktop; printf '[Default Applications]\nimage/png=mine.desktop\n' > "$HOME/.config/mimeapps.list"
+MONOLIT_APPS=$t/apps PATH=$plain "$t/src/install.sh" --yes > "$t/2.txt" 2>&1 || cat "$t/2.txt"
 check "a changed Ski is refused, the rest goes on" "$(grep -c 'Ski was not installed' "$t/2.txt") $(grep -c '/usr/local' "$t/sudo.log") $(ls "$dir/install.sh")" "1 0 $dir/install.sh"
 check "a new config with Monolit in it" "$(grep -c 'SUPER + Return' "$h") $(grep -c -- '-- monolit$' "$h")" "1 1"
-check "the terminal is installed too" "$(grep -c 'kitty' "$t/sudo.log")" 1
+check "apps, fonts and sound are installed too" "$(grep -c 'pipewire.*kitty firefox loupe mpv papers' "$t/sudo.log") $(grep -c satty "$t/sudo.log")" "1 0"
+check "each app opens its files, but not over a choice made before" "$(grep -E '^(x-scheme-handler/https|application/pdf|image/png|video/mp4)=' "$HOME/.config/mimeapps.list" | sort | tr '\n' ' ')" "application/pdf=org.gnome.Papers.desktop image/png=mine.desktop video/mp4=mpv.desktop x-scheme-handler/https=firefox.desktop "
+check "services are turned on, without a second network program" "$(grep -o 'enable bluetooth\|enable NetworkManager' "$t/sudo.log") $(grep -c 'stays off because iwd' "$t/2.txt")" "enable bluetooth 1"
 check "the keyboard of the system" "$(grep -c 'kb_layout = "de", kb_variant = "nodeadkeys"' "$h")" 1
 if command -v Hyprland > /dev/null; then check "Hyprland accepts the new config" "$(Hyprland --verify-config --config "$h" 2>&1 | tail -1)" "config ok"; fi
 # Collects every key both files bind, with a stand-in for hl.
