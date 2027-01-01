@@ -31,3 +31,27 @@ monolit uninstall > /dev/null; check "removed" "$(ls -d "$dir" "$HOME/.local/bin
 check "hyprland.lua without the line" "$(grep -c monolit "$h") $(grep -c gaps_in "$h")" "0 1"; check "settings stay" "$(cat "$HOME/.config/monolit/config.json")" "{}"
 mkdir -p "$dir"; "$t/src/install.sh" --no-packages > /dev/null 2>&1; check "a folder that is not Monolit's is left alone" "$? $(ls -A "$dir")" "1 "; rmdir "$dir"
 echo 'this is not lua(' > "$h"; cp "$h" "$t/broken"; "$t/src/install.sh" --no-packages > /dev/null 2>&1; check "a rejected config is put back" "$(cmp "$h" "$t/broken" && echo same)" same
+# No Hyprland config yet: the installer writes one. A stand-in names the keyboard.
+printf '#!/bin/sh\nprintf "   X11 Layout: de\\n  X11 Variant: nodeadkeys\\n"\n' > "$t/fake/localectl"; chmod +x "$t/fake/localectl"
+rm -rf "$dir" "$HOME/.local/bin/monolit" "$HOME/.config/hypr" "$t/sudo.log"
+"$t/src/install.sh" --dry-run > "$t/dry.txt"; check "dry run without a config writes nothing" "$(ls -d "$HOME/.config/hypr" 2>/dev/null) $(grep -c 'would write a new' "$t/dry.txt")" " 1"
+"$t/src/install.sh" --yes > "$t/2.txt" 2>&1 || cat "$t/2.txt"
+check "a new config with Monolit in it" "$(grep -c 'SUPER + Return' "$h") $(grep -c -- '-- monolit$' "$h")" "1 1"
+check "the terminal is installed too" "$(grep -c 'kitty' "$t/sudo.log")" 1
+check "the keyboard of the system" "$(grep -c 'kb_layout = "de", kb_variant = "nodeadkeys"' "$h")" 1
+if command -v Hyprland > /dev/null; then check "Hyprland accepts the new config" "$(Hyprland --verify-config --config "$h" 2>&1 | tail -1)" "config ok"; fi
+# Collects every key both files bind, with a stand-in for hl.
+lua=$(command -v lua luajit | head -1)
+if [ "$lua" ]; then check "no key is bound twice" "$("$lua" - "$h" << 'EOF'
+local any; any = setmetatable({}, { __index = function() return any end, __call = function() return any end })
+local seen = {}
+hl = setmetatable({ bind = function(k) k = k:lower():gsub(" ", ""); if seen[k] then print(k) end; seen[k] = true end }, { __index = any })
+dofile(arg[1])
+EOF
+)" ""; else echo "skip no key is bound twice: no lua"; fi
+"$t/src/install.sh" --no-packages > /dev/null; check "installing again keeps the new config" "$(grep -c -- '-- monolit$' "$h")" 1
+monolit uninstall > /dev/null; check "the config outlives Monolit" "$(grep -c 'SUPER + Return' "$h") $(grep -c -- '-- monolit$' "$h")" "1 0"
+rm -rf "$HOME/.config/hypr"; mkdir "$HOME/.config/hypr"; echo 'gaps_in = 5' > "${h%.lua}.conf"
+"$t/src/install.sh" --no-packages > /dev/null 2>&1; check "an old hyprland.conf stops the install" "$? $(ls "$HOME/.config/hypr") $(ls -d "$dir" 2>/dev/null)" "1 hyprland.conf "
+rm "${h%.lua}.conf"; printf '#!/bin/sh\nexit 1\n' > "$t/fake/Hyprland"; chmod +x "$t/fake/Hyprland"
+"$t/src/install.sh" --no-packages > /dev/null 2>&1; check "a rejected new config is removed" "$? $(ls "$HOME/.config/hypr")" "1 "

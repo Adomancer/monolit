@@ -119,7 +119,7 @@ Also in it:
 
 ## Requirements
 
-- Hyprland 0.55 or newer with a Lua config (`hyprland.lua`)
+- Hyprland 0.55 or newer with a Lua config (`hyprland.lua`). On Fedora and Arch the installer brings both if you have neither.
 - Quickshell 0.3 or newer. Fedora's own package is older; the installer uses a COPR.
 - Fedora or Arch for the installer. On other systems, install the programs yourself and use `--no-packages`.
 
@@ -132,7 +132,11 @@ cd monolit
 ./install.sh
 ```
 
-It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. Turn off your current bar, launcher and notification program yourself, then run `monolit doctor`: it also reports keys that are bound twice.
+It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config at all, it writes a small one with your keyboard layout and the keys below. An old `hyprland.conf` is never touched: the installer stops and tells you.
+
+It does not install a login screen. Choose Hyprland on the one you have, or run `start-hyprland` from a text console.
+
+If you already use Hyprland, turn off your current bar, launcher and notification program yourself, then run `monolit doctor`: it also reports keys that are bound twice.
 
 `monolit update` moves to the newest release, `monolit rollback` goes back, and `monolit uninstall` removes it.
 
@@ -148,6 +152,17 @@ It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one l
 | `SUPER+SHIFT+E` / `SUPER+H` | Widget editor / settings |
 | `SUPER+SHIFT+S` | Next style |
 | `SUPER+A` / `SUPER+R` | Hide the bar / restart the shell |
+
+The config the installer writes for a new Hyprland adds these:
+
+| Key | Does |
+|---|---|
+| `SUPER+Return` / `SUPER+F` | Terminal (kitty) / browser (Firefox) |
+| `SUPER+Q` / `SUPER+ALT+F` / `SUPER+SHIFT+F` | Close / maximize / float the window |
+| `SUPER+arrows` | Move the focus; with `CTRL` move the window, with `SHIFT` resize it |
+| `SUPER+1`…`0` | Go to a workspace; with `SHIFT`, take the window along |
+| `SUPER+Space` | Play or pause |
+| `SUPER+SHIFT+Q` | Leave Hyprland |
 
 Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them. `monolit help` lists every command.
 
