@@ -21,7 +21,7 @@ Black stone, giant type, and one accent colour taken from your wallpaper.
 </div>
 
 > [!NOTE]
-> **Not released yet.** Tested on one Fedora 44 laptop. Arch and setups with several monitors have had little testing.
+> **Early release.** Tested on one Fedora 44 laptop. Arch and setups with several monitors have had little testing.
 
 ## Three styles
 
