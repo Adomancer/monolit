@@ -132,9 +132,11 @@ cd monolit
 ./install.sh
 ```
 
-It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config at all, it writes a small one with your keyboard layout and the keys below. An old `hyprland.conf` is never touched: the installer stops and tells you.
+It writes to `~/.local/share/monolit` and `~/.local/bin/monolit`, and adds one line to `hyprland.lua` after making a backup. If you have no Hyprland config at all, it writes a small one with your keyboard layout and the keys below, and installs kitty, Firefox and the file manager [Ski](https://github.com/ilyamiro/Ski) for it. Ski is not a package: one checked release is copied into `/usr/local`, and neither `dnf`, `pacman` nor `monolit update` updates it. An old `hyprland.conf` is never touched: the installer stops and tells you.
 
-It does not install a login screen. Choose Hyprland on the one you have, or run `start-hyprland` from a text console.
+On a fresh Fedora Workstation that is all you need: log out, then choose Hyprland with the gear on the login screen. Arch and minimal Fedora installs come without some things the installer leaves to you: sound (PipeWire and WirePlumber), NetworkManager, BlueZ, UPower, fonts and a login screen. Without a login screen, run `start-hyprland` from a text console.
+
+Put wallpapers in `~/Pictures/Wallpapers`. For NVIDIA cards, read [Hyprland's notes](https://wiki.hypr.land/nvidia/) first; the installer does not install drivers.
 
 If you already use Hyprland, turn off your current bar, launcher and notification program yourself, then run `monolit doctor`: it also reports keys that are bound twice.
 
@@ -157,7 +159,7 @@ The config the installer writes for a new Hyprland adds these:
 
 | Key | Does |
 |---|---|
-| `SUPER+Return` / `SUPER+F` | Terminal (kitty) / browser (Firefox) |
+| `SUPER+Return` / `SUPER+F` / `SUPER+E` | Terminal (kitty) / browser (Firefox) / files (Ski) |
 | `SUPER+Q` / `SUPER+ALT+F` / `SUPER+SHIFT+F` | Close / maximize / float the window |
 | `SUPER+arrows` | Move the focus; with `CTRL` move the window, with `SHIFT` resize it |
 | `SUPER+1`…`0` | Go to a workspace; with `SHIFT`, take the window along |

@@ -25,8 +25,9 @@ main() {
     if [ "$packages" ]; then
         local id; id=$(. /etc/os-release; echo " $ID ${ID_LIKE:-} ")
         local common=(quickshell hyprland hyprsunset brightnessctl cliphist wl-clipboard grim gpu-screen-recorder tesseract cava icu curl libnotify file git)
-        # The new config opens kitty and firefox; the portal lets apps share the screen.
-        [ ! "$starter" ] || common+=(kitty firefox xdg-desktop-portal-hyprland)
+        # The new config opens kitty and firefox, xdg-utils opens links and folders; the portal lets apps share the screen.
+        [ ! "$starter" ] || common+=(kitty firefox xdg-utils xdg-desktop-portal-hyprland)
+        [ ! "$starter" ] || say "Downloads the file manager Ski $ski_version from github.com/ilyamiro/Ski into /usr/local, and opens folders with it"
         case $id in
             *" fedora "*)
                 # Fedora's own quickshell is older than 0.3 and lacks parts Monolit needs.
@@ -36,6 +37,10 @@ main() {
                 say "Arch: installs ${common[*]} tesseract-data-eng qt6-svg. For Japanese lyrics in Latin letters, add mecab-git and mecab-ipadic from the AUR"
                 ask "$yes" "$dry" && run "$dry" sudo pacman -S --needed --noconfirm "${common[@]}" tesseract-data-eng qt6-svg ;;
             *) say "Unknown distribution. Install these yourself: ${common[*]}" ;;
+        esac
+        case $starter$id in 1*" fedora "* | 1*" arch "*)
+            if [ "$dry" ]; then say "would install Ski $ski_version"
+            else ski || say "Ski was not installed, so SUPER+E opens nothing yet. The rest goes on."; fi ;;
         esac
     fi
     if [ -d "$dir" ]; then say "Already installed; use 'monolit update' for a newer version"
@@ -48,6 +53,8 @@ main() {
     fi
     run "$dry" mkdir -p "$(dirname "$bin")"
     run "$dry" ln -sfn "$dir/bin/monolit" "$bin"
+    # There from the start, so that pictures put in it later show up by themselves.
+    [ -e "$HOME/Pictures/Wallpapers" ] || [ -e "${hypr%/hypr/*}/monolit/config.json" ] || run "$dry" mkdir -p "$HOME/Pictures/Wallpapers"
     if grep -qs -- '-- monolit$' "$hypr"; then say "Hyprland already loads Monolit"
     elif [ "$dry" ]; then
         if [ "$starter" ]; then say "would write a new $hypr that loads Monolit"; else say "would add one line to $hypr"; fi
@@ -65,15 +72,45 @@ main() {
         fi
         say "Backup of your Hyprland config: $backup"
     fi
+    ! nvidia_without_driver || say "This computer has an NVIDIA card without NVIDIA's own driver. If Hyprland flickers or does not start, see https://wiki.hypr.land/nvidia/"
     [ "$dry" ] && exit 0
     if [ "$starter" ]; then
         say "" "Installed. Log out and choose Hyprland on the login screen, or run start-hyprland from a text console."
-        say "First keys: SUPER+Return terminal, SUPER+D launcher, SUPER+Q close window, SUPER+SHIFT+Q leave Hyprland"
+        say "First keys: SUPER+Return terminal, SUPER+D launcher, SUPER+E files, SUPER+Q close window, SUPER+SHIFT+Q leave Hyprland"
     else say "" "Installed. Log out and in again, or run: monolit start"
     fi
+    say "Put wallpapers in ~/Pictures/Wallpapers and choose one with SUPER+W"
     say "Check the setup from inside Hyprland with: monolit doctor"
     command -v Hyprland > /dev/null || say "Hyprland itself is not installed yet. Monolit needs 0.55 or newer."
     case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) say "Add ~/.local/bin to your PATH to use the monolit command." ;; esac
+}
+# Neither distribution has Ski. Its RPM clashes with Nautilus over one file, so the archive goes into /usr/local instead.
+# To move to a newer release, change both lines; the sum is in SHA256SUMS of that release.
+ski_version=0.8.0
+ski_sum=74daa4447a04459680c305e6e5fdf2d6e823bfa1dcf0df0b3d6101215f086844
+ski() {
+    if ! type -P ski > /dev/null; then
+        [ "$(uname -m)" = x86_64 ] || { say "Ski has no build for $(uname -m)"; return 1; }
+        local tmp code=0; tmp=$(mktemp -d)
+        curl -fsSL -o "$tmp/ski.tar.gz" "https://github.com/ilyamiro/Ski/releases/download/v$ski_version/ski-$ski_version-x86_64-linux.tar.gz" &&
+            echo "$ski_sum  $tmp/ski.tar.gz" | sha256sum --quiet -c - &&
+            tar -xzf "$tmp/ski.tar.gz" -C "$tmp" &&
+            sed -i 's|/usr/bin/ski|/usr/local/bin/ski|' "$tmp"/usr/share/dbus-1/services/*.service &&
+            chmod -R u=rwX,go=rX "$tmp/usr" &&
+            sudo cp -r --preserve=mode "$tmp/usr/." /usr/local/ || code=1
+        rm -rf -- "$tmp"
+        [ "$code" = 0 ] || return 1
+    fi
+    xdg-mime default ski.desktop inode/directory
+}
+# A display device (class 03) made by NVIDIA (vendor 10de), and no nvidia module loaded.
+nvidia_without_driver() {
+    local sys=${MONOLIT_SYS:-/sys} d
+    [ ! -e "$sys/module/nvidia" ] || return 1
+    for d in "$sys"/bus/pci/devices/*; do
+        [ "$(cat "$d/vendor" 2> /dev/null)" = 0x10de ] && [[ $(cat "$d/class" 2> /dev/null) = 0x03* ]] && return 0
+    done
+    return 1
 }
 monolit_line() { printf '\ndofile("%s/hypr/monolit.lua") -- monolit\n' "$1"; }
 # Without Hyprland there is nothing to check the config with.
@@ -117,6 +154,7 @@ hl.animation({ leaf = "fade", enabled = true, speed = 5, bezier = "myBezier" })
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("firefox"))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("ski"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("~/.local/bin/monolit media toggle"), { locked = true })
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.local/bin/monolit lock"), { locked = true })
 
