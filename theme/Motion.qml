@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Fast, hard stop, no overshoot. Nothing may animate continuously: see docs/m0.md.
+// Fast, hard stop, no overshoot. Nothing may animate continuously: that would keep the GPU awake.
 // The exception is the animated lyrics, and only while something is being sung.
 Singleton {
     property bool reduced: false
