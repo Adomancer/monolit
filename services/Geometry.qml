@@ -41,9 +41,9 @@ Singleton {
                     // Names from elsewhere may be too long; the words of the interface have to fit.
                     if (item.truncated && words.has(String(item.text))) say("cut short", name);
                 }
-                // What scrolls may be cut; anything else has too little room.
+                // What scrolls may be cut, and a field follows its caret; anything else has too little room.
                 const left = cut(t, clip);
-                if (!item.clip && (left.w < t.w - 2 || !clip.scrolls && left.h < t.h - 2)) cuts.push({ name, box: t });
+                if (!item.clip && (item.cursorPosition === undefined && left.w < t.w - 2 || !clip.scrolls && left.h < t.h - 2)) cuts.push({ name, box: t });
                 else cuts.push({ name, box: t, fine: true });
                 // Other windows keep what they hide beyond their edge.
                 if (still && !clip.scrolls && opacity > .9 && (t.y > whole.h || t.x > whole.w)) say("outside the window", name);

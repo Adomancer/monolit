@@ -60,7 +60,7 @@ Item {
     readonly property int most: Math.min(Config.values["launcher.rows"], results.length)
     implicitHeight: above * 2 + field.height + Metrics.gap + (most ? rest.tall(most) : none.height)
 
-    Field { id: field; y: root.above; height: Metrics.search; icon: "search"; placeholder: I18n.t("launcher.search"); onAccepted: root.pick(root.results[root.current]); onCancelled: Panels.close() }
+    Field { id: field; y: root.above; height: Metrics.search; icon: "search"; placeholder: I18n.t("launcher.search"); tab: by => root.step(by); onAccepted: root.pick(root.results[root.current]); onCancelled: Panels.close() }
     Group { id: none; anchors { top: field.bottom; topMargin: Metrics.gap } visible: root.results.length === 0; Note { text: I18n.t("launcher.none") } }
     // The results share one block, cut to whole rows.
     Stone {

@@ -41,10 +41,10 @@ PanelWindow {
             Stone { color: Colors.accent; height: Metrics.block; GiantText { anchors { fill: parent; margins: Metrics.inset } text: I18n.t("polkit.title"); color: Colors.onAccent; alignY: .5 } }
             Group {
                 Note { text: root.flow?.message ?? ""; textFormat: Text.PlainText; color: Colors.paper }
-                Field {
+                Password {
                     id: field
                     inside: true
-                    secret: !(root.flow?.responseVisible ?? false)
+                    plain: root.flow?.responseVisible ?? false
                     placeholder: I18n.t("network.password")
                     enabled: root.flow?.isResponseRequired ?? false
                     Component.onCompleted: focusInput()

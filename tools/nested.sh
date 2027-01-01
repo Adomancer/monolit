@@ -4,7 +4,7 @@
 # Audio, brightness and network are still the real ones: put back whatever a script changes.
 if [ -z "${MONOLIT_NESTED:-}" ]; then
     out=$(mktemp)
-    MONOLIT_NESTED=$out timeout -k 2 "${NESTED_TIMEOUT:-40}" dbus-run-session "$0" "$@" > /dev/null 2>&1 < /dev/null
+    MONOLIT_NESTED=$out timeout -k 2 "${NESTED_TIMEOUT:-40}" dbus-run-session --config-file="$(dirname "$0")/nested-bus.conf" "$0" "$@" > /dev/null 2>&1 < /dev/null
     code=$?; cat "$out"; rm -f "$out"; exit $code
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)

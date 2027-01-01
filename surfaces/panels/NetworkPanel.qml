@@ -64,9 +64,8 @@ Page {
                 Loader {
                     active: root.asking !== "" && root.asking === entry.info?.name
                     visible: active
-                    sourceComponent: Field {
+                    sourceComponent: Password {
                         inside: true
-                        secret: true
                         placeholder: I18n.t("network.password")
                         Component.onCompleted: focusInput()
                         onCancelled: root.asking = ""

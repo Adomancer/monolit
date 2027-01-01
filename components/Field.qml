@@ -1,46 +1,45 @@
 import QtQuick
 import qs.theme
 
-// A paper stone to type in. Passwords show as squares.
-Stone {
+// One line of text. A TextEdit, because a TextInput reads the whole clipboard each time it gets the focus: when the
+// program that holds the clipboard does not answer, Qt waits two seconds and the shell stands still.
+FieldBase {
     id: root
-    property alias text: input.text
-    property string placeholder
-    property bool secret: false
-    property string icon
-    property bool inside: false         // part of a stone, not one of its own
-    readonly property int pad: inside ? Metrics.rowInset : Metrics.inset
-    signal accepted(text: string)
-    signal cancelled
-    signal blurred                      // focus went elsewhere
-    signal keyPressed(event: var)
-    function focusInput(): void { input.forceActiveFocus(); }
-    implicitWidth: inside ? Metrics.inner : Metrics.column
-    implicitHeight: Metrics.row
-    radius: Math.min(inside ? Metrics.radiusRow : Metrics.radius, height / 2)
-    color: Colors.paper
-    readonly property color ink: color.hslLightness > .4 ? Colors.ink : Colors.paper
-
-    TextInput {
-        id: input
-        anchors { fill: parent; leftMargin: glyph.visible ? glyph.x + glyph.width + Metrics.m : root.pad; rightMargin: root.pad }
-        verticalAlignment: TextInput.AlignVCenter
+    property alias text: field.text
+    property var tab: by => field.nextItemInFocusChain(by > 0)?.forceActiveFocus(Qt.TabFocusReason)     // a TextEdit would write it
+    input: field
+    Item {
+        id: view
+        anchors { fill: parent; leftMargin: root.start; rightMargin: root.pad }
         clip: true
-        activeFocusOnTab: true
-        color: root.ink
-        selectionColor: Colors.accent
-        selectedTextColor: Colors.onAccent
-        renderType: TextInput.NativeRendering
-        echoMode: root.secret ? TextInput.Password : TextInput.Normal
-        passwordCharacter: "■"
-        font { family: Fonts.text; variableAxes: Fonts.medium; weight: Fonts.textWeight(false); pixelSize: Fonts.body }
-        cursorDelegate: Rectangle { width: Metrics.hair; color: root.ink; visible: input.activeFocus }
-        Accessible.name: root.placeholder
-        Accessible.passwordEdit: root.secret
-        onAccepted: root.accepted(text)
-        onActiveFocusChanged: if (!activeFocus) root.blurred()
-        Keys.onPressed: event => { if (event.key === Qt.Key_Escape) { event.accepted = true; root.cancelled(); } else root.keyPressed(event); }
+        TextEdit {
+            id: field
+            // Follows the caret when the text is longer than the field.
+            x: 0
+            width: Math.max(view.width, contentWidth + Metrics.hair)
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: TextEdit.PlainText
+            wrapMode: TextEdit.NoWrap
+            selectByMouse: true
+            activeFocusOnTab: true
+            color: root.ink
+            selectionColor: Colors.accent
+            selectedTextColor: Colors.onAccent
+            renderType: TextEdit.NativeRendering
+            font { family: Fonts.text; variableAxes: Fonts.medium; weight: Fonts.textWeight(false); pixelSize: Fonts.body }
+            cursorDelegate: FieldBase.Caret {}
+            Accessible.name: root.placeholder
+            function follow(): void { x = Math.min(0, Math.max(view.width - width, Math.max(-cursorRectangle.x, Math.min(x, view.width - Metrics.hair - cursorRectangle.x)))); }
+            onCursorRectangleChanged: follow()
+            onWidthChanged: follow()
+            onTextChanged: if (/[\r\n\t]/.test(text)) { const at = cursorPosition; text = text.replace(/[\r\n\t]+/g, " "); cursorPosition = Math.min(at, length); }
+            onActiveFocusChanged: if (!activeFocus) root.blurred()
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Escape) { event.accepted = true; root.cancelled(); }
+                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { event.accepted = true; root.accepted(text); }
+                else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) { event.accepted = true; root.tab(event.key === Qt.Key_Tab ? 1 : -1); }
+                else root.keyPressed(event);
+            }
+        }
     }
-    Icon { id: glyph; visible: root.icon; name: root.icon; color: root.ink; anchors { left: parent.left; leftMargin: root.pad; verticalCenter: parent.verticalCenter } }
-    Label { anchors { left: input.left; leftMargin: Metrics.xs; verticalCenter: parent.verticalCenter } visible: !input.text; text: root.placeholder; color: Colors.muted }
 }
