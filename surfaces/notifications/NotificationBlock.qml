@@ -14,9 +14,11 @@ Press {
     required property var note         // a Notification, or one that was stored
     property bool popup: false
     readonly property bool critical: note?.urgency === NotificationUrgency.Critical
-    readonly property var buttons: note?.actions.filter(a => a.identifier !== "default" && a.text) ?? []
+    // A screenshot can be drawn on, also after a restart, when its sender is long gone.
+    readonly property string drawing: note?.edit ?? note?.hints?.["x-monolit-edit"] ?? ""
+    readonly property var buttons: [...(drawing ? [{ text: I18n.t("capture.edit"), invoke: () => { const path = drawing; Notifs.dismiss(note); Panels.close(); Capture.edit(path); } }] : []), ...(note?.actions.filter(a => a.identifier !== "default" && a.text) ?? [])]
     readonly property string picture: {
-        if (note?.image) return note.image;
+        if (note?.image) return note.image.startsWith("/") ? Paths.url(note.image) : note.image;
         return note?.appIcon ? Quickshell.iconPath(note.appIcon, true) : "";
     }
     name: note?.summary ?? ""
@@ -77,7 +79,7 @@ Press {
                 model: root.buttons.slice(0, 3)
                 Press {
                     id: action
-                    required property NotificationAction modelData
+                    required property var modelData
                     name: modelData.text
                     radius: Math.min(Metrics.radiusButton, height / 2)
                     base: hovered ? Colors.accent : Qt.colorEqual(root.base, Colors.ground) ? Colors.inkRaised : Colors.ink

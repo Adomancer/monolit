@@ -23,6 +23,7 @@ Item {
         action("dnd", "system.dnd", "bellSlash", () => Config.set("notifications.dnd", !Notifs.silent)), action("awake", "system.awake", "coffee", () => Awake.on = !Awake.on),
         action("editor", "action.editor", "layout", () => Editor.open("desktop")), action("lockEditor", "action.lockEditor", "layout", () => Editor.open("lock")),
         action("settings", "action.settings", "gear", () => Settings.active = true), action("picture", "action.picture", "camera", () => Capture.choose("picture")),
+        action("edit", "action.edit", "camera", () => Capture.choose("edit")),
         action("text", "action.text", "textScan", () => Capture.choose("text")), action("record", "action.record", "record", () => Capture.choose("record")),
         action("style", "action.style", "layout", () => Styles.next()),
         action("bar", "action.bar", "eyeSlash", () => Config.set("bar.visible", !Config.values["bar.visible"]))

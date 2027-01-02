@@ -66,6 +66,7 @@ Scope {
     IpcHandler {
         target: "capture"
         function picture(): bool { return Capture.choose("picture"); }
+        function edit(): bool { return Capture.choose("edit"); }
         function text(): bool { return Capture.choose("text"); }
         function record(): bool { return Capture.choose("record"); }
         function stop(): void { Capture.stop(); }

@@ -18,7 +18,7 @@ monolit night toggle | get
 monolit wallpaper set PATH | random | get
 monolit editor open desktop | open lock | cancel
 monolit lyrics earlier | later | line | state
-monolit capture picture | text | record | stop
+monolit capture picture | edit | text | record | stop
 monolit settings toggle
 monolit bar toggle
 monolit style next | get | set carved | set slabs | set stones

@@ -466,4 +466,10 @@ export default {
     "cap.mouse:274": "Middle button",
     "cap.mouse_up": "Scroll up",
     "cap.mouse_down": "Scroll down",
+    "capture.edit": "Edit",
+    "action.edit": "Take a screenshot and draw on it",
+    "key.edit": "Screenshot, then draw on it",
+    "capture.noEditor": "Satty is not installed",
+    "capture.noEditorHint": "It is needed to draw on screenshots",
+    "capture.gone": "The picture is not there any more",
 };

@@ -153,6 +153,7 @@ If you already use Hyprland, turn off your current bar, launcher and notificatio
 | `SUPER+U` | Screen time |
 | `CTRL+ALT+P` / `SUPER+L` | Power / lock |
 | `Print` / `SHIFT+Print` / `SUPER+Print` | Screenshot / copy text / record |
+| `SUPER+SHIFT+Print` | Screenshot, then draw on it in Satty |
 | `SUPER+SHIFT+E` / `SUPER+H` | Widget editor / settings |
 | `SUPER+/` | All shortcuts, with search |
 | `SUPER+SHIFT+S` | Next style |

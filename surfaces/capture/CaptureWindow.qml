@@ -109,7 +109,7 @@ PanelWindow {
             y: Metrics.s
             spacing: Metrics.xs
             Item { width: Metrics.panel; height: Metrics.row; Label { anchors { left: parent.left; leftMargin: Metrics.l; verticalCenter: parent.verticalCenter } text: I18n.t("capture.hint"); color: Colors.muted } }
-            ListRow { implicitWidth: Metrics.module * 5; icon: "camera"; name: I18n.t("capture.picture"); on: Capture.action === "picture"; onClicked: { Capture.action = "picture"; keys.forceActiveFocus(); } }
+            ListRow { implicitWidth: Metrics.module * 5; icon: "camera"; name: I18n.t(Capture.editing ? "capture.edit" : "capture.picture"); on: Capture.action === "picture"; onClicked: { Capture.action = "picture"; keys.forceActiveFocus(); } }
             ListRow { implicitWidth: Metrics.module * 5; icon: "textScan"; name: I18n.t("capture.text"); on: Capture.action === "text"; onClicked: { Capture.action = "text"; keys.forceActiveFocus(); } }
             ListRow { implicitWidth: Metrics.module * 5; icon: "record"; name: I18n.t("capture.record"); on: Capture.action === "record"; onClicked: { Capture.action = "record"; keys.forceActiveFocus(); } }
         }

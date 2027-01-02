@@ -9,6 +9,12 @@ test("only pictures that are files are kept", () => {
     assert.equal(entry(note({ image: "image://qsimage/1" }), now).image, "");
     assert.equal(entry(note({ image: "file:///a.png" }), now).image, "file:///a.png");
     assert.equal(entry(note({ image: "/a.png" }), now).image, "/a.png");
+    assert.equal(entry(note({ image: "image://icon//a b.png" }), now).image, "/a b.png");
+    assert.deepEqual([entry(note({ image: "image://icon/firefox", appIcon: "" }), now)].map(e => [e.image, e.appIcon]), [["", "firefox"]]);
+});
+test("a screenshot can still be drawn on", () => {
+    const e = entry(note({ hints: { "x-monolit-edit": "/a.png" } }), now);
+    assert.equal(e.edit, "/a.png"); assert.equal(parse(serialize([e]), now)[0].edit, "/a.png");
 });
 test("old ones go, and there is a most", () => {
     const old = entry(note(), now - DAYS * 86400000), many = Array.from({ length: KEEP + 9 }, (_, i) => entry(note({ id: i }), now - i));

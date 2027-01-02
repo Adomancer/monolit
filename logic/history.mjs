@@ -4,8 +4,10 @@ const text = (v, most) => typeof v === "string" ? v.slice(0, most) : "";
 
 // What is left of a notification once its sender is gone: no buttons, and only pictures that are files.
 export function entry(n, time) {
-    const file = /^(file:\/\/)?\//.test(n.image ?? "") ? n.image : "";
-    return { stored: true, id: n.id, time, appName: text(n.appName, 200), appIcon: text(n.appIcon, 1000), image: text(file, 1000), summary: text(n.summary, 500), body: text(n.body, 4000), urgency: n.urgency, actions: [] };
+    // Quickshell hands a picture named by its path, or an icon by its name, on as "image://icon/...".
+    const icon = /^image:\/\/icon\/([^?]+)/.exec(n.image ?? "")?.[1] ?? "", image = icon.startsWith("/") ? icon : n.image ?? "";
+    const file = /^(file:\/\/)?\//.test(image) ? image : "";
+    return { stored: true, id: n.id, time, appName: text(n.appName, 200), appIcon: text(n.appIcon || (icon.startsWith("/") ? "" : icon), 1000), image: text(file, 1000), summary: text(n.summary, 500), body: text(n.body, 4000), urgency: n.urgency, actions: [], edit: text(n.edit ?? n.hints?.["x-monolit-edit"], 1000) };
 }
 export const same = (a, b) => a.id === b.id && a.summary === text(b.summary, 500) && a.body === text(b.body, 4000);
 // Returns the entries, newest first, without those that are too old. null when the file is broken.

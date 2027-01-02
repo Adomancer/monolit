@@ -14,3 +14,5 @@ export function fileName(date, extension) {
     const p = (n, l = 2) => String(n).padStart(l, "0");
     return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}_${p(date.getHours())}-${p(date.getMinutes())}-${p(date.getSeconds())}.${extension}`;
 }
+// "a.png" is drawn on in "a-edited.png", and that one in itself.
+export const editedName = path => /-edited\.\w+$/.test(path) ? path : path.replace(/(\.\w+)?$/, "-edited$1");

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { GROUPS, HIDDEN, CLOCKS, items, find, shown, at, stepped } from "../logic/settings.mjs";
 import { SCHEMA, PLACES } from "../logic/config.mjs";
-import { area, windowAt, fileName } from "../logic/capture.mjs";
+import { area, windowAt, fileName, editedName } from "../logic/capture.mjs";
 import { files, mix } from "../logic/appcolors.mjs";
 import { contrast } from "../logic/accent.mjs";
 import { PARTS, SECTIONS } from "../logic/barlayout.mjs";
@@ -59,6 +59,7 @@ test("choosing an area or a window", () => {
     assert.equal(windowAt(w, 120, 120).n, 2);
     assert.equal(windowAt(w, 20, 20).n, 1);
     assert.equal(windowAt(w, 900, 20), null);
+    assert.deepEqual(["/a.b/c.png", "/a.b/c-edited.png", "/a.b/c"].map(editedName), ["/a.b/c-edited.png", "/a.b/c-edited.png", "/a.b/c-edited"]);
     assert.equal(fileName(new Date(2027, 0, 2, 3, 4, 5), "png"), "2027-01-02_03-04-05.png");
 });
 test("colours for other apps stay readable", () => {

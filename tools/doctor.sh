@@ -17,6 +17,7 @@ wl-copy clipboard
 hyprsunset night light
 grim screenshots
 gpu-screen-recorder screen recording
+satty drawing on screenshots
 tesseract reading text from the screen
 cava visualiser
 curl lyrics from the internet

@@ -466,4 +466,10 @@ export default {
     "cap.mouse:274": "Klik tengah",
     "cap.mouse_up": "Scroll atas",
     "cap.mouse_down": "Scroll bawah",
+    "capture.edit": "Edit",
+    "action.edit": "Ambil screenshot lalu edit",
+    "key.edit": "Screenshot lalu edit",
+    "capture.noEditor": "Satty belum terpasang",
+    "capture.noEditorHint": "Dibutuhkan untuk mengedit screenshot",
+    "capture.gone": "Gambarnya sudah tidak ada",
 };

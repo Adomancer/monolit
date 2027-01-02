@@ -29,6 +29,7 @@ for _, bind in ipairs({
     hl.bind(bind[1], hl.dsp.exec_cmd(cmd .. "panel toggle " .. bind[2]), { description = "key." .. bind[2] })
 end
 hl.bind("Print", hl.dsp.exec_cmd(cmd .. "capture picture"), { description = "key.picture" })
+hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd(cmd .. "capture edit"), { description = "key.edit" })
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(cmd .. "capture text"), { description = "key.text" })
 hl.bind("SUPER + Print", hl.dsp.exec_cmd(cmd .. "capture record"), { description = "key.record" })
 hl.bind("SUPER + H", hl.dsp.exec_cmd(cmd .. "settings toggle"), { description = "key.settings" })
