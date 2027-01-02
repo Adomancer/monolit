@@ -8,7 +8,7 @@ Press {
     property string icon
     property string detail
     property color ground: Colors.row
-    readonly property color ink: on ? Colors.onAccent : Colors.paper
+    readonly property color ink: on ? Colors.accentInk : Colors.paper
     base: on ? Colors.accent : ground
     radius: Math.min(Metrics.radiusRow, height / 2)
     implicitWidth: Metrics.inner

@@ -76,7 +76,7 @@ Item {
                 wrapMode: Text.Wrap
                 maximumLineCount: 3
                 elide: Text.ElideRight
-                color: row.current ? Colors.onAccent : Colors.paper
+                color: row.current ? Colors.accentInk : Colors.paper
             }
             Image {
                 id: picture

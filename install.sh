@@ -61,9 +61,9 @@ main() {
     run "$dry" mkdir -p "$(dirname "$bin")"
     run "$dry" ln -sfn "$dir/bin/monolit" "$bin"
     if [ ! "$match" ]; then :
-    elif [ "$dry" ]; then say "would give kitty and Ski Monolit's look"
+    elif [ "$dry" ]; then say "would give your apps Monolit's look"
     # A release from before this existed does not have it.
-    elif [ -x "$dir/tools/apps.sh" ]; then "$dir/tools/apps.sh" on || say "kitty and Ski kept their own look. The rest goes on."; fi
+    elif [ -x "$dir/tools/apps.sh" ]; then "$dir/tools/apps.sh" on || say "Not every app could be matched. The rest goes on."; fi
     # There from the start, so that pictures put in it later show up by themselves.
     [ -e "$HOME/Pictures/Wallpapers" ] || [ -e "$settings" ] || run "$dry" mkdir -p "$HOME/Pictures/Wallpapers"
     if [ ! "$style" ]; then :
@@ -217,11 +217,12 @@ groups() {
     # xdg-utils opens links and folders; the portals let apps share the screen and ask for a file.
     local core="quickshell hyprland hyprsunset brightnessctl cliphist wl-clipboard grim cava curl libnotify file git xdg-utils" hypr_copr=sdegler/hyprland
     [ ! "$starter" ] || core+=" xdg-desktop-portal-hyprland xdg-desktop-portal-gtk"
-    local lyrics="icu mecab mecab-ipadic" ocr=tesseract aur=
+    local lyrics="icu mecab mecab-ipadic" ocr=tesseract aur= themes="adw-gtk3-theme qt6ct qt5ct"
     local fonts="jetbrains-mono-fonts google-noto-color-emoji-fonts google-noto-sans-cjk-fonts"
     sound_packages="pipewire wireplumber NetworkManager bluez upower pipewire-pulseaudio"
     if [ "$family" = arch ]; then
         core+=" qt6-svg" ocr+=" tesseract-data-eng" lyrics=icu aur=" For Japanese, add mecab-git and mecab-ipadic from the AUR."
+        themes="adw-gtk-theme qt6ct qt5ct"
         fonts="ttf-jetbrains-mono noto-fonts noto-fonts-emoji noto-fonts-cjk"
         sound_packages="pipewire wireplumber networkmanager bluez bluez-utils upower"
         # It cannot be installed next to PulseAudio, and one conflict stops every package.
@@ -236,7 +237,8 @@ groups() {
     item 1 "Lyrics in Latin letters" "$lyrics" "Spells lyrics in other scripts the way they sound.$aur"
     item "$starter" "Terminal and browser" "kitty firefox" "The new Hyprland config opens these with SUPER+Return and SUPER+F."
     [ ! "$family" ] || item "$starter" "File manager Ski" @ski "Opens folders, and SUPER+E in the new Hyprland config. Version $ski_version is downloaded from github.com/ilyamiro/Ski into /usr/local; no package manager updates it."
-    item "$starter" "Matching kitty and Ski" @match "Gives both Monolit's look, in colours that follow the wallpaper. Your kitty.conf is backed up first; undo it with: monolit apps off"
+    item "$starter" "Matching apps" @match "Gives kitty, Ski, GTK and Qt programs Monolit's colours, which follow the wallpaper. Your files are backed up first; undo it with: monolit apps off"
+    item "$starter" "Themes for older GTK and Qt" "$themes" "What GTK 3 and Qt programs need to take those colours."
     item "$starter" "Viewers" "loupe mpv papers" "Loupe for pictures, mpv for video and music, Papers for PDF."
     item "" "Extras" "gnome-text-editor satty btop" "A text editor, Satty to draw on screenshots, and btop to see what the computer is doing." "$hypr_copr"
 }

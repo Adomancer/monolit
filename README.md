@@ -181,8 +181,11 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 - Lyrics send the title and artist to lrclib.net, and to NetEase (music.163.com) for the time of each word. You can turn off either in Settings. Spelling them in Latin letters happens on your computer, with `mecab` and `uconv`.
 - Notifications you have not dismissed are kept for a week in `~/.local/state/monolit/notifications.json`, which only you can read. You can turn this off in Settings.
 - Screen time keeps app names and durations in `~/.local/state/monolit/usage.json`, never window titles, and sends nothing. You can turn it off or clear it in Settings.
-- `monolit apps on` gives kitty and Ski Monolit's look, in colours that follow the wallpaper, also in open windows. It adds lines to `kitty.conf` after a backup and chooses the theme Monolit in Ski; `monolit apps off` puts both back. Lines of your own below Monolit's in `kitty.conf` win.
-- The colours are in `~/.config/monolit/colors/`, also for GTK with an `@import` in `gtk.css`. Turn off `apps.colors` to stop writing them.
+- `monolit apps on` gives kitty, Ski, GTK and Qt programs Monolit's colours, which follow the wallpaper and the light or dark mode. It backs up every file it changes, and `monolit apps off` puts everything back.
+  - kitty, Ski and Qt programs change while they are open. GTK 4 ones switch between light and dark, and take a new accent at their next start. GTK 3 ones need `adw-gtk3` and a new start for both.
+  - Qt needs `qt6ct` or `qt5ct`, and one new login the first time.
+- The colours are in `~/.config/monolit/colors/` for anything else that can read them. Turn off `apps.colors` to stop writing them.
+- `monolit mode toggle` switches between light and dark; `monolit mode set auto` is light outside the night light's hours.
 
 ## Development
 
@@ -190,8 +193,9 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
-tests/apps.sh                                  # kitty and Ski, connecting and letting go
+tests/apps.sh                                  # other programs, connecting and letting go
 WALL=a.jpg WALL2=b.jpg tools/nested.sh tests/apps-session.sh /tmp/out   # both following the wallpaper
+WALL=a.jpg tools/nested.sh tests/colors-session.sh /tmp/out              # real GTK and Qt windows, dark and light
 tests/install-menu.sh                          # its menu, with real keys in tmux
 for p in panels launcher windows widgets texts lock; do tools/nested.sh tests/geometry-session.sh /tmp/out slabs $p & done; wait   # overlaps, cut text, corners
 for p in window controls carved slabs stones look; do tools/nested.sh tests/settings-session.sh /tmp/out $p & done; wait   # needs WALL too

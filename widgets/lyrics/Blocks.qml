@@ -115,7 +115,7 @@ Kinetic {
                         radius: Math.min(Metrics.pill(height), cell.round + (cell.height / 2 - cell.round) * (1 - fill.size))
                         color: Colors.accent
                     }
-                    Word { block: cell; text: cell.modelData.text; size: wall.plan.size; force: cell.c?.force ?? 0; x: (cell.width - width) / 2 - fill.x; color: Colors.onAccent }
+                    Word { block: cell; text: cell.modelData.text; size: wall.plan.size; force: cell.c?.force ?? 0; x: (cell.width - width) / 2 - fill.x; color: Colors.accentInk }
                 }
             }
         }

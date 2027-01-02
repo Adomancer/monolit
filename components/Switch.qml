@@ -19,7 +19,7 @@ Press {
         width: height
         height: root.height - free * 2
         radius: Math.max(0, root.radius - free)
-        color: root.on ? Colors.onAccent : Colors.muted
+        color: root.on ? Colors.accentInk : Colors.muted
         Behavior on x { Move {} }
     }
 }

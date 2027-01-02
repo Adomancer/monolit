@@ -19,9 +19,9 @@ Stone {
     implicitHeight: Metrics.row
     radius: Math.min(inside ? Metrics.radiusRow : Metrics.radius, height / 2)
     color: Colors.paper
-    readonly property color ink: color.hslLightness > .4 ? Colors.ink : Colors.paper
+    readonly property color ink: color.a > 0 ? Colors.on(color) : Colors.paper
 
     component Caret: Rectangle { width: Metrics.hair; color: root.ink; visible: root.input?.activeFocus ?? false }
     Icon { id: glyph; visible: root.icon; name: root.icon; color: root.ink; anchors { left: parent.left; leftMargin: root.pad; verticalCenter: parent.verticalCenter } }
-    Label { x: root.start + Metrics.xs; anchors.verticalCenter: parent.verticalCenter; visible: !root.input?.text; text: root.placeholder; color: Colors.muted }
+    Label { x: root.start + Metrics.xs; anchors.verticalCenter: parent.verticalCenter; visible: !root.input?.text; text: root.placeholder; color: root.ink === Colors.paper ? Colors.muted : Qt.alpha(root.ink, .65) }
 }

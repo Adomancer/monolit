@@ -47,7 +47,7 @@ PanelWindow {
                 height: Metrics.module + Metrics.s
                 radius: Math.min(card.inner(Metrics.edge), height / 2)
                 base: main ? Colors.accent : Colors.inkRaised
-                Label { anchors.centerIn: parent; text: answer.name; strong: true; color: answer.main ? Colors.onAccent : Colors.paper }
+                Label { anchors.centerIn: parent; text: answer.name; strong: true; color: answer.main ? Colors.accentInk : Colors.paper }
             }
             Answer { name: I18n.t("displays.revert"); onClicked: Displays.revert() }
             Answer { main: true; name: I18n.t("displays.keep"); onClicked: Displays.keep() }

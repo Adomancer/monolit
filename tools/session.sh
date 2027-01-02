@@ -9,7 +9,7 @@ case "${1:-}" in
         # One left over from a Hyprland that crashed has portals that talk to a screen that is gone.
         ctl stop $unit
         ! ctl is-active graphical-session.target || exit 0
-        timeout 5 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE > /dev/null 2>&1
+        timeout 5 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME > /dev/null 2>&1
         ctl link --runtime --force "$root/systemd/$unit"
         ctl start $unit ;;
     stop) ctl stop $unit ;;

@@ -86,7 +86,7 @@ Press {
                     width: Math.min(caption.implicitWidth + Metrics.m * 2, (body.width - Metrics.s * 2) / root.buttons.length)
                     height: Metrics.module
                     onClicked: modelData.invoke()
-                    Label { id: caption; anchors.centerIn: parent; width: Math.min(implicitWidth, action.width - Metrics.snug * 2); text: action.name; textFormat: Text.PlainText; elide: Text.ElideRight; color: action.hovered ? Colors.onAccent : Colors.paper }
+                    Label { id: caption; anchors.centerIn: parent; width: Math.min(implicitWidth, action.width - Metrics.snug * 2); text: action.name; textFormat: Text.PlainText; elide: Text.ElideRight; color: action.hovered ? Colors.accentInk : Colors.paper }
                 }
             }
         }

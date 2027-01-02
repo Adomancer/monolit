@@ -7,7 +7,7 @@ Press {
     property bool on: false
     property string icon
     property string detail
-    readonly property color ink: on ? Colors.onAccent : Colors.paper
+    readonly property color ink: on ? Colors.accentInk : Colors.paper
     readonly property bool titled: detail || Metrics.fused
     readonly property int pad: detail ? Metrics.inset : Metrics.m
     base: on ? Colors.accent : Colors.block

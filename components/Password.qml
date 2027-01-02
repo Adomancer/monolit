@@ -15,7 +15,7 @@ FieldBase {
         activeFocusOnTab: true
         color: root.ink
         selectionColor: Colors.accent
-        selectedTextColor: Colors.onAccent
+        selectedTextColor: Colors.accentInk
         renderType: TextInput.NativeRendering
         echoMode: root.plain ? TextInput.Normal : TextInput.Password
         passwordCharacter: "■"

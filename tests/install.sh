@@ -5,6 +5,7 @@ t=$(mktemp -d); trap 'rm -rf -- "$t"' EXIT
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', wanted '$3'"; fi; }
 mkdir -p "$t/fake" "$t/src" "$t/home/.config/hypr" "$t/run"; chmod 700 "$t/run"
 printf '#!/bin/sh\necho "$@" >> "%s/sudo.log"\n' "$t" > "$t/fake/sudo"; chmod +x "$t/fake/sudo"
+printf '#!/bin/sh\nexit 1\n' > "$t/fake/gsettings"; chmod +x "$t/fake/gsettings"   # the real one would change this desktop
 # A repository made from the files as they are now, with two releases.
 git ls-files -co --exclude-standard | tar -cf - -T - | tar -xf - -C "$t/src"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
@@ -46,7 +47,7 @@ mkdir "$t/apps"; touch "$t/apps/"{firefox,mpv,org.gnome.Papers,org.gnome.Loupe}.
 MONOLIT_APPS=$t/apps PATH=$plain "$t/src/install.sh" --yes > "$t/2.txt" 2>&1 || cat "$t/2.txt"
 check "a changed Ski is refused, the rest goes on" "$(grep -c 'Ski was not installed' "$t/2.txt") $(grep -c '/usr/local' "$t/sudo.log") $(ls "$dir/install.sh")" "1 0 $dir/install.sh"
 check "a new config with Monolit in it" "$(grep -c 'SUPER + Return' "$h") $(grep -c -- '-- monolit$' "$h")" "1 1"
-check "apps, fonts and sound are installed too" "$(grep -c 'pipewire.*kitty firefox loupe mpv papers' "$t/sudo.log") $(grep -c satty "$t/sudo.log")" "1 0"
+check "apps, fonts and sound are installed too" "$(grep -c 'pipewire.*adw-gtk3*-theme qt6ct qt5ct.*loupe mpv papers' "$t/sudo.log") $(grep -c satty "$t/sudo.log")" "1 0"
 check "each app opens its files, but not over a choice made before" "$(grep -E '^(x-scheme-handler/https|application/pdf|image/png|video/mp4)=' "$HOME/.config/mimeapps.list" | sort | tr '\n' ' ')" "application/pdf=org.gnome.Papers.desktop image/png=mine.desktop video/mp4=mpv.desktop x-scheme-handler/https=firefox.desktop "
 if command -v kitty > /dev/null; then check "kitty gets Monolit's look" "$(grep -c '^include .*/monolit/' "$HOME/.config/kitty/kitty.conf")" 2; fi
 check "services are turned on, without a second network program" "$(grep -o 'enable bluetooth\|enable NetworkManager' "$t/sudo.log") $(grep -c 'stays off because iwd' "$t/2.txt")" "enable bluetooth 1"

@@ -13,5 +13,5 @@ Press {
     radius: Metrics.pill(height)
     base: fill
     border { width: Metrics.hair; color: on ? Colors.paper : Colors.lift(Colors.lift(fill)) }
-    Icon { anchors.centerIn: parent; name: root.icon; font.pixelSize: Fonts.title; color: root.fill.hslLightness > .4 ? Colors.ink : Colors.paper }
+    Icon { anchors.centerIn: parent; name: root.icon; font.pixelSize: Fonts.title; color: Colors.on(root.fill) }
 }

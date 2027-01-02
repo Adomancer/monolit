@@ -59,7 +59,7 @@ Item {
                 visible: !root.dots
                 text: cell.info.id
                 font.pixelSize: Fonts.bar
-                color: cell.active ? Colors.onAccent : cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" || hover.hovered ? Colors.paper : Colors.muted
+                color: cell.active ? Colors.accentInk : cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" || hover.hovered ? Colors.paper : Colors.muted
             }
             Rectangle { visible: root.dots && !cell.active; x: root.middle(width); y: root.middle(height); width: Metrics.s; height: width; radius: width / 2; color: cell.info.state === "urgent" ? Colors.ink : cell.info.state === "used" ? Colors.paper : Colors.muted }
             HoverHandler { id: hover }

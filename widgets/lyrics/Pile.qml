@@ -56,7 +56,7 @@ Kinetic {
                 visible: width > 1
                 clip: true
                 Rectangle { anchors.fill: parent; radius: Math.min(Metrics.radius, height / 2); color: Colors.accent }
-                Words { slab: place; x: pad - parent.x; active: place.n === root.index; waiting: active ? Qt.alpha(Colors.onAccent, .42) : Colors.onAccent }
+                Words { slab: place; x: pad - parent.x; active: place.n === root.index; waiting: active ? Qt.alpha(Colors.accentInk, .42) : Colors.accentInk }
             }
         }
     }
@@ -77,7 +77,7 @@ Kinetic {
         clock: root.clock
         alignY: .5
         largest: Fonts.poster
-        sung: Colors.onAccent
-        current: Colors.onAccent
+        sung: Colors.accentInk
+        current: Colors.accentInk
     }
 }

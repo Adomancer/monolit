@@ -10,6 +10,7 @@ export const SCHEMA = {
     "style": { value: "stones", of: ["carved", "slabs", "stones"] },
     "reduceMotion": { value: false },
     "accent": { value: "auto", check: v => v === "auto" || HEX.test(v) },
+    "look.mode": { value: "dark", of: ["dark", "light", "auto"] },
     "look.palette": { value: "midnight", of: ["midnight", "black", "graphite", "forest", "wine", "ocean", "wallpaper"] },
     "look.scale": { value: 100, min: 75, max: 150 },
     "look.roundness": { value: 100, min: 0, max: 150 },

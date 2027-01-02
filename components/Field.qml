@@ -24,7 +24,7 @@ FieldBase {
             activeFocusOnTab: true
             color: root.ink
             selectionColor: Colors.accent
-            selectedTextColor: Colors.onAccent
+            selectedTextColor: Colors.accentInk
             renderType: TextEdit.NativeRendering
             font { family: Fonts.text; variableAxes: Fonts.medium; weight: Fonts.textWeight(false); pixelSize: Fonts.body }
             cursorDelegate: FieldBase.Caret {}

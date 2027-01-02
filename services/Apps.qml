@@ -14,6 +14,7 @@ Singleton {
         const command = Array.from(entry.command);
         Quickshell.execDetached({
             command: entry.runInTerminal ? [Config.values["terminal"], "-e", ...command] : command,
+            environment: Quickshell.env("MONOLIT_QT_THEME") ? { QT_QPA_PLATFORMTHEME: Quickshell.env("MONOLIT_QT_THEME") } : {},
             workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
         });
         count(entry.id);

@@ -7,7 +7,7 @@ Stone {
     id: root
     required property var modelData
     property bool current: false
-    readonly property color ink: current ? Colors.onAccent : Colors.paper
+    readonly property color ink: current ? Colors.accentInk : Colors.paper
     signal picked
     signal pointed
     width: Metrics.inner

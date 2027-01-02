@@ -13,7 +13,7 @@ Item {
     // Carved, a panel grows out of its button, so that button lights up.
     readonly property bool on: Metrics.fused && opens !== "" && Panels.active === opens
     readonly property color ground: on ? Colors.accent : base
-    readonly property color ink: ground.a > 0 && ground.hslLightness > .4 ? Colors.ink : Colors.paper
+    readonly property color ink: ground.a > 0 ? Colors.on(ground) : Colors.paper
     default property alias content: row.data
     signal clicked
     signal menuRequested

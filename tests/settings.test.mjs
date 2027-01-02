@@ -66,7 +66,7 @@ test("colours for other apps stay readable", () => {
     assert.equal(mix("#000000", "#ffffff", .5), "#808080");
     const c = { ink: "#0b0b12", inkRaised: "#181823", paper: "#f4f1f3", muted: "#8d8a9b", accent: "#ff6b4a" };
     for (const accent of ["#ff6b4a", "#44b3d6", "#77ddaa", "#ffffff"]) {
-        const f = files({ ...c, accent });
+        const f = files({ ...c, accent, danger: "#ff4d4d", light: false }, { ...c, accent, danger: "#ff4d4d", light: true });
         assert.ok(!/undefined|NaN/.test(Object.values(f).join("")));
         for (const m of f["kitty.conf"].matchAll(/^color(?:[1-6]|9|1[0-4]) (#\w+)$/gm)) assert.ok(contrast(m[1], c.ink) >= 4.5, m[0]);
     }

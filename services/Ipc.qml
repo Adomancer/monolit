@@ -78,6 +78,13 @@ Scope {
         function get(): string { return Config.values["style"]; }
     }
     IpcHandler {
+        target: "mode"
+        function toggle(): bool { return Config.set("look.mode", Accent.light ? "dark" : "light"); }
+        function set(name: string): bool { return Config.set("look.mode", name); }
+        function get(): string { return Accent.light ? "light" : "dark"; }
+        function write(): void { if (AppColors.on) AppColors.write(); }
+    }
+    IpcHandler {
         target: "bar"
         function toggle(): bool { return Config.set("bar.visible", !Config.values["bar.visible"]); }
     }

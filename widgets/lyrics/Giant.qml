@@ -94,7 +94,7 @@ Kinetic {
             Phrase { set: root.before; rolls: root.gone; ink: both.ink }
             Phrase { set: root.now; rolls: root.rolls; ink: both.ink }
         }
-        Both { ink: root.flipped ? Colors.onAccent : Colors.paper }
+        Both { ink: root.flipped ? Colors.accentInk : Colors.paper }
         Item {
             width: card.width * root.done
             height: card.height
@@ -102,7 +102,7 @@ Kinetic {
             clip: true
             // Opaque: the letters of the other colour lie below it.
             Rectangle { width: card.width; height: card.height; color: root.flipped ? Colors.ink : Colors.accent }
-            Both { ink: root.flipped ? Colors.paper : Colors.onAccent }
+            Both { ink: root.flipped ? Colors.paper : Colors.accentInk }
         }
     }
 }

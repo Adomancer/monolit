@@ -4,6 +4,9 @@ import qs.theme
 // Carries the look from the config into the theme. The shell and the lock screen each have one.
 Item {
     component Set: Binding { required property string key; property real per: 0; value: per ? Config.values[key] / per : Config.values[key] }
+    // Before the accent, which the light mode makes deeper.
+    Binding { target: Colors; property: "light"; value: Accent.light }
+    Binding { target: Colors; property: "source"; value: Accent.source }
     Binding { target: Colors; property: "accent"; value: Accent.value }
     Set { target: Metrics; property: "style"; key: "style" }
     Set { target: Metrics; property: "scale"; key: "look.scale"; per: 100 }

@@ -38,7 +38,7 @@ PanelWindow {
             x: slab.pad
             y: slab.above
             spacing: Metrics.gap
-            Stone { color: Colors.accent; height: Metrics.block; GiantText { anchors { fill: parent; margins: Metrics.inset } text: I18n.t("polkit.title"); color: Colors.onAccent; alignY: .5 } }
+            Stone { color: Colors.accent; height: Metrics.block; GiantText { anchors { fill: parent; margins: Metrics.inset } text: I18n.t("polkit.title"); color: Colors.accentInk; alignY: .5 } }
             Group {
                 Note { text: root.flow?.message ?? ""; textFormat: Text.PlainText; color: Colors.paper }
                 Password {

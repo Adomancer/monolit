@@ -83,7 +83,7 @@ Page {
             width: main ? Metrics.quarter * 2 + Metrics.gap : Metrics.quarter
             height: Metrics.module * 2
             radius: Metrics.loose ? Metrics.pill(height) : Math.min(Metrics.radius, height / 2)
-            Icon { anchors.centerIn: parent; name: parent.icon; font.pixelSize: parent.main ? Fonts.heading : Fonts.large; color: parent.main ? Colors.onAccent : parent.enabled ? Colors.paper : Colors.muted }
+            Icon { anchors.centerIn: parent; name: parent.icon; font.pixelSize: parent.main ? Fonts.heading : Fonts.large; color: parent.main ? Colors.accentInk : parent.enabled ? Colors.paper : Colors.muted }
         }
         Control { name: "previous"; icon: "skipBack"; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.previous() }
         Control { name: "play or pause"; icon: Media.playing ? "pause" : "play"; main: true; onClicked: Media.toggle() }

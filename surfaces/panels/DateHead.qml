@@ -19,7 +19,7 @@ Loader {
                 width: Metrics.twoThirds
                 height: Metrics.stone
                 color: Colors.accent
-                Word { anchors { fill: parent; margins: Metrics.xl } text: `${root.date.getDate()}`; measure: "00"; color: Colors.onAccent; alignX: .5 }
+                Word { anchors { fill: parent; margins: Metrics.xl } text: `${root.date.getDate()}`; measure: "00"; color: Colors.accentInk; alignX: .5 }
             }
             Stone {
                 width: Metrics.third

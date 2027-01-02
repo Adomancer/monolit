@@ -30,8 +30,9 @@ whole() { [ "$style" != carved ] || python3 - "$1" "$MONOLIT_CONFIG_DIR/config.j
 import json, sys
 from PIL import Image
 i = Image.open(sys.argv[1]).convert("RGB"); w, h = i.size
-low = json.load(open(sys.argv[2])).get("bar", {}).get("position") == "bottom"
-sys.exit(sum(max(i.getpixel((x, h - 3 if low else 2))) > 40 for x in range(0, w, 4)) > 3)
+c = json.load(open(sys.argv[2])); low = c.get("bar", {}).get("position") == "bottom"; light = c.get("look", {}).get("mode") == "light"
+hole = lambda p: min(p) < 215 if light else max(p) > 40
+sys.exit(sum(hole(i.getpixel((x, h - 3 if low else 2))) for x in range(0, w, 4)) > 3)
 P
 }
 look() { grim -o "$SCREEN" "$out/$1.png"; case $1 in editor*) ;; *) whole "$out/$1.png" ;; esac; r=$(qs -p "$PWD" ipc call geometry report 2>&1 | head -40); [ -z "$r" ] || { echo "$r" | sed "s/^/FAIL $style $scale $lang $1 -> /"; bad=1; }; }

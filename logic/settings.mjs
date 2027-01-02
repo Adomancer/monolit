@@ -15,7 +15,7 @@ const hour = { max: 3600 };
 // A group with `page` also shows surfaces/settings/pages/<Id>Page.qml below its options.
 export const GROUPS = [
     { id: "look", icon: "palette", sections: [
-        section("style", choice("style"), own("look.palette", "palette"), own("accent", "accent")),
+        section("style", choice("style"), choice("look.mode"), own("look.palette", "palette"), own("accent", "accent")),
         section("shape", number("look.scale", 5, "percent", { late: true }), number("look.roundness", 10, "percent"), number("look.opacity", 5, "percent"), toggle("look.blur")),
         section("motion", number("look.speed", 10, "percent"), toggle("reduceMotion")),
         section("type", text("look.displayFont"), text("look.textFont")),

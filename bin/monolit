@@ -21,6 +21,7 @@ monolit lyrics earlier | later | line | state
 monolit capture picture | edit | text | record | stop
 monolit settings toggle
 monolit bar toggle
+monolit mode toggle | get | set dark | set light | set auto
 monolit style next | get | set carved | set slabs | set stones
 monolit osd caps
 monolit config get KEY | set KEY VALUE | problem
@@ -29,6 +30,8 @@ T
 }
 # The shell writes the last minute of screen time and stops watching for idleness before it goes. One from before an update only knows "save".
 save() { timeout 2 qs -p "$root" ipc call usage leave > /dev/null 2>&1 || timeout 2 qs -p "$root" ipc call usage save > /dev/null 2>&1; }
+# A Qt theme for other programs costs the shell memory and changes nothing it draws. It hands the name on to what it opens.
+if [ "${QT_QPA_PLATFORMTHEME:-}" ]; then export MONOLIT_QT_THEME=$QT_QPA_PLATFORMTHEME; unset QT_QPA_PLATFORMTHEME; fi
 case "${1:-}" in
     "") if [ -t 0 ] && [ -t 1 ]; then exec "$root/install.sh"; else usage; fi ;;
     start) exec qs -p "$root" --no-duplicate --daemonize ;;
@@ -59,7 +62,7 @@ case "${1:-}" in
     apps) shift; exec "$root/tools/apps.sh" "$@" ;;
     status) if qs -p "$root" ipc show > /dev/null 2>&1; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
-    volume | brightness | media | notifications | night | wallpaper | editor | lyrics | capture | settings | panel | bar | style | osd | config)
+    volume | brightness | media | notifications | night | wallpaper | editor | lyrics | capture | settings | panel | bar | mode | style | osd | config)
         [ $# -ge 2 ] || { usage >&2; exit 2; }
         target=$1 fn=$2; shift 2
         exec qs -p "$root" ipc call "$target" "$fn" "$@" ;;

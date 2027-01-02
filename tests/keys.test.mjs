@@ -32,6 +32,6 @@ test("searching by name or by key", () => {
 test("everything Monolit binds has a name", () => {
     const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), lua = read("hypr/monolit.lua");
     for (const [, k] of (lua + read("install.sh")).matchAll(/"(key\.\w+)"/g)) assert.ok(k in en, k);
-    for (const [, p] of lua.matchAll(/\{ "[^"]+", "(\w+)" \}/g)) assert.ok(`key.${p}` in en, p);
+    for (const [, p] of lua.matchAll(/\{ "[^"]+ \+ [^"]+", "(\w+)" \}/g)) assert.ok(`key.${p}` in en, p);
     for (const k of [...KNOWN.map(d => `does.${d}`), "does.command", "does.focus.workspace", "does.move.workspace", ...GROUPS.map(g => `keys.${g}`)]) assert.ok(k in en, k);
 });

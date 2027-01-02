@@ -11,7 +11,7 @@ Grid {
     property color ink: Colors.paper
     property color soft: Colors.muted
     property color mark: Colors.accent
-    property color onMark: Colors.onAccent
+    property color onMark: Colors.accentInk
     readonly property string todayKey: Calendar.key(today)
     property real corner: Metrics.inside(Metrics.radius, Metrics.s)     // of a day
     columns: 7

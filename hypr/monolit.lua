@@ -6,6 +6,13 @@ local here = debug.getinfo(1, "S").source:match("^@(.*)/hypr/[^/]*$")
 local cmd = "'" .. here .. "/bin/monolit' "
 local function held(text) return { locked = true, repeating = true, description = text } end
 
+-- `monolit apps on` leaves this file when qt5ct or qt6ct have Monolit's colours. Both answer to the name "qt5ct".
+local state = os.getenv("MONOLIT_STATE_DIR") or (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/monolit"
+for _, name in ipairs({ "qt6ct", "qt5ct" }) do
+    local file = not os.getenv("QT_QPA_PLATFORMTHEME") and io.open(state .. "/" .. name .. "-before")
+    if file then file:close(); hl.env("QT_QPA_PLATFORMTHEME", "qt5ct"); break end
+end
+
 -- systemd hears about the session first: the shell and other programs ask for the portals as soon as they start.
 hl.on("hyprland.start", function() hl.exec_cmd(cmd .. "session start; " .. cmd .. "start") end)
 hl.on("hyprland.shutdown", function() hl.exec_cmd(cmd .. "session stop") end)

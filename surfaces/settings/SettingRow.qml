@@ -77,7 +77,7 @@ Stone {
                     radius: Metrics.inside(track.radius, Metrics.xs)
                     base: on ? Colors.accent : "transparent"
                     onClicked: root.set(modelData)
-                    Label { anchors.centerIn: parent; width: Math.min(implicitWidth, one.width - Metrics.s); text: one.name; elide: Text.ElideRight; strong: one.on; color: one.on ? Colors.onAccent : Colors.paper }
+                    Label { anchors.centerIn: parent; width: Math.min(implicitWidth, one.width - Metrics.s); text: one.name; elide: Text.ElideRight; strong: one.on; color: one.on ? Colors.accentInk : Colors.paper }
                 }
             }
         }
@@ -137,7 +137,7 @@ Stone {
                 spacing: Metrics.s
                 Repeater {
                     model: Schema.SCHEMA[root.item.key].of
-                    Swatch { required property string modelData; name: I18n.t(`palette.${modelData}`); fill: Colors.palettes[modelData][0]; on: root.value === modelData; icon: on ? "check" : modelData === "wallpaper" ? "image" : ""; onClicked: root.set(modelData) }
+                    Swatch { required property string modelData; name: I18n.t(`palette.${modelData}`); fill: Colors.groundOf(modelData); on: root.value === modelData; icon: on ? "check" : modelData === "wallpaper" ? "image" : ""; onClicked: root.set(modelData) }
                 }
             }
         }

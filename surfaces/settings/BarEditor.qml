@@ -61,7 +61,7 @@ Item {
             base: hand.pressed ? Colors.accent : Colors.lift(Colors.inkRaised)
             Behavior on x { enabled: !hand.pressed; Move {} }
             Behavior on y { enabled: !hand.pressed; Move {} }
-            Label { anchors { left: parent.left; right: parent.right; leftMargin: Metrics.m; rightMargin: Metrics.s; verticalCenter: parent.verticalCenter } text: chip.name; elide: Text.ElideRight; strong: !chip.off; color: hand.pressed ? Colors.onAccent : chip.off ? Colors.muted : Colors.paper }
+            Label { anchors { left: parent.left; right: parent.right; leftMargin: Metrics.m; rightMargin: Metrics.s; verticalCenter: parent.verticalCenter } text: chip.name; elide: Text.ElideRight; strong: !chip.off; color: hand.pressed ? Colors.accentInk : chip.off ? Colors.muted : Colors.paper }
 
             function nudge(dx: int, dy: int): void { root.arranged(Layout.nudge(root.value, modelData, dx, dy)); }
             Keys.onLeftPressed: nudge(-1, 0)

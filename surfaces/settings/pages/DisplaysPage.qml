@@ -18,7 +18,7 @@ Column {
         height: Metrics.module
         radius: Metrics.radiusControl
         base: main ? Colors.accent : Colors.ink
-        Label { id: caption; anchors.centerIn: parent; text: act.name; strong: true; color: act.main ? Colors.onAccent : Colors.paper }
+        Label { id: caption; anchors.centerIn: parent; text: act.name; strong: true; color: act.main ? Colors.accentInk : Colors.paper }
     }
     Label { width: parent.width; leftPadding: Metrics.m; visible: !Displays.usable; text: I18n.t("displays.broken"); wrapMode: Text.Wrap; color: Colors.danger }
 
