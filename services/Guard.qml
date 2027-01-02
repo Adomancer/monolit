@@ -16,12 +16,14 @@ Singleton {
     property bool started: false
     readonly property string command: Quickshell.shellPath("bin/monolit")
     readonly property string session: Logind.sessionPath(Quickshell.env("XDG_SESSION_ID") || "")
+    // Ends a helper together with the shell, also when the shell is killed. A forgotten one would hold back sleep for good.
+    readonly property list<string> bound: ["setpriv", "--pdeathsig", "TERM"]
     function start(): void { started = true; }
     function lock(): void { Quickshell.execDetached([command, "lock"]); }
 
     Process {
         running: root.watching
-        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
+        command: [...root.bound, "gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
         stdout: SplitParser {
             onRead: line => {
                 const what = Logind.read(line, root.session);
@@ -32,7 +34,7 @@ Singleton {
         }
     }
     // Holds sleep back for a moment, until the screen is really locked.
-    Process { id: delay; running: root.watching; command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Monolit", "--why=Lock the screen first", "sleep", "infinity"] }
+    Process { id: delay; running: root.watching; command: [...root.bound, "systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Monolit", "--why=Lock the screen first", "sleep", "infinity"] }
     Process { id: beforeSleep; command: [root.command, "lock", "--wait"]; onExited: delay.running = false }
 
     function screens(on: bool): void { Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.dpms({ action = "${on ? "on" : "off"}" })` : `dpms ${on ? "on" : "off"}`); }
