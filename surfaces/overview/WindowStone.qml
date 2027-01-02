@@ -33,6 +33,9 @@ Item {
     }
     readonly property bool current: !!pillar?.opened && view.current?.id === window.address
     readonly property bool alive: spread > 0 && held < 1
+    // The compositor ends a recording when the window changes its size, and only the missing picture tells. Then a new one is made.
+    property bool lost: false
+    Timer { interval: 300; repeat: true; running: !root.ready; onTriggered: { root.lost = true; root.lost = false; } }
     readonly property bool ready: !alive || (live.item?.hasContent ?? false)
     readonly property string picture: Quickshell.iconPath(Workspaces.entryOf(window)?.icon ?? "", true)
     visible: !!info
@@ -53,7 +56,7 @@ Item {
         Loader {
             id: live
             anchors.fill: parent
-            active: root.alive
+            active: root.alive && !root.lost
             opacity: root.spread * (1 - root.held)
             sourceComponent: ScreencopyView { captureSource: root.window.wayland; live: true }
         }
