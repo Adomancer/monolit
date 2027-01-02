@@ -393,4 +393,6 @@ export default {
     "battery.plugLeft": "Pasang charger, sisa sekitar %1",
     "set.battery.warn": "Peringatkan saat baterai lemah",
     "hint.battery.warn": "Pada batas yang diatur di Bar, lalu sekali lagi pada 5%",
+    "set.notifications.remember": "Simpan setelah restart",
+    "hint.notifications.remember": "Selama seminggu, di file yang hanya bisa kamu baca",
 };

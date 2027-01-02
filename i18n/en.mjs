@@ -393,4 +393,6 @@ export default {
     "battery.plugLeft": "Plug in the charger, about %1 left",
     "set.battery.warn": "Warn when the battery is low",
     "hint.battery.warn": "At the level set under Bar, and again at 5%",
+    "set.notifications.remember": "Keep after a restart",
+    "hint.notifications.remember": "For a week, in a file only you can read",
 };

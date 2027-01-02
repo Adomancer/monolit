@@ -176,6 +176,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 - Monitor settings you keep go to `monitors.json` in the same folder and are sent to Hyprland at start; without that file your own config decides.
 - Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
 - Lyrics send the title and artist to lrclib.net, and to NetEase (music.163.com) for the time of each word. You can turn off either in Settings. Spelling them in Latin letters happens on your computer, with `mecab` and `uconv`.
+- Notifications you have not dismissed are kept for a week in `~/.local/state/monolit/notifications.json`, which only you can read. You can turn this off in Settings.
 - Screen time keeps app names and durations in `~/.local/state/monolit/usage.json`, never window titles, and sends nothing. You can turn it off or clear it in Settings.
 - `monolit apps on` gives kitty and Ski Monolit's look, in colours that follow the wallpaper, also in open windows. It adds lines to `kitty.conf` after a backup and chooses the theme Monolit in Ski; `monolit apps off` puts both back. Lines of your own below Monolit's in `kitty.conf` win.
 - The colours are in `~/.config/monolit/colors/`, also for GTK with an `@import` in `gtk.css`. Turn off `apps.colors` to stop writing them.

@@ -11,7 +11,7 @@ import "../../logic/text.mjs" as Body
 // Used on screen and in the history. Click runs the default action; right click or Delete dismisses.
 Press {
     id: root
-    required property Notification note
+    required property var note         // a Notification, or one that was stored
     property bool popup: false
     readonly property bool critical: note?.urgency === NotificationUrgency.Critical
     readonly property var buttons: note?.actions.filter(a => a.identifier !== "default" && a.text) ?? []
@@ -25,9 +25,9 @@ Press {
     implicitWidth: popup && !Metrics.fused ? Metrics.panel : Metrics.column
     implicitHeight: Math.max(body.implicitHeight + Metrics.m * 2, picture.visible ? Metrics.xxl + Metrics.snug * 2 : 0)
     onClicked: if (note) Notifs.activate(note)
-    Keys.onDeletePressed: note?.dismiss()
+    Keys.onDeletePressed: Notifs.dismiss(note)
 
-    TapHandler { acceptedButtons: Qt.RightButton | Qt.MiddleButton; onTapped: root.note?.dismiss() }
+    TapHandler { acceptedButtons: Qt.RightButton | Qt.MiddleButton; onTapped: Notifs.dismiss(root.note) }
     Rectangle { visible: root.critical; x: Metrics.s; anchors.verticalCenter: parent.verticalCenter; width: Metrics.xs; height: Math.max(Metrics.l, parent.height - Metrics.radius * 2); radius: width / 2; color: Colors.danger }
     ClippingRectangle {
         id: picture

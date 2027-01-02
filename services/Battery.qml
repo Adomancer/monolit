@@ -28,7 +28,7 @@ Singleton {
     }
     function warn(level: int): void {
         const critical = level === 2, left = UPower.displayDevice.timeToEmpty;
-        sender.command = ["notify-send", "-p", "-u", critical ? "critical" : "normal", "-a", "Monolit", "-i", Quickshell.shellPath("assets/logo/icon.svg"), "--",
+        sender.command = ["notify-send", "-p", "-h", "boolean:x-monolit-passing:true", "-u", critical ? "critical" : "normal", "-a", "Monolit", "-i", Quickshell.shellPath("assets/logo/icon.svg"), "--",
             I18n.t(critical ? "battery.critical" : "battery.low", Power.percent), left >= 60 ? I18n.t("battery.plugLeft", Usage.span(left)) : I18n.t("battery.plug")];
         sender.running = true;
     }

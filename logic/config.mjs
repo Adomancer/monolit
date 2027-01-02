@@ -46,6 +46,7 @@ export const SCHEMA = {
     "notifications.soundFile": { value: "/usr/share/sounds/freedesktop/stereo/message.oga" },
     "notifications.timeout": { value: 6000, min: 1000, max: 60000 },
     "notifications.max": { value: 3, min: 1, max: 6 },
+    "notifications.remember": { value: true },
     "battery.warn": { value: true },
     "night.temperature": { value: 4000, min: 1500, max: 6000 },
     "weather.place": { value: "" },
