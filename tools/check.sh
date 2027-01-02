@@ -5,7 +5,7 @@ t=$(mktemp -d); trap 'rm -rf -- "$t"' EXIT
 names=()
 # The output is looked through as well, because the scripts go on after a check that fails.
 check() { local name=$1; shift; names+=("$name"); { "$@" > "$t/$name" 2>&1; echo $? > "$t/$name.code"; } & }
-scripts() { local f bad=0; for f in install.sh bin/monolit tools/*.sh tests/*.sh; do bash -n "$f" || bad=1; done; return $bad; }
+scripts() { local f bad=0; for f in install.sh bin/monolit tools/*.sh tools/showcase/*.sh tests/*.sh; do bash -n "$f" || bad=1; done; return $bad; }
 check logic node --test 'tests/*.test.mjs'
 check tokens node tools/check-tokens.mjs
 check scripts scripts

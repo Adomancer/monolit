@@ -14,14 +14,30 @@ Black stone, giant type, and one accent colour taken from your wallpaper.
 [![Quickshell 0.3 or newer](https://img.shields.io/badge/Quickshell-0.3+-ffb27a?style=for-the-badge&labelColor=0b0b10&color=ffb27a)](https://quickshell.org)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-ffb27a?style=for-the-badge&labelColor=0b0b10&color=ffb27a)](LICENSE)
 
-[Styles](#three-styles) · [Lyrics](#lyrics-that-move) · [Panels](#panels) · [More](#more-of-it) · [Install](#install) · [Keys](#keys) · [Development](#development)
+[Workspaces](#workspaces-and-wallpapers) · [Styles](#three-styles) · [Lyrics](#lyrics-that-move) · [Panels](#panels) · [More](#more-of-it) · [Install](#install) · [Keys](#keys) · [Development](#development)
 
-<img src=".github/showcase/tour.webp" alt="A tour: launcher, system, music, calendar and screen time panels, then three wallpapers that each change the accent colour">
+<img src=".github/showcase/tour.webp" alt="A tour: launcher, system, music and calendar panels, every workspace at once, the wall of wallpapers, and light mode">
 
 </div>
 
 > [!NOTE]
 > **Early release.** Tested on one Fedora 44 laptop. Arch and setups with several monitors have had little testing.
+
+## Workspaces and wallpapers
+
+Both fill the screen, and both start and end as your desktop: it steps back into its place, and what you choose grows into it.
+
+<div align="center">
+
+**Every workspace is a pillar** with one stone for each window. The open one spreads into a small desktop with living windows. `SUPER+Tab`
+
+<img src=".github/showcase/overview.webp" alt="Workspaces as numbered pillars; the open one shows its windows, and one of them is moved to the next workspace">
+
+**Wallpapers are a wall of pictures**, near ones in similar colours. The accent follows while you look around. `SUPER+W`
+
+<img src=".github/showcase/wall.webp" alt="A wall of wallpapers; the chosen one is large, and grows into the desktop at the end">
+
+</div>
 
 ## Three styles
 
@@ -38,6 +54,14 @@ Switched live with `SUPER+SHIFT+S`, even while a panel is open.
 | **Stones** | Panels are loose blocks, each with its own job |
 | **Carved** | One mass: panels pour out of the bar |
 | **Slabs** | Everything floats, one slab per panel |
+
+Each of them is dark or light, or changes by the clock. kitty, GTK and Qt programs can [take the same colours](#files-and-network).
+
+<div align="center">
+
+<img src=".github/showcase/light-music.webp" alt="Slabs in light mode, with the music panel open" width="75%">
+
+</div>
 
 ## Lyrics that move
 
@@ -91,11 +115,11 @@ One key each. They slide in from the edge and hold one thing.
   </tr>
   <tr>
     <td><img src=".github/showcase/editor.webp" alt="Desktop editor with the widgets you can add"></td>
-    <td><img src=".github/showcase/wallpaper.webp" alt="Wallpaper picker"></td>
+    <td><img src=".github/showcase/keys.webp" alt="List of shortcuts with a search field"></td>
   </tr>
   <tr>
     <td align="center">Editor for desktop and lock screen widgets</td>
-    <td align="center">Wallpaper picker with live preview</td>
+    <td align="center">Every shortcut, your own ones too</td>
   </tr>
 </table>
 
@@ -110,13 +134,14 @@ Settings with search: colours, size, roundness, fonts, bar, windows, displays an
 Also in it:
 
 - **Bar** with workspaces, current song or window title, tray, status and clock, arranged the way you want
-- **Clipboard history,** network, audio and power panels, notifications
-- **Screenshots,** reading text from the screen, screen recording
+- **Clipboard history,** network, audio and power panels
+- **Notifications** that are still there after a restart, for a week
+- **Screenshots** you can draw on, reading text from the screen, screen recording
 - **Displays:** resolution, refresh rate and scale, which go back by themselves if you do not confirm
 - **Night light,** by hand or by the clock
 - **English and Indonesian**
 
-<sub>Recorded from the running shell with made-up content: the song, its words, the screen time and the wallpapers were made for these pictures.</sub>
+<sub>Recorded from the running shell with made-up content: the song, its words, the screen time, the notifications and the wallpapers were made for these pictures.</sub>
 
 ## Requirements
 
@@ -205,6 +230,10 @@ tests/install-menu.sh                          # its menu, with real keys in tmu
 for p in panels launcher windows widgets texts lock; do tools/nested.sh tests/geometry-session.sh /tmp/out slabs $p & done; wait   # overlaps, cut text, corners
 for p in window controls carved slabs stones look; do tools/nested.sh tests/settings-session.sh /tmp/out $p & done; wait   # needs WALL too
 WALL=/path/to/picture.jpg tools/nested.sh tests/m5-session.sh /tmp/out   # a surface, in its own Hyprland
+
+# the pictures on this page: stills, light, tour, overview, wall or styles
+python3 tools/showcase/walls.py /tmp/walls; WALLS=/tmp/walls NESTED_TIMEOUT=100 tools/nested.sh tools/showcase/record.sh /tmp/rec tour
+tools/showcase/encode.sh /tmp/rec
 ```
 
 ## License
