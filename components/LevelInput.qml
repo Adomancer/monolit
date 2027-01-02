@@ -5,6 +5,7 @@ import qs.theme
 MouseArea {
     id: root
     property real inset: 0
+    property bool scrolls: true         // the wheel changes it; not where the wheel moves the page
     property bool pointed: false        // focused by the pointer, which needs no ring
     readonly property bool ringed: activeFocus && !pointed
     signal moved(fraction: real)
@@ -19,6 +20,7 @@ MouseArea {
     onPressed: mouse => { pointed = true; moved(at(mouse.x)); }
     onPositionChanged: mouse => moved(at(mouse.x))
     onWheel: event => {
+        if (!scrolls) { event.accepted = false; return; }
         rest += event.angleDelta.y / 120;
         const whole = Math.trunc(rest);
         if (whole) { rest -= whole; stepped(whole); }

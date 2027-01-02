@@ -31,6 +31,9 @@ key Right; sleep .3; check "an arrow key moves it on" "$(layout)" '"launcher wor
 python3 tests/pointer.py click 1098 226; sleep .5; check "the page is reset" "$(layout)" '"launcher workspaces | title | tray status clock"'
 python3 tests/pointer.py click 1456 856; sleep .4; check "a switch turns on" "$($m config get bar.autohide)" true; shot switched
 python3 tests/pointer.py scroll 900 700 4; sleep .5; shot scrolled; python3 tests/pointer.py drag 1167 782 1260 782; sleep .5; echo "     bar size $($m config get bar.size)"; check "a slider moves" "$([ "$($m config get bar.size)" -gt 100 ] && echo yes)" yes; set bar.size 100; sleep .4
+key Page_Up CTRL; sleep .5; before=$($m config get look.scale); shot unscrolled; python3 tests/pointer.py scroll 660 613 3; sleep .6; shot scrolled-over
+check "the wheel over a slider changes nothing" "$($m config get look.scale) $($m config get look.roundness) $($m config get look.opacity)" "$before 100 100"
+check "but moves the page" "$(python3 -c 'import sys; from PIL import Image, ImageChops; a, b = [Image.open(f"{sys.argv[1]}/{n}.png").convert("RGB").crop((420, 290, 940, 800)) for n in ("unscrolled", "scrolled-over")]; print("moved" if ImageChops.difference(a, b).getbbox() else "still")' "$out")" moved
 $m settings toggle; python3 tests/pointer.py scroll 900 600 0; sleep 1.5; check "the bar hides" "$(bar)" hidden
 python3 tests/pointer.py scroll 900 1 0; sleep .6; check "the pointer at the edge brings it back" "$(bar)" shown
 python3 tests/pointer.py scroll 900 600 0; sleep 1.5; check "and leaving hides it" "$(bar)" hidden ;;

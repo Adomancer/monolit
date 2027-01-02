@@ -147,6 +147,7 @@ Stone {
                 id: input
                 anchors { fill: parent; topMargin: -Metrics.s; bottomMargin: -Metrics.s }
                 inset: track.least / 2
+                scrolls: false
                 onStepped: d => root.set(Logic.stepped(root.value, d, root.item.step, root.item.min, root.item.max))
                 onMoved: f => { const v = Logic.at(root.item, f); if (root.item.late) track.pending = v; else if (v !== root.value) root.set(v); }
                 onReleased: if (track.pending !== null) { root.set(track.pending); track.pending = null; }
