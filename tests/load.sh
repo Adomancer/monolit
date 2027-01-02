@@ -34,6 +34,6 @@ for p in $(sed -n 's/.*property list<string> names: \[\(.*\)\].*/\1/p' services/
     ipc panel close > /dev/null; sleep .4
 done
 check "it is still the same shell" "$(kill -0 $shell && echo yes)" yes
-# What is missing here, such as a battery, only makes the services speak. Anything from our own files counts.
-check "no QML warnings" "$(grep -E '\.qml|Error:' "$log" | grep -vE 'INFO|DEBUG' | sort | uniq -c | head -20)" ""
+# What is missing here, such as a battery or an answer from hyprctl, only makes the services speak. Anything from our own files counts.
+check "no QML warnings" "$(grep -E '\.qml|Error:' "$log" | grep -vE 'INFO|DEBUG|(monitors|shortcuts) could not be read' | sort | uniq -c | head -20)" ""
 exit $bad

@@ -11,7 +11,7 @@ git ls-files -co --exclude-standard | tar -cf - -T - | tar -xf - -C "$t/src"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 g() { git -C "$t/src" -c init.defaultBranch=main "$@" > /dev/null; }
 g init; g add -A; g commit -m one; g tag v0.9.0; echo two > "$t/src/two"; g add -A; g commit -m two; g tag v0.10.0; echo three > "$t/src/three"; g add -A; g commit -m three
-export HOME=$t/home MONOLIT_REPO=$t/src PATH=$t/fake:$t/home/.local/bin:$PATH XDG_RUNTIME_DIR=$t/run MONOLIT_TEST=1
+export HOME=$t/home MONOLIT_REPO=$t/src PATH=$t/fake:$t/home/.local/bin:$PATH XDG_RUNTIME_DIR=$t/run MONOLIT_TEST=1 MONOLIT_PACKAGE=$t/none
 unset XDG_DATA_HOME XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE DBUS_SESSION_BUS_ADDRESS
 h=$HOME/.config/hypr/hyprland.lua; dir=$HOME/.local/share/monolit; printf 'hl.config({ general = { gaps_in = 5 } })\n' > "$h"; cp "$h" "$t/original"
 "$t/src/install.sh" --dry-run > "$t/dry.txt"; check "dry run changes nothing" "$(find "$HOME" -type f | wc -l) $(cmp "$h" "$t/original" && echo same)" "1 same"

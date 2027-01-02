@@ -17,7 +17,7 @@ keys() { tm send-keys "$@"; }
 see() { local i; for i in $(seq 100); do tm capture-pane -p | grep -qF -- "$1" && return 0; sleep 0.1; done; echo "FAIL never saw '$1' on the screen:"; tm capture-pane -p; exit 1; }
 sh() { keys "clear; $1" Enter; }
 env -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME \
-    HOME="$t/home" XDG_RUNTIME_DIR="$t/run" MONOLIT_TEST=1 MONOLIT_REPO="$t/src" PATH="$t/fake:$t/home/.local/bin:/usr/bin:/bin" tmux -L "monolit-$$" -f /dev/null new-session -d -x 90 -y 26 "bash --norc"
+    HOME="$t/home" XDG_RUNTIME_DIR="$t/run" MONOLIT_TEST=1 MONOLIT_PACKAGE="$t/none" MONOLIT_REPO="$t/src" PATH="$t/fake:$t/home/.local/bin:/usr/bin:/bin" tmux -L "monolit-$$" -f /dev/null new-session -d -x 90 -y 26 "bash --norc"
 h=$t/home/.config/hypr/hyprland.lua
 sh "$t/src/install.sh"; see "Not installed yet"; keys Enter; see "What should be installed?"; keys q; see "Nothing was changed."
 check "cancelling changes nothing" "$(find "$t/home" -type f | wc -l)" 0

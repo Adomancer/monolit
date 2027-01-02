@@ -9,7 +9,7 @@ version() { "$@" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1; }
 
 v=$(version qs --version); if [ -z "$v" ]; then fail "quickshell is not installed"; elif atleast 0.3 "$v"; then ok "quickshell $v"; else fail "quickshell $v is too old, 0.3 or newer is needed"; fi
 v=$(version Hyprland --version); if [ -z "$v" ]; then fail "Hyprland is not installed"; elif atleast 0.55 "$v"; then ok "Hyprland $v"; else fail "Hyprland $v is too old, 0.55 or newer is needed"; fi
-for p in hyprctl git file gdbus flock setpriv; do command -v $p > /dev/null || fail "$p is missing"; done
+for p in hyprctl $([ -e "$root/packaged" ] || echo git) file gdbus flock setpriv; do command -v $p > /dev/null || fail "$p is missing"; done
 while read -r p what; do command -v "$p" > /dev/null && ok "$p" || warn "$p is missing: no $what"; done <<'T'
 brightnessctl brightness control
 cliphist clipboard history

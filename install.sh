@@ -12,6 +12,13 @@ main() {
     local repo=${MONOLIT_REPO:-https://github.com/Adomancer/monolit.git}
     local dir=${XDG_DATA_HOME:-$HOME/.local/share}/monolit bin=$HOME/.local/bin/monolit hypr=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua
     local settings=${XDG_CONFIG_HOME:-$HOME/.config}/monolit/config.json
+    # A package manager put the files here and owns them, so nothing is downloaded or linked; the file says which version it is.
+    local packaged= here=${BASH_SOURCE[0]:-}
+    if [ "$here" ] && [ -r "$(dirname "$here")/packaged" ]; then
+        here=$(cd "$(dirname "$here")" && pwd); packaged=$(cat "$here/packaged")
+        [ ! -e "$dir" ] || die "there is another Monolit in $dir. Remove that one first: $dir/bin/monolit uninstall"
+        dir=$here bin=$here/bin/monolit
+    elif [ -e "${MONOLIT_PACKAGE:-/usr/share/monolit}/packaged" ]; then die "Monolit is already installed as a package. Set it up with: monolit setup"; fi
     [ "$(id -u)" != 0 ] || die "run this as your normal user, not root"
     if [ $# = 0 ] && terminal; then ui=1; trap restore_terminal EXIT; trap 'exit 130' INT; trap 'exit 143' TERM; home; fi
     # Everything that could stop the install is checked before anything changes.
@@ -22,8 +29,9 @@ main() {
         starter=1
     elif untouched_example "$hypr"; then starter=1
     fi
-    if [ -e "$dir" ] && [ "$(git -C "$dir" remote get-url origin 2>/dev/null)" != "$repo" ]; then die "$dir exists and is not Monolit"; fi
-    if { [ -e "$bin" ] || [ -L "$bin" ]; } && [ "$(readlink "$bin")" != "$dir/bin/monolit" ]; then die "$bin exists and is not Monolit's"; fi
+    if [ "$packaged" ]; then :
+    elif [ -e "$dir" ] && [ "$(git -C "$dir" remote get-url origin 2>/dev/null)" != "$repo" ]; then die "$dir exists and is not Monolit"; fi
+    if [ ! "$packaged" ] && { [ -e "$bin" ] || [ -L "$bin" ]; } && [ "$(readlink "$bin")" != "$dir/bin/monolit" ]; then die "$bin exists and is not Monolit's"; fi
 
     local family=; case $(. /etc/os-release; echo " $ID ${ID_LIKE:-} ") in *" fedora "*) family=fedora ;; *" arch "*) family=arch ;; esac
     local names=() coprs=() ski= sound= match= sound_packages=
@@ -50,7 +58,8 @@ main() {
             [ ! "$starter" ] || default_apps
         fi
     fi
-    if [ -d "$dir" ]; then say "Already installed; use 'monolit update' for a newer version"
+    if [ "$packaged" ]; then :
+    elif [ -d "$dir" ]; then say "Already installed; use 'monolit update' for a newer version"
     else
         task "Monolit" run "$dry" git clone -q "$repo" "$dir" || die "Monolit could not be downloaded"
         if [ ! "$dry" ]; then
@@ -58,8 +67,10 @@ main() {
             [ -z "$a" ] || git -C "$dir" checkout -q --detach "$a"
         fi
     fi
-    run "$dry" mkdir -p "$(dirname "$bin")"
-    run "$dry" ln -sfn "$dir/bin/monolit" "$bin"
+    if [ ! "$packaged" ]; then
+        run "$dry" mkdir -p "$(dirname "$bin")"
+        run "$dry" ln -sfn "$dir/bin/monolit" "$bin"
+    fi
     if [ ! "$match" ]; then :
     elif [ "$dry" ]; then say "would give your apps Monolit's look"
     # A release from before this existed does not have it.
@@ -99,7 +110,7 @@ main() {
     say "Put wallpapers in ~/Pictures/Wallpapers and choose one with SUPER+W"
     say "Check the setup from inside Hyprland with: monolit doctor"
     command -v Hyprland > /dev/null || say "Hyprland itself is not installed yet. Monolit needs 0.55 or newer."
-    case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) say "Add ~/.local/bin to your PATH to use the monolit command." ;; esac
+    [ "$packaged" ] || case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) say "Add ~/.local/bin to your PATH to use the monolit command." ;; esac
 }
 # Neither distribution has Ski. Its RPM clashes with Nautilus over one file, so the archive goes into /usr/local instead.
 # To move to a newer release, change both lines; the sum is in SHA256SUMS of that release.
@@ -310,14 +321,17 @@ install_packages() {
 # The first screen. Returns to go on with installing; everything else ends here.
 home() {
     menu_reset
-    if [ "$(readlink "$bin" || true)" != "$dir/bin/monolit" ] || [ ! -x "$dir/bin/monolit" ]; then
+    local missing=
+    if [ "$packaged" ]; then grep -qs -- '-- monolit$' "$hypr" || missing="Not set up yet"
+    elif [ "$(readlink "$bin" || true)" != "$dir/bin/monolit" ] || [ ! -x "$dir/bin/monolit" ]; then missing="Not installed yet"; fi
+    if [ "$missing" ]; then
         menu_add install "Install" "Choose what to install first. Nothing changes until then."
         menu_add preview "Preview" "Choose the same way, then only show what would happen."
-        menu one "Not installed yet" "choose" || cancelled
+        menu one "$missing" "choose" || cancelled
         [ "$choice" != preview ] || dry=1
         return 0
     fi
-    local title; title=$(git -C "$dir" describe --tags --always 2> /dev/null || true)
+    local title; title=${packaged:-$(git -C "$dir" describe --tags --always 2> /dev/null || true)}
     if timeout 3 "$bin" status > /dev/null 2>&1; then
         title+=", running"
         menu_add restart "Restart" "Stop Monolit and start it again."
@@ -326,11 +340,11 @@ home() {
         title+=", stopped"
         [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || menu_add start "Start" "Run Monolit in the background."
     fi
-    menu_add update "Update" "Move to the newest release. Your settings stay."
-    [ ! -s "$dir/.git/monolit-previous" ] || menu_add rollback "Roll back" "Return to the version before the last update."
+    [ "$packaged" ] || menu_add update "Update" "Move to the newest release. Your settings stay."
+    [ "$packaged" ] || [ ! -s "$dir/.git/monolit-previous" ] || menu_add rollback "Roll back" "Return to the version before the last update."
     menu_add doctor "Check the setup" "Look for missing programs, old versions and keys that are bound twice. Changes nothing."
     menu_add install "Install again" "Add packages you left out, or put back the line in hyprland.lua. Your settings stay."
-    menu_add uninstall "Uninstall" "Take Monolit out of Hyprland and delete it. The next screen asks about your settings."
+    menu_add uninstall "Uninstall" "Take Monolit out of Hyprland$([ "$packaged" ] || echo " and delete it"). The next screen asks about your settings."
     menu one "$title" "choose" || exit 0
     case $choice in
         install) return 0 ;;

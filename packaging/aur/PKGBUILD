@@ -1,0 +1,33 @@
+# Maintainer: Adomancer <https://github.com/Adomancer>
+# tools/aur.sh fills in the version and the sum.
+pkgname=monolit
+pkgver=0.0.0
+pkgrel=1
+pkgdesc="Desktop shell for Hyprland: bar, launcher, panels, workspaces, lyrics, lock screen and wallpapers"
+arch=(any)
+url="https://github.com/Adomancer/monolit"
+license=(GPL-3.0-only OFL-1.1 MIT)
+depends=(quickshell 'hyprland>=0.55' hyprsunset qt6-svg qt6-imageformats brightnessctl cliphist wl-clipboard grim cava
+         curl libnotify file xdg-utils python glib2 util-linux bash)
+optdepends=('xdg-desktop-portal-hyprland: share the screen'
+            'xdg-desktop-portal-gtk: file dialogs of some apps'
+            'pipewire-pulse: sound'
+            'wireplumber: sound'
+            'networkmanager: network panel'
+            'bluez: Bluetooth'
+            'upower: battery'
+            'gpu-screen-recorder: record the screen'
+            'satty: draw on screenshots'
+            'tesseract: copy text from the screen'
+            'tesseract-data-eng: copy English text from the screen'
+            'icu: lyrics in Latin letters'
+            'mecab-git: Japanese lyrics in Latin letters'
+            'adw-gtk-theme: colours for GTK 3 programs'
+            'qt6ct: colours for Qt 6 programs'
+            'qt5ct: colours for Qt 5 programs'
+            'kitty: terminal of the config that monolit setup writes'
+            'firefox: browser of the config that monolit setup writes')
+install=monolit.install
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=(SKIP)
+package() { "$pkgname-$pkgver/packaging/files.sh" "$pkgdir" "$pkgver"; }

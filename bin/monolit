@@ -5,7 +5,7 @@ root=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 usage() {
     cat <<'T'
 monolit start | stop | restart | status | log
-monolit doctor | update | rollback | uninstall [--purge]
+monolit setup | doctor | update | rollback | uninstall [--purge]
 monolit apps on | off
 monolit session start | stop
 monolit lock [--wait]
@@ -70,6 +70,7 @@ case "${1:-}" in
             sleep 0.2
             [ "$(hyprctl locked 2>/dev/null)" = true ] || exit 0
         done ;;
+    setup) shift; exec "$root/install.sh" "$@" ;;
     doctor) exec "$root/tools/doctor.sh" ;;
     update | rollback) exec "$root/tools/update.sh" "$1" ;;
     uninstall) shift; exec "$root/tools/uninstall.sh" "$@" ;;

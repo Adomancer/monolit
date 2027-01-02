@@ -1,0 +1,6 @@
+post_install() {
+    echo "Set Monolit up for your user with: monolit setup"
+    echo "It adds one line to hyprland.lua, after making a backup."
+}
+post_upgrade() { echo "Restart the shell to use the new version: monolit restart"; }
+pre_remove() { echo "If hyprland.lua still loads Monolit, take the line that ends in '-- monolit' out of it."; }
