@@ -61,7 +61,7 @@ Scope {
     }
     IpcHandler {
         target: "settings"
-        function toggle(): void { if (!Settings.active) Settings.group = 0; Settings.active = !Settings.active; }
+        function toggle(): void { if (Settings.active) Settings.active = false; else Settings.open(); }
     }
     // tools/update.sh says why an update from the settings window did not happen.
     IpcHandler {

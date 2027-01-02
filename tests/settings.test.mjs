@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GROUPS, HIDDEN, CLOCKS, items, find, shown, at, stepped } from "../logic/settings.mjs";
+import { GROUPS, HIDDEN, CLOCKS, WALL, neighbour, columns, items, find, shown, at, stepped } from "../logic/settings.mjs";
 import { SCHEMA, PLACES } from "../logic/config.mjs";
 import { area, windowAt, fileName, editedName } from "../logic/capture.mjs";
 import { files, mix } from "../logic/appcolors.mjs";
@@ -9,7 +9,7 @@ import { PARTS, SECTIONS } from "../logic/barlayout.mjs";
 import en from "../i18n/en.mjs";
 import id from "../i18n/id.mjs";
 
-const own = { "look.palette": "palette", accent: "accent", "bar.layout": "bar", "clock.format": "clock", "notifications.position": "place", "osd.position": "place" };
+const own = { style: "style", "look.palette": "palette", accent: "accent", "bar.layout": "bar", "clock.format": "clock", "notifications.position": "place", "osd.position": "place" };
 test("every option can be changed in the settings window", () => {
     const listed = GROUPS.flatMap(g => items(g).map(i => i.key));
     assert.deepEqual([...listed, ...HIDDEN].sort(), Object.keys(SCHEMA).sort());
@@ -26,6 +26,35 @@ test("every option can be changed in the settings window", () => {
     }
     for (const k of [...PLACES.map(p => `place.${p}`), ...PARTS.map(p => `part.${p}`), ...SECTIONS.map(p => `section.${p}`), ...SCHEMA["look.palette"].of.map(p => `palette.${p}`)]) assert.ok(k in en, k);
     assert.ok(CLOCKS.includes(SCHEMA["clock.format"].value));
+});
+test("the wall has every group once and no holes", () => {
+    assert.deepEqual(WALL.map(s => s.id).sort(), GROUPS.map(g => g.id).sort());
+    const seen = new Set();
+    for (const s of WALL) for (let x = s.x; x < s.x + s.w; x++) for (let y = s.y; y < s.y + s.h; y++) { assert.ok(x < 12 && y < 12 && !seen.has(`${x},${y}`), s.id); seen.add(`${x},${y}`); }
+    assert.equal(seen.size, 144);
+});
+test("arrow keys on the wall", () => {
+    const go = (id, dx, dy) => WALL[neighbour(WALL.findIndex(s => s.id === id), dx, dy)].id;
+    assert.equal(go("look", 1, 0), "desktop");
+    assert.equal(go("look", 0, 1), "bar");
+    assert.equal(go("look", -1, 0), "look");
+    assert.equal(go("sound", 0, 1), "launcher");
+    assert.equal(go("idle", 0, -1), "desktop");
+    assert.equal(go("updates", -1, 0), "other");
+    // Every stone can be reached from the first.
+    const seen = new Set([0]), todo = [0];
+    while (todo.length) { const i = todo.pop(); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = neighbour(i, x, y); if (!seen.has(n)) { seen.add(n); todo.push(n); } } }
+    assert.equal(seen.size, WALL.length);
+});
+test("two columns keep every option, in order", () => {
+    for (const g of GROUPS) for (const taken of [0, 4]) {
+        const c = columns(g.sections, taken), all = [...c.wide, ...c.left, ...c.right].flatMap(s => s.items.map(i => i.key));
+        assert.deepEqual(all.sort(), items(g).map(i => i.key).sort());
+    }
+    const idle = columns(GROUPS.find(g => g.id === "idle").sections);
+    assert.deepEqual([idle.left[0].items.length, idle.right[0].items.length], [2, 2]);
+    assert.equal(columns(GROUPS[0].sections, 4).right[0].id, "style");
+    assert.equal(columns(GROUPS[1].sections).wide[0].id, "parts");
 });
 test("finding an option", () => {
     const keys = q => find(q, k => en[k]).flatMap(g => g.items.map(i => i.key));

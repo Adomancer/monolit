@@ -53,7 +53,7 @@ windows)
 $m settings toggle > /dev/null; sleep .9
 want=$(python3 -c "import json; print(round(32 * min(100, json.load(open('$MONOLIT_CONFIG_DIR/config.json'))['look'].get('roundness', 100)) / 100))")
 got=$(hyprctl getprop class:org.quickshell rounding 2>&1 | grep -oE '[0-9]+' | tail -1); [ "$got" = "$want" ] || { echo "FAIL $style the settings window is rounded by $got, wants $want"; bad=1; }
-for p in look bar desktop displays windows launcher notifications sound idle wellbeing capture other; do look settings-$p; key Page_Down CTRL; sleep .35; done ;;
+for p in wall look bar desktop displays windows launcher notifications sound idle wellbeing capture other updates; do look settings-$p; key Page_Down CTRL; sleep .35; done ;;
 widgets)
 for size in min size max; do
     pages=$(LOOK=$scale SIZE_NAME=$size PICTURE=$WALL node --input-type=module - "$MONOLIT_CONFIG_DIR" <<'N'

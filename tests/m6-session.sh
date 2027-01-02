@@ -30,7 +30,7 @@ $m capture record > /dev/null; sleep .8; python3 tests/pointer.py drag 300 200 7
 check "records the chosen area" "$(grep -o 'region -region [^ ]*' "$cfg/recorder.log")" "region -region 400x300+$(hyprctl monitors -j | python3 -c "import json,sys; m=[m for m in json.load(sys.stdin) if m['name']=='$SCREEN'][0]; print(f\"{m['x']+300}+{m['y']+200}\")")"
 $m capture stop; sleep .8; check "stopping keeps the file" "$(ls "$cfg/videos" | grep -c 'mp4$')" 1; shot recorded
 $m capture record > /dev/null; sleep .8; key Return; sleep .8; check "records the whole screen" "$(tail -1 "$cfg/recorder.log" | grep -o -- "-w $SCREEN ")" "-w $SCREEN "; $m capture record > /dev/null; sleep .6; check "the same key stops it" "$(tail -1 "$cfg/recorder.log")" stopped
-$m settings toggle; sleep 1; shot settings; for k in Tab Tab Return; do key $k; done; sleep .5; shot settings-bar
+$m settings toggle; sleep 1; shot settings; for k in Down Down Return; do key $k; done; sleep .5; shot settings-bar
 $m config set apps.colors true > /dev/null; sleep .9; check "colour files" "$(ls "$cfg/colors" | tr '\n' ' ')" "colors.json desktop gtk4.css gtk.css kitty.conf qt.conf ski.json "
 $m config set language id > /dev/null; sleep .4; shot settings-id
 $m settings toggle; sleep .5; echo "idle: $(tools/measure.sh $shell 3)"

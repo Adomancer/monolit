@@ -125,9 +125,9 @@ One key each. They slide in from the edge and hold one thing.
 
 <div align="center">
 
-<img src=".github/showcase/settings.webp" alt="Settings window on the Look page" width="75%">
+<img src=".github/showcase/settings.webp" alt="The first page of Settings, a wall of stones" width="75%">
 
-Settings with search: colours, size, roundness, fonts, bar, windows, displays and more
+Settings open on a wall that shows how things are now. A stone opens its page, and a small desktop shows what you change
 
 </div>
 

@@ -19,16 +19,16 @@ if [ "$style" = more ]; then
     second() { hyprctl monitors -j | python3 -c 'import json,sys; d={m["name"]: m for m in json.load(sys.stdin)}; t, s = d["TEST"], d["SECOND"]; print("left" if s["x"] + s["width"] <= t["x"] else "right" if s["x"] >= t["x"] + t["width"] else "other")'; }
     for side in left right; do call change SECOND "{\"place\": \"auto-$side\"}" > /dev/null; sleep .9; check "place $side" "$(second)" $side; call revert; sleep .7; done
     hyprctl output remove SECOND > /dev/null; sleep .6
-    python3 tests/pointer.py click 960 540; $m settings toggle > /dev/null; sleep .9; for _ in 1 2 3; do key Page_Down CTRL; done; sleep .5; shot page
+    python3 tests/pointer.py click 960 540; $m settings toggle > /dev/null; sleep .9; for _ in 1 2 3 4; do key Page_Down CTRL; done; sleep .5; shot page
     qs -p "$PWD" kill; sleep .5; echo '{ broken' > "$file"; qs -p "$PWD" --no-color > "$out/shell2.log" 2>&1 & sleep 2.2
     call scale TEST 1.25 > /dev/null; sleep .5; check "a broken file: nothing is stored" "$(call keep)" false; check "and it is left alone" "$(cat "$file")" "{ broken"
     exit
 fi
-$m settings toggle > /dev/null; sleep .9; for _ in 1 2 3; do key Page_Down CTRL; done; sleep .4; shot page
+$m settings toggle > /dev/null; sleep .9; for _ in 1 2 3 4; do key Page_Down CTRL; done; sleep .4; shot page
 # The arrow that makes things larger on the Scale row, then Apply.
-python3 tests/pointer.py click 1479 452; sleep .4; shot draft
+python3 tests/pointer.py click 1480 418; sleep .4; shot draft
 check "a draft changes nothing" "$(now scale)" 1
-python3 tests/pointer.py click 1452 594; sleep 1.2; shot countdown
+python3 tests/pointer.py click 911 630; sleep 1.2; shot countdown
 check "Apply reaches Hyprland" "$(now scale)" 1.2
 check "it is not stored yet" "$(ls "$file" 2>/dev/null)" ""
 check "nothing else can be applied meanwhile" "$(call scale TEST 1.5)" false; key Escape; sleep .7; check "going back" "$(now scale)" 1
@@ -41,7 +41,7 @@ if [ "$style" = stones ]; then
     # The reload also forgot what the test itself had set.
     window=$(hyprctl monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["name"]!="TEST"))')
     hyprctl eval "hl.monitor({ output = '$window', disabled = true }) dofile('$PWD/hypr/monolit.lua')" > /dev/null; sleep .8
-    $m settings toggle > /dev/null; sleep .8; for _ in 1 2 3; do key Page_Down CTRL; done; sleep .4; shot saved
+    $m settings toggle > /dev/null; sleep .8; for _ in 1 2 3 4; do key Page_Down CTRL; done; sleep .4; shot saved
     hyprctl output create headless SECOND > /dev/null; sleep 1.2; shot two; hyprctl output remove SECOND > /dev/null; sleep .6; $m settings toggle > /dev/null
     check "Reset" "$(call forget TEST)" true; sleep 1.5; check "leaves it to the config" "$(now scale) $(grep -c TEST "$file")" "1 0"
 fi

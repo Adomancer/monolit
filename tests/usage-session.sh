@@ -61,7 +61,7 @@ else
     python3 tests/pointer.py click 1600 $y; sleep .4; shot limit; lies "an open limit"; [ $part != stones ] || { python3 tests/pointer.py click 1880 763; sleep .3; ipc usage save; check "the arrow raises a limit" "$(read_file 'd["limits"]["kitty"]')" 180; python3 tests/pointer.py click 1455 763; sleep .3; }; python3 tests/pointer.py click 1600 $y; sleep .3
     $m config set language id > /dev/null; sleep .4; shot indonesian; lies "Indonesian"; $m config set language en > /dev/null; $m panel close; sleep .3
     $m panel toggle today > /dev/null; sleep .7; shot today; lies "the Today panel"; $m panel close; sleep .3
-    hyprctl eval "dofile('$PWD/hypr/monolit.lua')" > /dev/null; $m settings toggle; sleep .8; python3 tests/pointer.py click 550 763; sleep .5; shot settings; lies "the settings page"
+    hyprctl eval "dofile('$PWD/hypr/monolit.lua')" > /dev/null; $m settings toggle; sleep .8; python3 tests/pointer.py click 1421 686; sleep .5; shot settings; lies "the settings page"
     python3 tests/pointer.py scroll 1100 700 20; sleep .4; shot settings-end
     y=$(python3 - "$out/$part-settings-end.png" <<'P'
 from PIL import Image

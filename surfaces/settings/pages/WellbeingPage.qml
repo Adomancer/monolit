@@ -7,9 +7,10 @@ import qs.theme
 import "../../../logic/usage.mjs" as Logic
 
 // Limits per app, and what to do with the history.
-Column {
+Row {
     id: root
-    spacing: Metrics.gap
+    spacing: Metrics.s
+    readonly property int half: (width - Metrics.s) / 2
     property bool sure: false
     readonly property var recent: {
         const sum = {};
@@ -27,7 +28,7 @@ Column {
         id: section
         property string title
         default property alias content: rows.data
-        width: root.width
+        width: root.half
         Label { leftPadding: Metrics.m; topPadding: Metrics.xs; bottomPadding: Metrics.s; text: section.title; strong: true; color: Colors.muted }
         Column { id: rows; width: parent.width; spacing: Metrics.hair }
     }
@@ -44,18 +45,18 @@ Column {
 
     Section {
         title: I18n.t("usage.limits")
-        CardRow { visible: !root.apps.length; width: root.width; title: I18n.t("usage.empty") }
+        CardRow { visible: !root.apps.length; width: root.half; title: I18n.t("usage.empty") }
         Repeater {
             model: ScriptModel { values: root.apps }
             CardRow {
                 required property string modelData
-                width: root.width
+                width: root.half
                 first: modelData === root.apps[0]
                 last: modelData === root.apps[root.apps.length - 1]
                 title: Usage.nameOf(modelData)
                 hint: I18n.t("usage.thisWeek", Usage.span(root.recent[modelData] ?? 0))
                 Stepper {
-                    width: Metrics.module * 6
+                    width: Metrics.module * 5
                     name: parent.parent.title
                     options: Logic.LIMITS.map(m => m ? Usage.limitText(m) : I18n.t("usage.noLimit"))
                     index: Math.max(0, Logic.LIMITS.indexOf(Usage.data.limits[modelData] ?? 0))
@@ -68,14 +69,14 @@ Column {
         title: I18n.t("usage.history")
         CardRow {
             visible: Usage.available
-            width: root.width
+            width: root.half
             last: false
             title: I18n.t("usage.import")
             hint: Usage.imported >= 0 ? I18n.t("usage.imported", Usage.imported) : I18n.t(Usage.imported === -2 ? "usage.importFailed" : "usage.importHint")
             Button { name: I18n.t("usage.importNow"); enabled: Usage.usable; onClicked: Usage.importOld() }
         }
         CardRow {
-            width: root.width
+            width: root.half
             first: !Usage.available
             title: I18n.t("usage.clear")
             hint: I18n.t(Usage.usable ? "usage.clearHint" : "usage.broken")

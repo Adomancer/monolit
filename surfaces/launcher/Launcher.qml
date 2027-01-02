@@ -22,7 +22,7 @@ Item {
         action("random", "action.randomWallpaper", "shuffle", () => Wallpapers.random()), action("night", "system.night", "moon", () => NightLight.toggle()),
         action("dnd", "system.dnd", "bellSlash", () => Config.set("notifications.dnd", !Notifs.silent)), action("awake", "system.awake", "coffee", () => Awake.on = !Awake.on),
         action("editor", "action.editor", "layout", () => Editor.open("desktop")), action("lockEditor", "action.lockEditor", "layout", () => Editor.open("lock")),
-        action("settings", "action.settings", "gear", () => Settings.active = true), action("picture", "action.picture", "camera", () => Capture.choose("picture")),
+        action("settings", "action.settings", "gear", () => Settings.open()), action("picture", "action.picture", "camera", () => Capture.choose("picture")),
         action("edit", "action.edit", "camera", () => Capture.choose("edit")),
         action("text", "action.text", "textScan", () => Capture.choose("text")), action("record", "action.record", "record", () => Capture.choose("record")),
         panel("overview", "key.overview", "layout"),
