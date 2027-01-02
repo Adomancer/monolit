@@ -42,6 +42,7 @@ Singleton {
     readonly property string note: "\ue348"
     readonly property string copy: "\ue1ca"
     readonly property string trash: "\ue4a6"
+    readonly property string download: "\ue20c"
     readonly property string undo: "\ue08a"
     readonly property string redo: "\ue08c"
     readonly property string layout: "\ue6d6"

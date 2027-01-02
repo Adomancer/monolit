@@ -25,9 +25,13 @@ check "a backup is kept" "$(cmp "$t/original" "$HOME"/.config/hypr/hyprland.lua.
 "$t/src/install.sh" --no-packages > /dev/null; check "installing twice adds nothing" "$(grep -c monolit.lua "$h")" 1
 check "the command works" "$(monolit help | head -1)" "monolit start | stop | restart | status | log"
 echo x > "$t/src/four"; g add -A; g commit -m four; g tag v0.11.0
+look() { "$dir/tools/update.sh" look; echo $?; }
+check "looking finds the newer release and changes nothing" "$(look | tr '\n' ' ')$(git -C "$dir" describe --tags)" "release v0.10.0 v0.11.0 0 v0.10.0"
 monolit update > /dev/null; check "update" "$(git -C "$dir" describe --tags)" v0.11.0
+check "then there is nothing newer" "$(look | head -1)" "release v0.11.0 v0.11.0"
+mv "$t/src" "$t/away"; check "releases out of reach" "$(look) $(monolit update > /dev/null 2>&1; echo $?)" "3 3"; mv "$t/away" "$t/src"
 monolit rollback > /dev/null; check "rollback" "$(git -C "$dir" describe --tags)" v0.10.0
-echo edit >> "$dir/shell.qml"; monolit update > /dev/null 2>&1; check "changed files stop an update" "$? $(git -C "$dir" describe --tags)" "1 v0.10.0"; git -C "$dir" checkout -q shell.qml
+echo edit >> "$dir/shell.qml"; monolit update > /dev/null 2>&1; check "changed files stop an update" "$? $(git -C "$dir" describe --tags)" "1 v0.10.0"; check "and looking says so" "$(look | head -1)" "changed v0.10.0"; git -C "$dir" checkout -q shell.qml
 touch "$dir/mine"; monolit uninstall > /dev/null 2>&1; check "foreign files stop the removal" "$? $(ls "$dir/mine")" "1 $dir/mine"; rm "$dir/mine"
 mkdir -p "$HOME/.config/monolit"; echo '{}' > "$HOME/.config/monolit/config.json"
 monolit uninstall > /dev/null; check "removed" "$(ls -d "$dir" "$HOME/.local/bin/monolit" 2>/dev/null)" ""

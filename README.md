@@ -167,7 +167,7 @@ Put wallpapers in `~/Pictures/Wallpapers`. For NVIDIA cards, read [Hyprland's no
 
 If you already use Hyprland, turn off your current bar, launcher and notification program yourself, then run `monolit doctor`: it also reports keys that are bound twice.
 
-`monolit update` moves to the newest release, `monolit rollback` goes back, and `monolit uninstall` removes it.
+**Updates** in Settings, or `monolit update`, moves to the newest release, `monolit rollback` goes back, and `monolit uninstall` removes it.
 
 ## Keys
 
@@ -206,6 +206,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 - Weather asks open-meteo.com about the city you enter; without a city it asks nothing.
 - Lyrics send the title and artist to lrclib.net, and to NetEase (music.163.com) for the time of each word. You can turn off either in Settings. Spelling them in Latin letters happens on your computer, with `mecab` and `uconv`.
 - Notifications you have not dismissed are kept for a week in `~/.local/state/monolit/notifications.json`, which only you can read. You can turn this off in Settings.
+- Opening Settings asks GitHub for the names of Monolit's releases, at most every six hours. A newer one gets an **Update** button there; nothing is installed without a click.
 - Screen time keeps app names and durations in `~/.local/state/monolit/usage.json`, never window titles, and sends nothing. You can turn it off or clear it in Settings.
 - `monolit apps on` gives kitty, Ski, GTK and Qt programs Monolit's colours, which follow the wallpaper and the light or dark mode. It backs up every file it changes, and `monolit apps off` puts everything back.
   - kitty, Ski and Qt programs change while they are open. GTK 4 ones switch between light and dark, and take a new accent at their next start. GTK 3 ones need `adw-gtk3` and a new start for both.

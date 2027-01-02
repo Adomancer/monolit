@@ -18,6 +18,7 @@ check "with a backup" "$(cmp "$t/original" "$h".before-monolit-* && echo same)" 
 check "nothing is downloaded or linked" "$(ls -d "$HOME/.local/share/monolit" "$HOME/.local/bin/monolit" "$t/calls" 2> /dev/null)" ""
 "$m" setup --no-packages > /dev/null; check "twice adds nothing" "$(grep -c monolit.lua "$h")" 1
 "$m" update > "$t/2.txt" 2>&1; check "updates are left to the package manager" "$? $(grep -c 'v1.2.3 from a package' "$t/2.txt")" "1 1"
+check "looking says it is a package" "$("$root/tools/update.sh" look)" "package v1.2.3"
 MONOLIT_PACKAGE=$root ./install.sh --no-packages > "$t/3.txt" 2>&1; check "no second copy next to a package" "$? $(grep -c 'monolit setup' "$t/3.txt")" "1 1"
 "$m" uninstall > /dev/null 2>&1; check "uninstall takes out the line and leaves the files" "$(grep -c monolit "$h") $(cat "$root/packaged")" "0 v1.2.3"
 mkdir -p "$HOME/.local/share/monolit"; "$m" setup --no-packages > /dev/null 2>&1; check "an installed copy has to go first" "$? $(grep -c monolit "$h")" "1 0"

@@ -26,6 +26,7 @@ FloatingWindow {
     implicitHeight: Math.min(Metrics.module * 19, room.height * .85)
     minimumSize: Qt.size(Math.min(implicitWidth, Metrics.module * 20), Math.min(implicitHeight, Metrics.module * 10))
     readonly property var room: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    Component.onCompleted: Updates.look()
     onVisibleChanged: if (!visible) Settings.active = false
     readonly property string shape: screen ? `${screen.width}x${screen.height}` : ""
     property string opened
@@ -67,7 +68,21 @@ FloatingWindow {
                     Repeater {
                         id: rows
                         model: Logic.GROUPS
-                        ListRow { required property var modelData; required property int index; implicitWidth: root.side; implicitHeight: Metrics.module + Metrics.s; radius: Metrics.radiusCard; ground: "transparent"; icon: modelData.icon; name: I18n.t(`settings.${modelData.id}`); on: !root.query && Settings.group === index; onClicked: { search.text = ""; Settings.group = index; } }
+                        ListRow {
+                            id: row
+                            required property var modelData
+                            required property int index
+                            implicitWidth: root.side
+                            implicitHeight: Metrics.module + Metrics.s
+                            radius: Metrics.radiusCard
+                            ground: "transparent"
+                            icon: modelData.icon
+                            name: I18n.t(`settings.${modelData.id}`)
+                            on: !root.query && Settings.group === index
+                            onClicked: { search.text = ""; Settings.group = index; }
+                            // A newer release is waiting.
+                            Rectangle { visible: row.modelData.id === "updates" && Updates.available; anchors { right: parent.right; rightMargin: Metrics.rowInset; verticalCenter: parent.verticalCenter } width: Metrics.s; height: width; radius: Metrics.pill(height); color: row.on ? row.ink : Colors.accent }
+                        }
                     }
                 }
             }

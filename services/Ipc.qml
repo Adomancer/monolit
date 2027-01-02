@@ -63,6 +63,14 @@ Scope {
         target: "settings"
         function toggle(): void { if (!Settings.active) Settings.group = 0; Settings.active = !Settings.active; }
     }
+    // tools/update.sh says why an update from the settings window did not happen.
+    IpcHandler {
+        target: "updates"
+        function failed(code: int): void { Updates.failed(code); }
+        function state(): string { return Updates.state; }
+        function look(): void { Updates.look(true); }
+        function install(): void { Updates.install(); }
+    }
     IpcHandler {
         target: "capture"
         function picture(): bool { return Capture.choose("picture"); }

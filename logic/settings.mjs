@@ -62,6 +62,7 @@ export const GROUPS = [
         section("region", choice("language"), text("weather.place"), choice("weather.unit")),
         section("night", toggle("night.schedule"), number("night.from", 15, "clock"), number("night.to", 15, "clock"), number("night.temperature", 250, "kelvin")),
     ] },
+    { id: "updates", icon: "download", page: true, sections: [] },
 ];
 // Set elsewhere: the wallpaper through its own picker.
 export const HIDDEN = ["wallpaper"];
