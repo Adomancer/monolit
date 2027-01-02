@@ -23,6 +23,7 @@ Singleton {
         if (main) main.invoke();
         else n.dismiss();
     }
+    function withdraw(id: int): void { server.trackedNotifications.values.find(n => n.id === id)?.dismiss(); }
     function clear(): void { for (const n of server.trackedNotifications.values.slice()) n.dismiss(); }
 
     NotificationServer {

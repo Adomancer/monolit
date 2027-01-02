@@ -41,7 +41,7 @@ export const GROUPS = [
         section("apps", text("terminal")),
     ] },
     { id: "notifications", icon: "bell", sections: [
-        section("popups", toggle("notifications.dnd"), own("notifications.position", "place"), number("notifications.timeout", 1000, "ms"), number("notifications.max", 1), toggle("notifications.sound"), text("notifications.soundFile")),
+        section("popups", toggle("notifications.dnd"), own("notifications.position", "place"), number("notifications.timeout", 1000, "ms"), number("notifications.max", 1), toggle("notifications.sound"), text("notifications.soundFile"), toggle("battery.warn")),
         section("osd", toggle("osd.enabled"), own("osd.position", "place"), number("osd.timeout", 250, "ms"), toggle("osd.capsLock")),
     ] },
     { id: "sound", icon: "speakerHigh", sections: [

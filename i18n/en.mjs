@@ -387,4 +387,10 @@ export default {
     "style.blocks": "Blocks",
     "style.giant": "Giant",
     "style.pile": "Pile",
+    "battery.low": "Battery low: %1%",
+    "battery.critical": "Battery almost empty: %1%",
+    "battery.plug": "Plug in the charger",
+    "battery.plugLeft": "Plug in the charger, about %1 left",
+    "set.battery.warn": "Warn when the battery is low",
+    "hint.battery.warn": "At the level set under Bar, and again at 5%",
 };

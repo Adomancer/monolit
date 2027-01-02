@@ -387,4 +387,10 @@ export default {
     "style.blocks": "Balok",
     "style.giant": "Raksasa",
     "style.pile": "Lempengan",
+    "battery.low": "Baterai lemah: %1%",
+    "battery.critical": "Baterai hampir habis: %1%",
+    "battery.plug": "Pasang charger",
+    "battery.plugLeft": "Pasang charger, sisa sekitar %1",
+    "set.battery.warn": "Peringatkan saat baterai lemah",
+    "hint.battery.warn": "Pada batas yang diatur di Bar, lalu sekali lagi pada 5%",
 };
