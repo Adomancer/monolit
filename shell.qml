@@ -37,9 +37,10 @@ ShellRoot {
     }
     EdgePanel {
         edge: "left"
-        pages: ({ launcher: launcherPage, clipboard: clipboardPage })
+        pages: ({ launcher: launcherPage, clipboard: clipboardPage, keys: keysPage })
         Component { id: launcherPage; Launcher {} }
         Component { id: clipboardPage; ClipboardList {} }
+        Component { id: keysPage; KeyList {} }
     }
     EdgePanel {
         edge: "bottom"

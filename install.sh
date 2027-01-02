@@ -176,11 +176,11 @@ for leaf, style in pairs({
 end
 hl.animation({ leaf = "fade", enabled = true, speed = 5, bezier = "myBezier" })
 
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
-hl.bind("SUPER + F", hl.dsp.exec_cmd("firefox"))
-hl.bind("SUPER + E", hl.dsp.exec_cmd("ski"))
-hl.bind("SUPER + Space", hl.dsp.exec_cmd("~/.local/bin/monolit media toggle"), { locked = true })
-hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.local/bin/monolit lock"), { locked = true })
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"), { description = "key.terminal" })
+hl.bind("SUPER + F", hl.dsp.exec_cmd("firefox"), { description = "key.browser" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd("ski"), { description = "key.files" })
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("~/.local/bin/monolit media toggle"), { locked = true, description = "key.play" })
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.local/bin/monolit lock"), { locked = true, description = "key.lock" })
 
 hl.bind("SUPER + Q", hl.dsp.window.close())
 hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

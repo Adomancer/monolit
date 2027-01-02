@@ -41,6 +41,8 @@ panels)
 look desktop
 for p in system network audio today music power wellbeing clipboard wallpaper; do $m panel toggle $p > /dev/null; sleep .7; look $p; $m panel close > /dev/null; sleep .3; done ;;
 launcher)
+hyprctl eval 'dofile("'$PWD'/hypr/monolit.lua") hl.bind("SUPER + T", hl.dsp.exec_cmd("true"), { description = "A program of your own with a rather long name for one row" }) for i = 1, 9 do hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i })) end' > /dev/null
+for q in "" volume xyzzy; do $m panel toggle keys > /dev/null; sleep .6; [ -z "$q" ] || python3 tests/type.py "$q"; sleep .25; look "keys-$q"; [ -n "$q" ] || { key Page_Down; key Page_Down; sleep .3; look keys-end; }; $m panel close > /dev/null; sleep .3; done
 for q in "" kit xyzzy "99-62"; do $m panel toggle launcher > /dev/null; sleep .5; [ -z "$q" ] || python3 tests/type.py "$q"; sleep .25; look "launcher-$q"; $m panel close > /dev/null; sleep .3; done
 notify-send -a Mail "A" "Short"; notify-send -a Messenger -A "yes=Answer" -A "no=Later" -i "$WALL" "A much longer title than fits into a single line of a notification" "And a body that runs over several lines, so that wrapping and the buttons below it both get their turn." & sleep .7; look notifications
 $m osd caps > /dev/null; sleep .5; look osd

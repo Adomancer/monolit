@@ -154,6 +154,7 @@ If you already use Hyprland, turn off your current bar, launcher and notificatio
 | `CTRL+ALT+P` / `SUPER+L` | Power / lock |
 | `Print` / `SHIFT+Print` / `SUPER+Print` | Screenshot / copy text / record |
 | `SUPER+SHIFT+E` / `SUPER+H` | Widget editor / settings |
+| `SUPER+/` | All shortcuts, with search |
 | `SUPER+SHIFT+S` | Next style |
 | `SUPER+A` / `SUPER+R` | Hide the bar / restart the shell |
 
@@ -168,7 +169,7 @@ The config the installer writes for a new Hyprland adds these:
 | `SUPER+Space` | Play or pause |
 | `SUPER+SHIFT+Q` | Leave Hyprland |
 
-Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them. `monolit help` lists every command.
+Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them. Give them a `description` and the list on `SUPER+/` shows it: `hl.bind("SUPER + T", hl.dsp.exec_cmd("thunderbird"), { description = "Mail" })`. `monolit help` lists every command.
 
 ## Files and network
 
