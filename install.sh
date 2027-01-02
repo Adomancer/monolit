@@ -214,20 +214,20 @@ ask() { [ "$1$2" ] && return 0; local answer=; read -rp "Continue? [y/N] " answe
 # What can be installed, as items for the menu. Without the menu, everything that is on here gets installed.
 # Apps and system parts are on for a new Hyprland config only: who has a config has chosen them already.
 groups() {
-    # xdg-utils opens links and folders; the portals let apps share the screen and ask for a file.
+    # Without the image formats Qt shows no WebP. xdg-utils opens links and folders; the portals let apps share the screen and ask for a file.
     local core="quickshell hyprland hyprsunset brightnessctl cliphist wl-clipboard grim cava curl libnotify file git xdg-utils" hypr_copr=sdegler/hyprland
     [ ! "$starter" ] || core+=" xdg-desktop-portal-hyprland xdg-desktop-portal-gtk"
     local lyrics="icu mecab mecab-ipadic" ocr=tesseract aur= themes="adw-gtk3-theme qt6ct qt5ct"
     local fonts="jetbrains-mono-fonts google-noto-color-emoji-fonts google-noto-sans-cjk-fonts"
     sound_packages="pipewire wireplumber NetworkManager bluez upower pipewire-pulseaudio"
     if [ "$family" = arch ]; then
-        core+=" qt6-svg" ocr+=" tesseract-data-eng" lyrics=icu aur=" For Japanese, add mecab-git and mecab-ipadic from the AUR."
+        core+=" qt6-svg qt6-imageformats" ocr+=" tesseract-data-eng" lyrics=icu aur=" For Japanese, add mecab-git and mecab-ipadic from the AUR."
         themes="adw-gtk-theme qt6ct qt5ct"
         fonts="ttf-jetbrains-mono noto-fonts noto-fonts-emoji noto-fonts-cjk"
         sound_packages="pipewire wireplumber networkmanager bluez bluez-utils upower"
         # It cannot be installed next to PulseAudio, and one conflict stops every package.
         pacman -Qq pulseaudio > /dev/null 2>&1 || sound_packages+=" pipewire-pulse"
-    else core+=" qt6-qtsvg"; fi
+    else core+=" qt6-qtsvg qt6-qtimageformats"; fi
     menu_reset
     item 1 "Hyprland and Quickshell" "$core" "What Monolit runs on. Leave this on unless you installed them yourself." "errornointernet/quickshell $hypr_copr"
     item "$starter" "Sound, network and battery" "$sound_packages" "The panels for sound, Wi-Fi, Bluetooth and battery need these. Most desktops have them already."
