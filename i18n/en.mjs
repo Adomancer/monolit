@@ -478,4 +478,9 @@ export default {
     "choice.light": "Light",
     "choice.auto": "Automatic",
     "action.mode": "Switch between light and dark",
+    "key.overview": "All workspaces",
+    "overview.workspace": "Workspace %1",
+    "overview.empty": "Nothing here",
+    "overview.hint": "Shift and the arrows move a window",
+    "overview.hintEmpty": "Drag a window here",
 };

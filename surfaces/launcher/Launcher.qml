@@ -25,6 +25,7 @@ Item {
         action("settings", "action.settings", "gear", () => Settings.active = true), action("picture", "action.picture", "camera", () => Capture.choose("picture")),
         action("edit", "action.edit", "camera", () => Capture.choose("edit")),
         action("text", "action.text", "textScan", () => Capture.choose("text")), action("record", "action.record", "record", () => Capture.choose("record")),
+        panel("overview", "key.overview", "layout"),
         action("mode", "action.mode", "palette", () => Config.set("look.mode", Accent.light ? "dark" : "light")),
         action("style", "action.style", "layout", () => Styles.next()),
         action("bar", "action.bar", "eyeSlash", () => Config.set("bar.visible", !Config.values["bar.visible"]))

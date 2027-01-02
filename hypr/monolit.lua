@@ -31,7 +31,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(cmd .. "media previous"), { locked = tr
 for _, bind in ipairs({
     { "SUPER + D", "launcher" }, { "SUPER + C", "clipboard" }, { "SUPER + W", "wallpaper" }, { "SUPER + B", "system" },
     { "SUPER + N", "network" }, { "SUPER + V", "audio" }, { "SUPER + S", "today" }, { "SUPER + M", "music" },
-    { "SUPER + U", "wellbeing" }, { "CTRL + ALT + P", "power" }, { "SUPER + slash", "keys" },
+    { "SUPER + U", "wellbeing" }, { "CTRL + ALT + P", "power" }, { "SUPER + slash", "keys" }, { "SUPER + Tab", "overview" },
 }) do
     hl.bind(bind[1], hl.dsp.exec_cmd(cmd .. "panel toggle " .. bind[2]), { description = "key." .. bind[2] })
 end

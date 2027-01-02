@@ -148,6 +148,7 @@ If you already use Hyprland, turn off your current bar, launcher and notificatio
 
 | Key | Opens |
 |---|---|
+| `SUPER+Tab` | Every workspace: arrows and `Enter`, `Shift` + arrows moves a window, or drag it |
 | `SUPER+D` / `C` / `W` | Launcher / clipboard / wallpaper |
 | `SUPER+B` / `N` / `V` / `S` / `M` | System / network / audio / today / music |
 | `SUPER+U` | Screen time |
@@ -193,6 +194,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
+WALL=a.jpg tools/nested.sh tests/overview-session.sh /tmp/out            # workspaces and the wallpaper picker
 tests/apps.sh                                  # other programs, connecting and letting go
 WALL=a.jpg WALL2=b.jpg tools/nested.sh tests/apps-session.sh /tmp/out   # both following the wallpaper
 WALL=a.jpg tools/nested.sh tests/colors-session.sh /tmp/out              # real GTK and Qt windows, dark and light

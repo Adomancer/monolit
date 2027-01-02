@@ -1,5 +1,5 @@
 """Real pointer input for the test session, over wlr-virtual-pointer.
-Usage: pointer.py click X Y [BUTTON] [SECONDS] | drag X1 Y1 X2 Y2 [HOLD_SECONDS] | scroll X Y STEPS"""
+Usage: pointer.py move X Y | click X Y [BUTTON] [SECONDS] | drag X1 Y1 X2 Y2 [HOLD_SECONDS] | scroll X Y STEPS"""
 import os, socket, struct, subprocess, sys, time
 
 sock = socket.socket(socket.AF_UNIX); sock.connect(f"{os.environ['XDG_RUNTIME_DIR']}/{os.environ['WAYLAND_DISPLAY']}")
@@ -21,7 +21,9 @@ for obj, body in sync(3):
         send(2, 0, body[:4] + string("zwlr_virtual_pointer_manager_v1") + struct.pack("<II", 1, 4))
 send(4, 0, struct.pack("<II", 0, 5)); sync(6)
 ids = iter(range(7, 999)); now = lambda: int(time.monotonic() * 1000) & 0xffffffff
-def move(x, y): subprocess.run(["hyprctl", "dispatch", f"hl.dsp.cursor.move({{ x = {int(x)}, y = {int(y)} }})"], stdout=subprocess.DEVNULL); time.sleep(.06)
+# The jump alone tells the window nothing; a real movement does.
+def nudge(d): send(5, 0, struct.pack("<Iii", now(), d * 256, 0)); send(5, 4); sync(next(ids))
+def move(x, y): subprocess.run(["hyprctl", "dispatch", f"hl.dsp.cursor.move({{ x = {int(x)}, y = {int(y)} }})"], stdout=subprocess.DEVNULL); nudge(1); nudge(-1); time.sleep(.06)
 def button(b, down): send(5, 2, struct.pack("<III", now(), b, down)); send(5, 4); sync(next(ids))
 what, a = sys.argv[1], [float(v) for v in sys.argv[2:]]
 move(a[0], a[1])

@@ -28,6 +28,12 @@ Singleton {
     function go(id: int): void {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = "${id}" })` : `workspace ${id}`);
     }
+    // Windows by their address, as Quickshell gives it.
+    function focus(address: string): void { Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:0x${address}" })` : `focuswindow address:0x${address}`); }
+    function move(address: string, id: int): void { Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.move({ workspace = "${id}", follow = false, window = "address:0x${address}" })` : `movetoworkspacesilent ${id},address:0x${address}`); }
+    function close(address: string): void { Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.close({ window = "address:0x${address}" })` : `closewindow address:0x${address}`); }
+    function entryOf(window: var): var { return DesktopEntries.heuristicLookup(window?.wayland?.appId ?? ""); }
+    function nameOf(window: var): string { return entryOf(window)?.name ?? window?.wayland?.appId ?? ""; }
     function scroll(screen: ShellScreen, delta: int): void {
         const from = activeId(screen), to = Logic.step(cells(screen), from, delta);
         if (to !== from) go(to);

@@ -478,4 +478,9 @@ export default {
     "choice.light": "Terang",
     "choice.auto": "Otomatis",
     "action.mode": "Ganti terang atau gelap",
+    "key.overview": "Semua workspace",
+    "overview.workspace": "Workspace %1",
+    "overview.empty": "Kosong",
+    "overview.hint": "Shift dan panah memindah jendela",
+    "overview.hintEmpty": "Seret jendela ke sini",
 };

@@ -5,7 +5,7 @@ import qs.theme
 
 // Which panel is open. One at a time, on the monitor where it was asked for.
 Singleton {
-    readonly property list<string> names: ["launcher", "clipboard", "system", "network", "audio", "today", "music", "power", "wellbeing", "wallpaper", "tray", "keys"]
+    readonly property list<string> names: ["launcher", "clipboard", "system", "network", "audio", "today", "music", "power", "wellbeing", "wallpaper", "tray", "keys", "overview"]
     property string active: ""
     property string monitor: ""
     property var trayItem: null      // whose menu the "tray" panel shows

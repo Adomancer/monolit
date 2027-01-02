@@ -14,6 +14,7 @@ Singleton {
     readonly property bool ready: files.status === FolderListModel.Ready
 
     function at(i: int): string { return files.get(i, "filePath") ?? ""; }
+    function changed(i: int): real { return files.get(i, "fileModified")?.getTime() ?? 0; }
     function indexOf(path: string): int {
         for (let i = 0; i < files.count; i++) if (at(i) === path) return i;
         return -1;
