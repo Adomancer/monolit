@@ -27,8 +27,8 @@ monolit config get KEY | set KEY VALUE | problem
 Without a command, monolit opens a menu.
 T
 }
-# The shell writes the last minute of screen time before it goes.
-save() { timeout 2 qs -p "$root" ipc call usage save > /dev/null 2>&1; }
+# The shell writes the last minute of screen time and stops watching for idleness before it goes. One from before an update only knows "save".
+save() { timeout 2 qs -p "$root" ipc call usage leave > /dev/null 2>&1 || timeout 2 qs -p "$root" ipc call usage save > /dev/null 2>&1; }
 case "${1:-}" in
     "") if [ -t 0 ] && [ -t 1 ]; then exec "$root/install.sh"; else usage; fi ;;
     start) exec qs -p "$root" --no-duplicate --daemonize ;;

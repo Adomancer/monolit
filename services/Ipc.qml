@@ -90,6 +90,7 @@ Scope {
         target: "usage"
         function locked(on: bool): void { Usage.setLocked(on); }
         function save(): void { Usage.finish(); }
+        function leave(): void { Usage.finish(); Awake.leaving = true; }
         function hurry(away: int, gap: int): void { if (Geometry.on) { Usage.away = away; Usage.gap = gap; } }   // so the tests need not wait minutes
         function total(): int { Usage.mark(); return Math.round(Logic.day(Usage.data, Usage.today()).total); }
     }
