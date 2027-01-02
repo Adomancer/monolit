@@ -91,7 +91,7 @@ One key each. They slide in from the edge and hold one thing.
   </tr>
   <tr>
     <td><img src=".github/showcase/editor.webp" alt="Desktop editor with the widgets you can add"></td>
-    <td><img src=".github/showcase/wallpaper.webp" alt="Wallpaper picker along the bottom of the screen"></td>
+    <td><img src=".github/showcase/wallpaper.webp" alt="Wallpaper picker"></td>
   </tr>
   <tr>
     <td align="center">Editor for desktop and lock screen widgets</td>
@@ -194,7 +194,7 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home
-WALL=a.jpg tools/nested.sh tests/overview-session.sh /tmp/out            # workspaces and the wallpaper picker
+WALL=a.jpg tools/nested.sh tests/overview-session.sh /tmp/out            # workspaces and the wall of wallpapers
 WALL=a.jpg tools/nested.sh tests/overview-live-session.sh /tmp/out       # windows that change while the overview is open
 tests/apps.sh                                  # other programs, connecting and letting go
 WALL=a.jpg WALL2=b.jpg tools/nested.sh tests/apps-session.sh /tmp/out   # both following the wallpaper

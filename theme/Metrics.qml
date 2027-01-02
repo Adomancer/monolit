@@ -67,7 +67,6 @@ Singleton {
     readonly property int tile: px(112)
     readonly property int launch: px(pick(148, 160, 208))   // best match of the launcher
     readonly property int search: px(pick(56, 56, 64))
-    readonly property int strip: px(340)
     readonly property int cardPad: px(pick(16, 16, 20))
     readonly property int row: px(56)
     readonly property int rowTall: px(72)

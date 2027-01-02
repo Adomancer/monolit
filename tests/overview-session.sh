@@ -1,4 +1,4 @@
-# Workspaces as pillars, and the wallpapers as a spectrum. Run: WALL=picture.jpg tools/nested.sh tests/overview-session.sh OUTPUT_DIR [STYLE] [MODE]
+# Workspaces as pillars, and the wallpapers as a wall. Run: WALL=picture.jpg tools/nested.sh tests/overview-session.sh OUTPUT_DIR [STYLE] [MODE]
 out=$1; cfg=$MONOLIT_CONFIG_DIR; m=$PWD/bin/monolit; mkdir -p "$out"
 echo "{\"wallpaper\": \"$WALL\", \"wallpapers\": \"${WALLS:-$(dirname "$WALL")}\", \"style\": \"${2:-stones}\", \"look\": {\"mode\": \"${3:-dark}\"}}" > "$cfg/config.json"
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', wanted '$3'"; fi; }
@@ -25,10 +25,11 @@ $m panel toggle overview > /dev/null; sleep .8; key 1 "" .7; check "a digit goes
 $m panel toggle overview > /dev/null; sleep .9; python3 tests/pointer.py click 1585 1000; sleep .8; check "a click goes there" "$(at)" 3
 $m panel toggle overview > /dev/null; sleep .9; python3 tests/pointer.py drag 64 700 210 700 1.2 & sleep 1; shot overview-drag; wait $!; sleep .8; shot overview-dropped; check "a stone can be carried over" "$(on one) $(on three) $(on two)" "1 1 2"
 key Escape "" .5
-# The spectrum.
+# The wall.
 for _ in $(seq 60); do sleep .5; [ ! -s "$cfg/cache/tones.json" ] || break; done
-$m panel toggle wallpaper > /dev/null; sleep 1.2; shot spectrum; report "the spectrum"
-for x in 480 500 520; do python3 tests/pointer.py move $x 900; done; sleep 1.2; shot spectrum-pointer; check "the pointer chooses" "$(python3 -c "from PIL import Image, ImageChops; a, b = (Image.open('$out/%s.png' % n).convert('RGB').crop((0, 100, 1920, 600)) for n in ('spectrum', 'spectrum-pointer')); print(bool(ImageChops.difference(a, b).getbbox()))")" True; key Escape "" .6; check "Escape keeps the picture" "$($m wallpaper get)" "$WALL"
-$m panel toggle wallpaper > /dev/null; sleep .8; key End; key Left "" .9; shot spectrum-end; report "its end"; key Return "" .6; check "Enter keeps the new one" "$([ "$($m wallpaper get)" != "$WALL" ] && echo yes)" yes
+$m panel toggle wallpaper > /dev/null; sleep .14; shot wall-opening; sleep 1.2; shot wall; report "the wall"
+python3 tests/pointer.py click 1800 130; sleep 1.2; shot wall-click; report "after a click"; check "a click only chooses" "$($m panel active) $($m wallpaper get)" "wallpaper $WALL"
+key Down; key Right; key Up "" .9; shot wall-keys; key Escape "" .6; check "Escape keeps the picture" "$($m wallpaper get)$($m panel active)" "$WALL"
+$m panel toggle wallpaper > /dev/null; sleep .8; key End; key Left "" 1.2; shot wall-end; report "its end"; key Return "" .1; shot wall-closing; sleep .8; shot wall-kept; check "Enter keeps the new one" "$([ "$($m wallpaper get)" != "$WALL" ] && echo yes)" yes
 echo "idle: $(tools/measure.sh $shell 3)"
 check "no QML warnings" "$(grep -vE 'INFO|portal|qt.svg' "$out/shell.log" | sort | uniq -c | head -5)" ""

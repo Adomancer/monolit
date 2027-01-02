@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "../logic/spectrum.mjs" as Logic
+import "../logic/tones.mjs" as Logic
 
 // The colour of every wallpaper. Each picture is looked at once, in the background, and remembered until it changes.
 Singleton {

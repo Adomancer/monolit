@@ -43,18 +43,13 @@ ShellRoot {
         Component { id: clipboardPage; ClipboardList {} }
         Component { id: keysPage; KeyList {} }
     }
-    EdgePanel {
-        edge: "bottom"
-        thickness: Metrics.strip
-        pages: ({ wallpaper: wallpaperPage })
-        Component { id: wallpaperPage; Picker {} }
-    }
     LazyLoader { active: Editor.active; EditorWindow {} }
     LazyLoader { active: Polkit.active; PolkitDialog {} }
     LazyLoader { active: Settings.active; SettingsWindow {} }
     LazyLoader { active: !!Displays.pending; KeepDisplay {} }
     LazyLoader { active: Capture.active; CaptureWindow {} }
     Overview {}
+    Wall {}
     Popups {}
     OsdWindow {}
 }
