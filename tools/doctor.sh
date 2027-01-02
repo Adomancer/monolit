@@ -9,7 +9,7 @@ version() { "$@" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1; }
 
 v=$(version qs --version); if [ -z "$v" ]; then fail "quickshell is not installed"; elif atleast 0.3 "$v"; then ok "quickshell $v"; else fail "quickshell $v is too old, 0.3 or newer is needed"; fi
 v=$(version Hyprland --version); if [ -z "$v" ]; then fail "Hyprland is not installed"; elif atleast 0.55 "$v"; then ok "Hyprland $v"; else fail "Hyprland $v is too old, 0.55 or newer is needed"; fi
-for p in hyprctl git file gdbus flock; do command -v $p > /dev/null || fail "$p is missing"; done
+for p in hyprctl git file gdbus flock setpriv; do command -v $p > /dev/null || fail "$p is missing"; done
 while read -r p what; do command -v "$p" > /dev/null && ok "$p" || warn "$p is missing: no $what"; done <<'T'
 brightnessctl brightness control
 cliphist clipboard history
@@ -33,6 +33,11 @@ if "$root/bin/monolit" status > /dev/null 2>&1; then
     ok "Monolit is running"
     p=$("$root/bin/monolit" config problem 2>/dev/null); [ -z "$p" ] || fail "config: $p"
 else warn "Monolit is not running"; fi
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v systemctl > /dev/null; then
+    if systemctl --user -q is-active graphical-session.target; then ok "systemd knows the session, so the portals can start"; else warn "systemd does not know the session: no screen sharing, and some file dialogs stay away. Log out and in again, or run: monolit session start"; fi
+    [ -e /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service ] || warn "xdg-desktop-portal-hyprland is missing: no screen sharing"
+    grep -qs FileChooser /usr/share/xdg-desktop-portal/portals/*.portal /usr/local/share/xdg-desktop-portal/portals/*.portal || warn "xdg-desktop-portal-gtk is missing: some apps cannot open a file dialog"
+fi
 owner=$(busctl --user status org.freedesktop.Notifications 2>/dev/null | sed -n 's/^CommandLine=//p')
 case $owner in "" | *monolit* | *"$root"*) ;; *) warn "another program shows notifications: $owner" ;; esac
 twice=$(hyprctl binds -j 2>/dev/null | python3 -c '

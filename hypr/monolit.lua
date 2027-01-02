@@ -5,7 +5,9 @@ local here = debug.getinfo(1, "S").source:match("^@(.*)/hypr/[^/]*$")
 local cmd = "'" .. here .. "/bin/monolit' "
 local held = { locked = true, repeating = true }
 
-hl.on("hyprland.start", function() hl.exec_cmd(cmd .. "start") end)
+-- systemd hears about the session first: the shell and other programs ask for the portals as soon as they start.
+hl.on("hyprland.start", function() hl.exec_cmd(cmd .. "session start; " .. cmd .. "start") end)
+hl.on("hyprland.shutdown", function() hl.exec_cmd(cmd .. "session stop") end)
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(cmd .. "volume up"), held)
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(cmd .. "volume down"), held)

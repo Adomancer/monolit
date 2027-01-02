@@ -1,0 +1,7 @@
+# Tells systemd that a desktop is running. The portals, which open file dialogs and share the screen, wait for that.
+# `monolit session start` links this file for as long as the computer is on, so there is nothing to install or remove.
+[Unit]
+Description=Hyprland session with Monolit
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

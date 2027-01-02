@@ -214,9 +214,9 @@ ask() { [ "$1$2" ] && return 0; local answer=; read -rp "Continue? [y/N] " answe
 # What can be installed, as items for the menu. Without the menu, everything that is on here gets installed.
 # Apps and system parts are on for a new Hyprland config only: who has a config has chosen them already.
 groups() {
-    # xdg-utils opens links and folders; the portal lets apps share the screen.
+    # xdg-utils opens links and folders; the portals let apps share the screen and ask for a file.
     local core="quickshell hyprland hyprsunset brightnessctl cliphist wl-clipboard grim cava curl libnotify file git xdg-utils" hypr_copr=sdegler/hyprland
-    [ ! "$starter" ] || core+=" xdg-desktop-portal-hyprland"
+    [ ! "$starter" ] || core+=" xdg-desktop-portal-hyprland xdg-desktop-portal-gtk"
     local lyrics="icu mecab mecab-ipadic" ocr=tesseract aur=
     local fonts="jetbrains-mono-fonts google-noto-color-emoji-fonts google-noto-sans-cjk-fonts"
     sound_packages="pipewire wireplumber NetworkManager bluez upower pipewire-pulseaudio"
