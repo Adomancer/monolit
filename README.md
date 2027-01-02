@@ -191,6 +191,8 @@ Put your own `hl.*` lines after Monolit's line in `hyprland.lua` to change them.
 ## Development
 
 ```sh
+tools/check.sh                                 # everything that needs no desktop; GitHub runs it too
+tests/load.sh stones dark /tmp/out             # the real shell and every panel, on a screen in memory; needs sway
 node --test 'tests/*.test.mjs'                 # logic
 node tools/check-tokens.mjs                    # no colours or sizes outside theme/
 tests/install.sh                               # installer, in a throwaway home

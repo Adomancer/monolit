@@ -1,0 +1,67 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+# Everything here also runs at home: tools/check.sh and tests/load.sh. What needs a real Hyprland does not run here.
+jobs:
+  checks:
+    name: logic and installer (${{ matrix.system }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: fedora
+            image: registry.fedoraproject.org/fedora:44
+            install: dnf -qy install --setopt=install_weak_deps=False nodejs git-core tar gzip lua tmux procps-ng diffutils findutils which python3 xdg-utils
+          - system: arch
+            image: docker.io/library/archlinux:latest
+            install: pacman -Syu --noconfirm --needed nodejs git lua tmux procps-ng diffutils which python xdg-utils
+    container: ${{ matrix.image }}
+    steps:
+      # Before the checkout, which needs git to make a real repository.
+      - run: ${{ matrix.install }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The installer refuses to run as root.
+      - run: useradd -m tester && chown -R tester .
+      - run: runuser -u tester -- env HOME=/home/tester LANG=C.UTF-8 tools/check.sh
+  load:
+    name: every panel (${{ matrix.style }}, ${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { style: stones, mode: dark }
+          - { style: slabs, mode: dark }
+          - { style: carved, mode: light }
+    container: registry.fedoraproject.org/fedora:44
+    steps:
+      - run: |
+          dnf -qy install 'dnf5-command(copr)'
+          dnf -qy copr enable errornointernet/quickshell
+          dnf -qy install --setopt=install_weak_deps=False quickshell qt6-qtsvg qt6-qtimageformats sway grim mesa-dri-drivers mesa-libEGL dbus-daemon git-core procps-ng findutils
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: useradd -m tester && chown -R tester . && install -d -o tester /tmp/out
+      # It skips itself where sway is missing, which would hide a broken setup here.
+      - run: command -v sway qs grim dbus-run-session
+      - run: runuser -u tester -- env HOME=/home/tester tests/load.sh ${{ matrix.style }} ${{ matrix.mode }} /tmp/out
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: load-${{ matrix.style }}
+          path: /tmp/out
+          retention-days: 7

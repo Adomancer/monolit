@@ -33,7 +33,9 @@ mkdir -p "$HOME/.config/monolit"; echo '{}' > "$HOME/.config/monolit/config.json
 monolit uninstall > /dev/null; check "removed" "$(ls -d "$dir" "$HOME/.local/bin/monolit" 2>/dev/null)" ""
 check "hyprland.lua without the line" "$(grep -c monolit "$h") $(grep -c gaps_in "$h")" "0 1"; check "settings stay" "$(cat "$HOME/.config/monolit/config.json")" "{}"
 mkdir -p "$dir"; "$t/src/install.sh" --no-packages > /dev/null 2>&1; check "a folder that is not Monolit's is left alone" "$? $(ls -A "$dir")" "1 "; rmdir "$dir"
-echo 'this is not lua(' > "$h"; cp "$h" "$t/broken"; "$t/src/install.sh" --no-packages > /dev/null 2>&1; check "a rejected config is put back" "$(cmp "$h" "$t/broken" && echo same)" same
+if command -v Hyprland > /dev/null; then
+    echo 'this is not lua(' > "$h"; cp "$h" "$t/broken"; "$t/src/install.sh" --no-packages > /dev/null 2>&1; check "a rejected config is put back" "$(cmp "$h" "$t/broken" && echo same)" same
+else echo "skip a rejected config is put back: no Hyprland"; fi
 # No Hyprland config yet: the installer writes one. A stand-in names the keyboard.
 printf '#!/bin/sh\nprintf "   X11 Layout: de\\n  X11 Variant: nodeadkeys\\n"\n' > "$t/fake/localectl"; chmod +x "$t/fake/localectl"
 rm -rf "$dir" "$HOME/.local/bin/monolit" "$HOME/.config/hypr" "$t/sudo.log"
