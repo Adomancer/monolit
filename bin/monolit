@@ -28,15 +28,30 @@ monolit config get KEY | set KEY VALUE | problem
 Without a command, monolit opens a menu.
 T
 }
-# The shell writes the last minute of screen time and stops watching for idleness before it goes. One from before an update only knows "save".
-save() { timeout 2 qs -p "$root" ipc call usage leave > /dev/null 2>&1 || timeout 2 qs -p "$root" ipc call usage save > /dev/null 2>&1; }
+# The shell writes what is not on disk yet and says which process it is. That one is ended from outside: when Quickshell 0.3
+# takes itself apart it may crash, and then it starts again by itself. What the shell has started ends with it.
+end() {
+    local pids pid
+    pids=$(qs -p "$root" list 2> /dev/null | sed -n 's/.*Process ID: //p')
+    [ "$pids" ] || return 0
+    # While it reads its files anew it does not answer for a moment.
+    for _ in 1 2 3 4 5 6 7 8; do
+        timeout 2 qs -p "$root" ipc call usage leave 2> /dev/null | grep -qE '^[0-9]+$' && break
+        sleep 0.25
+    done
+    sleep 0.1
+    for pid in $pids; do
+        kill -KILL "$pid" 2> /dev/null
+        for _ in $(seq 30); do kill -0 "$pid" 2> /dev/null || break; sleep 0.05; done
+    done
+}
 # A Qt theme for other programs costs the shell memory and changes nothing it draws. It hands the name on to what it opens.
 if [ "${QT_QPA_PLATFORMTHEME:-}" ]; then export MONOLIT_QT_THEME=$QT_QPA_PLATFORMTHEME; unset QT_QPA_PLATFORMTHEME; fi
 case "${1:-}" in
     "") if [ -t 0 ] && [ -t 1 ]; then exec "$root/install.sh"; else usage; fi ;;
     start) exec qs -p "$root" --no-duplicate --daemonize ;;
-    stop) save; exec qs -p "$root" kill ;;
-    restart) save; qs -p "$root" kill 2>/dev/null; sleep 0.3; exec qs -p "$root" --no-duplicate --daemonize ;;
+    stop) end ;;
+    restart) end; exec qs -p "$root" --no-duplicate --daemonize ;;
     lock)
         # The lock runs under a small guardian: if it crashes, the compositor keeps the screen locked and it starts again.
         if [ "$(hyprctl locked 2>/dev/null)" != true ]; then

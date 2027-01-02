@@ -40,7 +40,7 @@ Singleton {
     function screens(on: bool): void { Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.dpms({ action = "${on ? "on" : "off"}" })` : `dpms ${on ? "on" : "off"}`); }
     component Idle: IdleMonitor {
         property int after: 0
-        enabled: root.idling && !Awake.leaving && after > 0 && !(Media.playing && Config.values["idle.media"])
+        enabled: root.idling && after > 0 && !(Media.playing && Config.values["idle.media"])
         timeout: Math.max(1, after)
         respectInhibitors: true
     }

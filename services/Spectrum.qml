@@ -15,7 +15,7 @@ Singleton {
 
     Process {
         running: root.active
-        command: ["cava", "-p", "/dev/stdin"]
+        command: ["setpriv", "--pdeathsig", "TERM", "cava", "-p", "/dev/stdin"]
         stdinEnabled: true
         onStarted: {
             write(`[general]\nbars=${root.bands}\nframerate=30\nsleep_timer=2\n[output]\nchannels=mono\nmethod=raw\nraw_target=/dev/stdout\ndata_format=ascii\nascii_max_range=100\n`);

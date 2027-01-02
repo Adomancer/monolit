@@ -16,7 +16,7 @@ export XDG_RUNTIME_DIR=$rt WAYLAND_DISPLAY=$live/$WAYLAND_DISPLAY; unset HYPRLAN
 Hyprland --config "$root/tools/nested.lua" & hypr=$!
 export MONOLIT_TEST=1 MONOLIT_CONFIG_DIR; MONOLIT_CONFIG_DIR=$(mktemp -d)
 export MONOLIT_STATE_DIR=$MONOLIT_CONFIG_DIR MONOLIT_CACHE_DIR=$MONOLIT_CONFIG_DIR/cache CLIPHIST_DB_PATH=$MONOLIT_CONFIG_DIR/clips.db
-trap 'qs -p "$root" kill; kill $hypr; sleep .4; kill -9 $hypr; rm -rf "$MONOLIT_CONFIG_DIR" "$rt"' EXIT
+trap '"$root/bin/monolit" stop; kill $hypr; sleep .4; kill -9 $hypr; rm -rf "$MONOLIT_CONFIG_DIR" "$rt"' EXIT
 for _ in $(seq 50); do
     sleep .1
     sock=$(ls "$rt" | grep -E '^wayland-[0-9]+$' | head -1)

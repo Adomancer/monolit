@@ -80,7 +80,7 @@ Singleton {
         onSaveFailed: { root.dirty = true; console.warn("usage.json could not be saved"); }
     }
 
-    IdleMonitor { id: idle; enabled: root.started && !Awake.leaving && Config.values["wellbeing.track"]; timeout: root.away; respectInhibitors: true }
+    IdleMonitor { id: idle; enabled: root.started && Config.values["wellbeing.track"]; timeout: root.away; respectInhibitors: true }
 
     // The lock tells when it begins and ends. Asking now and then covers a restart, or a lock that was killed.
     function setLocked(on: bool): void { locked = on; }

@@ -37,6 +37,6 @@ Singleton {
         onStarted: { write(queue.shift() + "\n"); stdinEnabled = false; }
         onExited: next()
     }
-    Process { running: root.watching; command: ["wl-paste", "--type", "text", "--watch", "cliphist", "store"] }
-    Process { running: root.watching; command: ["wl-paste", "--type", "image", "--watch", "cliphist", "store"] }
+    Process { running: root.watching; command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--type", "text", "--watch", "cliphist", "store"] }
+    Process { running: root.watching; command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--type", "image", "--watch", "cliphist", "store"] }
 }
