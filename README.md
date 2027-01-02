@@ -113,6 +113,7 @@ Also in it:
 - **Clipboard history,** network, audio and power panels, notifications
 - **Screenshots,** reading text from the screen, screen recording
 - **Displays:** resolution, refresh rate and scale, which go back by themselves if you do not confirm
+- **Night light,** by hand or by the clock
 - **English and Indonesian**
 
 <sub>Recorded from the running shell with made-up content: the song, its words, the screen time and the wallpapers were made for these pictures.</sub>

@@ -395,4 +395,9 @@ export default {
     "hint.battery.warn": "Pada batas yang diatur di Bar, lalu sekali lagi pada 5%",
     "set.notifications.remember": "Simpan setelah restart",
     "hint.notifications.remember": "Selama seminggu, di file yang hanya bisa kamu baca",
+    "set.night.schedule": "Cahaya malam terjadwal",
+    "hint.night.schedule": "Diubah manual, berlaku sampai jadwal berikutnya",
+    "set.night.from": "Menyala pukul",
+    "set.night.to": "Mati pukul",
+    "unit.clock": "%1",
 };

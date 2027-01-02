@@ -18,7 +18,7 @@ ShellRoot {
     Look {}
 
     // Services that must work before anything shows them.
-    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); Windows.start(); Displays.start(); Usage.start(); Battery.start(); }
+    Component.onCompleted: { Clipboard.watch(); Guard.start(); Polkit.start(); AppColors.start(); Windows.start(); Displays.start(); Usage.start(); Battery.start(); NightLight.start(); }
 
     Ipc {}
     Variants { model: Quickshell.screens; Backdrop {} }

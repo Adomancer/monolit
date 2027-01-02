@@ -60,7 +60,7 @@ export const GROUPS = [
     ] },
     { id: "other", icon: "gear", sections: [
         section("region", choice("language"), text("weather.place"), choice("weather.unit")),
-        section("night", number("night.temperature", 250, "kelvin")),
+        section("night", toggle("night.schedule"), number("night.from", 15, "clock"), number("night.to", 15, "clock"), number("night.temperature", 250, "kelvin")),
     ] },
 ];
 // Set elsewhere: the wallpaper through its own picker.
@@ -77,6 +77,7 @@ export const finds = (query, ...texts) => texts.some(t => match(query, t) >= 50)
 // What a number says: [i18n key, value].
 export function shown(item, value) {
     if (value === 0 && item.key.startsWith("idle.")) return ["osd.off"];
+    if (item.unit === "clock") return ["unit.clock", [Math.floor(value / 60), value % 60].map(n => String(n).padStart(2, "0")).join(":")];
     return [`unit.${item.unit ?? "none"}`, item.unit === "ms" ? value / 1000 : item.unit === "seconds" ? value / 60 : value];
 }
 // The value at a place on the slider.

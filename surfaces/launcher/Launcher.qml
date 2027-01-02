@@ -19,7 +19,7 @@ Item {
         panel("wallpaper", "action.wallpaper", "image"), panel("clipboard", "action.clipboard", "clipboard"), panel("system", "action.system", "speaker"),
         panel("network", "network.wifi", "wifiHigh"), panel("network", "network.bluetooth", "bluetooth"), panel("today", "action.today", "calendar"), panel("music", "action.music", "music"), panel("power", "action.power", "power"), panel("wellbeing", "settings.wellbeing", "hourglass"),
         action("lock", "power.lock", "lock", () => Session.run("lock")), action("sleep", "power.sleep", "moon", () => Session.run("sleep")),
-        action("random", "action.randomWallpaper", "shuffle", () => Wallpapers.random()), action("night", "system.night", "moon", () => NightLight.on = !NightLight.on),
+        action("random", "action.randomWallpaper", "shuffle", () => Wallpapers.random()), action("night", "system.night", "moon", () => NightLight.toggle()),
         action("dnd", "system.dnd", "bellSlash", () => Config.set("notifications.dnd", !Notifs.silent)), action("awake", "system.awake", "coffee", () => Awake.on = !Awake.on),
         action("editor", "action.editor", "layout", () => Editor.open("desktop")), action("lockEditor", "action.lockEditor", "layout", () => Editor.open("lock")),
         action("settings", "action.settings", "gear", () => Settings.active = true), action("picture", "action.picture", "camera", () => Capture.choose("picture")),

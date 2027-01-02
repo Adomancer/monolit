@@ -37,6 +37,11 @@ Scope {
         function silent(): bool { return Config.set("notifications.dnd", !Notifs.silent); }
     }
     IpcHandler {
+        target: "night"
+        function toggle(): bool { NightLight.toggle(); return NightLight.on; }
+        function get(): bool { return NightLight.on; }
+    }
+    IpcHandler {
         target: "wallpaper"
         function set(path: string): void { Wallpapers.save(path); }
         function random(): bool { return Wallpapers.random(); }

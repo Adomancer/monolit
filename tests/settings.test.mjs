@@ -39,6 +39,7 @@ test("sliders", () => {
     assert.deepEqual(shown(idle, 0), ["osd.off"]);
     assert.deepEqual(shown(idle, 600), ["unit.seconds", 10]);
     assert.equal(at(idle, 1), 3600);
+    assert.deepEqual(shown({ key: "night.from", unit: "clock" }, 65), ["unit.clock", "01:05"]);
     assert.equal(at({ min: 75, max: 150, step: 5 }, 0), 75);
     assert.equal(at({ min: 75, max: 150, step: 5 }, .5), 115);
 });

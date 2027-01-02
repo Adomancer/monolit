@@ -48,6 +48,9 @@ export const SCHEMA = {
     "notifications.max": { value: 3, min: 1, max: 6 },
     "notifications.remember": { value: true },
     "battery.warn": { value: true },
+    "night.schedule": { value: false },
+    "night.from": { value: 1080, min: 0, max: 1439 },      // minutes after midnight
+    "night.to": { value: 360, min: 0, max: 1439 },
     "night.temperature": { value: 4000, min: 1500, max: 6000 },
     "weather.place": { value: "" },
     "weather.unit": { value: "celsius", of: ["celsius", "fahrenheit"] },

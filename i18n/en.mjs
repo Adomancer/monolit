@@ -395,4 +395,9 @@ export default {
     "hint.battery.warn": "At the level set under Bar, and again at 5%",
     "set.notifications.remember": "Keep after a restart",
     "hint.notifications.remember": "For a week, in a file only you can read",
+    "set.night.schedule": "Night light by the clock",
+    "hint.night.schedule": "Changed by hand, it holds until the next turn",
+    "set.night.from": "Turns on at",
+    "set.night.to": "Turns off at",
+    "unit.clock": "%1",
 };

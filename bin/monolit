@@ -14,6 +14,7 @@ monolit brightness up | down | get
 monolit media toggle | next | previous
 monolit notifications clear | count | silent
 monolit panel toggle NAME | close | active
+monolit night toggle | get
 monolit wallpaper set PATH | random | get
 monolit editor open desktop | open lock | cancel
 monolit lyrics earlier | later | line | state
@@ -58,7 +59,7 @@ case "${1:-}" in
     apps) shift; exec "$root/tools/apps.sh" "$@" ;;
     status) if qs -p "$root" ipc show > /dev/null 2>&1; then echo running; else echo stopped; exit 1; fi ;;
     log) exec qs -p "$root" log ;;
-    volume | brightness | media | notifications | wallpaper | editor | lyrics | capture | settings | panel | bar | style | osd | config)
+    volume | brightness | media | notifications | night | wallpaper | editor | lyrics | capture | settings | panel | bar | style | osd | config)
         [ $# -ge 2 ] || { usage >&2; exit 2; }
         target=$1 fn=$2; shift 2
         exec qs -p "$root" ipc call "$target" "$fn" "$@" ;;

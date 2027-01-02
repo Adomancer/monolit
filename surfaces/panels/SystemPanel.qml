@@ -45,7 +45,7 @@ Page {
             name: I18n.t("system.bluetooth"); icon: "bluetooth"; on: adapter?.enabled ?? false
             onClicked: adapter.enabled = !adapter.enabled
         }
-        Small { name: I18n.t("system.night"); icon: "moon"; on: NightLight.on; onClicked: NightLight.on = !NightLight.on }
+        Small { name: I18n.t("system.night"); icon: "moon"; on: NightLight.on; onClicked: NightLight.toggle() }
         Small { name: I18n.t("system.dnd"); icon: Notifs.silent ? "bellSlash" : "bell"; on: Notifs.silent; onClicked: Config.set("notifications.dnd", !Notifs.silent) }
         Small { name: I18n.t("system.awake"); icon: "coffee"; on: Awake.on; onClicked: Awake.on = !Awake.on }
         Small {
